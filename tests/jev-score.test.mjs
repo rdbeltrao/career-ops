@@ -22,6 +22,7 @@ import {
   blockingAnswers, buildFallbackInstructions, buildFallbackSchema, buildState, errorResult,
   formatJevSegment, formatPrescreenMarkdown, formatPrescreenNotRun, isProviderBlocked,
   loadContextText, parseAnswers, parseCompletion, scoreJob, scoreToFive,
+  TYPESAFE_JEV_MODEL, typesafeModel, jevLibraryText,
 } from '../jev-score.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -223,6 +224,36 @@ test('scoreJob honours a model override and JOB_HUNT_SCORE_MODEL for the fallbac
   assert.equal(r.model, 'openai/gpt-5-mini');
 });
 
+test('scoreJob with provider typesafe posts to api.typesafe.ai/v1/systemone with a TypeSafe model id', async () => {
+  const { impl, calls } = fetchQueue([{ status: 200, body: { ...fixture('answers-apply'), model: 'jev-1.14.0' } }]);
+  const r = await scoreJob({ profileText: 'p', job: JOB, criteria, apiKey: 'ts-key', fetchImpl: impl, provider: 'typesafe' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.typesafe.ai/v1/systemone');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer ts-key');
+  assert.equal(calls[0].body.model, TYPESAFE_JEV_MODEL);
+  assert.deepEqual(Object.keys(calls[0].body.questions), ['fit', 'verdict', 'seniority_match', 'location_ok', 'language_blocker', 'team_type', 'stack_fit']);
+  assert.equal(r.model, 'jev-1.14.0');
+  assert.equal(r.fit, 79);
+  assert.equal(r.fallback, false);
+  assert.equal(r.error, null);
+});
+
+test('scoreJob with provider typesafe never uses the OpenRouter chat fallback', async () => {
+  const blocked = fixture('error-404-providers');
+  const { impl, calls } = fetchQueue([{ status: blocked.status, body: blocked.body }]);
+  await assert.rejects(
+    scoreJob({ profileText: 'p', job: JOB, criteria, apiKey: 'k', fetchImpl: impl, provider: 'typesafe' }),
+    (err) => err instanceof JevScoreError && /HTTP 404 from TypeSafe Jev/.test(err.message),
+  );
+  assert.equal(calls.length, 1);
+});
+
+test('typesafeModel maps OpenRouter ids to the TypeSafe default and keeps explicit ones', () => {
+  assert.equal(typesafeModel('typesafe/jev-1.13'), TYPESAFE_JEV_MODEL);
+  assert.equal(typesafeModel(''), TYPESAFE_JEV_MODEL);
+  assert.equal(typesafeModel('jev-latest'), 'jev-latest');
+});
+
 test('scoreJob throws on an HTTP error without retrying', async () => {
   const { impl, calls } = fetchQueue([{ status: 402, body: 'insufficient credits' }]);
   await assert.rejects(
@@ -393,7 +424,7 @@ function checkoutEnvHasKey() {
   const envPath = join(ROOT, '.env');
   if (!existsSync(envPath)) return false;
   const vars = parseDotEnv(readFileSync(envPath, 'utf-8'));
-  return Boolean(vars.OPENROUTER_API_KEY_JOB_SEARCH || vars.OPENROUTER_API_KEY);
+  return Boolean(vars.OPENROUTER_API_KEY_JOB_SEARCH || vars.OPENROUTER_API_KEY || vars.TYPESAFE_API_KEY);
 }
 
 function dataRootWithContext() {
@@ -560,4 +591,16 @@ test('CLI: a job file that is not JSON exits 1', () => {
   const r = runCli(['--job', jobFile], { env: baseEnv({ CAREER_OPS_ROOT: dataRoot, OPENROUTER_API_KEY: 'test-key' }) });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stderr, /job/i);
+});
+
+test('jevLibraryText keeps preferences and facts evidence, drops reference pages, and caps the length', () => {
+  const pages = [
+    { title: 'Guide', usage: 'reference', content: 'REFERENCE BODY', evidenceText: '' },
+    { title: 'History', usage: 'facts', content: 'raw facts (held for confirmation)', evidenceText: 'FACT EVIDENCE' },
+    { title: 'Wishes', usage: 'preferences', content: 'PREFERENCE BODY', evidenceText: '' },
+    { title: 'Maybe', usage: 'unconfirmed', content: 'UNCONFIRMED', evidenceText: '' },
+  ];
+  const text = jevLibraryText(pages, 10_000);
+  assert.equal(text, '## Wishes (preferences)\n\nPREFERENCE BODY\n\n## History (facts)\n\nFACT EVIDENCE');
+  assert.equal(jevLibraryText(pages, 20), `${text.slice(0, 20)}\n[truncated]`);
 });

@@ -1510,7 +1510,7 @@ process_offer() {
           ;;
         *)
           jev_reason="jev-score.mjs failed (exit $jev_status)"
-          echo "    ℹ️  jev: jev-score.mjs failed (exit $jev_status: $(head -c 160 "$jev_err" 2>/dev/null | tr '\n\t' '  ')) — spawning the worker without a pre-screen"
+          echo "    ℹ️  jev: jev-score.mjs failed (exit $jev_status: $(tail -n 1 "$jev_err" 2>/dev/null | head -c 300 | tr '\n\t' '  ')) — spawning the worker without a pre-screen"
           ;;
       esac
     else

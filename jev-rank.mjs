@@ -44,7 +44,7 @@ import { withPipelineLock } from './pipeline-lock.mjs';
 import { acquireDirLock, releaseOrWarn, tryAcquireDirLockSync } from './lib/dir-lock.mjs';
 import { jevLockDir, jevRerunMarker } from './lib/jev-auto.mjs';
 import { startEvaluatePass } from './lib/auto-evaluate.mjs';
-import { resolveOpenRouterKey } from './lib/openrouter-key.mjs';
+import { resolveJevKey } from './lib/openrouter-key.mjs';
 import { loadCriteria } from './lib/jev-criteria.mjs';
 import { readJdForUrl } from './lib/jd-store.mjs';
 import { JEV_MODEL, formatJevSegment, loadContextText, resolveChatModel, scoreJob } from './jev-score.mjs';
@@ -261,9 +261,9 @@ export async function scorePending(selected, { dataRoot, scorer, fetchJd, noFetc
 
 /** The real scorer: criteria, context and key resolved once for the run. */
 function buildScorer({ dataRoot, env, log }) {
-  const { key } = resolveOpenRouterKey({ env, codeRoot: CAREER_OPS, dataRoot });
+  const { key, provider } = resolveJevKey({ env, codeRoot: CAREER_OPS, dataRoot });
   if (!key) {
-    log('jev-rank: no OpenRouter key found. Set OPENROUTER_API_KEY_JOB_SEARCH or OPENROUTER_API_KEY in the environment or .env, or store it in the macOS Keychain.');
+    log('jev-rank: no Jev key found. Set TYPESAFE_API_KEY (or OPENROUTER_API_KEY_JOB_SEARCH / OPENROUTER_API_KEY) in the environment or .env, or store it in the macOS Keychain.');
     return null;
   }
   const criteria = loadCriteria({ dataRoot, codeRoot: CAREER_OPS });
@@ -273,7 +273,7 @@ function buildScorer({ dataRoot, env, log }) {
   const chatModel = resolveChatModel(env);
   let noticed = false;
   return (job) => scoreJob({
-    profileText: context.text, job, criteria, apiKey: key, model: JEV_MODEL, chatModel,
+    profileText: context.text, job, criteria, apiKey: key, model: JEV_MODEL, chatModel, provider,
     onNotice: (line) => { if (!noticed) { noticed = true; log(line.replace(/^jev-score:/, 'jev-rank:')); } },
   });
 }

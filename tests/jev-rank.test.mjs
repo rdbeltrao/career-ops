@@ -278,7 +278,7 @@ test('without a key the run stops with exit 2 before touching anything', async (
   const envPath = join(ROOT, '.env');
   if (existsSync(envPath)) {
     const vars = parseDotEnv(readFileSync(envPath, 'utf-8'));
-    if (vars.OPENROUTER_API_KEY_JOB_SEARCH || vars.OPENROUTER_API_KEY) {
+    if (vars.OPENROUTER_API_KEY_JOB_SEARCH || vars.OPENROUTER_API_KEY || vars.TYPESAFE_API_KEY) {
       t.skip('the checkout .env defines an OpenRouter key');
       return;
     }

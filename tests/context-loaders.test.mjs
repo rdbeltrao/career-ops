@@ -177,15 +177,18 @@ test('jevPrescreen degrades to "not run" without the module, a key or a working 
   assert.match(noKey.block, /^## Calibrated pre-screen \(Jev\)\n\nnot run: .*OPENROUTER_API_KEY/s);
   assert.equal(noKey.result, null);
 
-  const scored = await or.jevPrescreen(JOB, { jev: fake, env: { OPENROUTER_API_KEY: 'k' }, loadCriteria: () => ({ questions: {} }) });
+  // The Keychain skip keeps a developer's real TYPESAFE_API_KEY (which wins
+  // over an OpenRouter key) out of this case.
+  const scored = await or.jevPrescreen(JOB, { jev: fake, env: { OPENROUTER_API_KEY: 'k', CAREER_OPS_SKIP_KEYCHAIN: '1' }, dataRoot: emptyRoot, loadCriteria: () => ({ questions: {} }) });
   assert.equal(scored.block, '## Calibrated pre-screen (Jev)\n\nfit: 79 verdict: apply');
   assert.equal(scored.result._seen.apiKey, 'k');
+  assert.equal(scored.result._seen.provider, 'openrouter');
   assert.equal(scored.result._seen.profileText, 'CONTEXT TEXT');
   assert.deepEqual(scored.result._seen.job, JOB);
   assert.match(scored.notice, /Jev pre-screen: fit 79, apply/);
 
   const broken = { ...fake, scoreJob: async () => { throw new Error('boom'); } };
-  const failed = await or.jevPrescreen(JOB, { jev: broken, env: { OPENROUTER_API_KEY: 'k' }, loadCriteria: () => ({}) });
+  const failed = await or.jevPrescreen(JOB, { jev: broken, env: { OPENROUTER_API_KEY: 'k', CAREER_OPS_SKIP_KEYCHAIN: '1' }, dataRoot: emptyRoot, loadCriteria: () => ({}) });
   assert.match(failed.block, /^## Calibrated pre-screen \(Jev\)\n\nnot run: boom/);
   assert.equal(failed.result, null);
 

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OPENROUTER_KEY_NAMES, parseDotEnv, resolveOpenRouterKey } from '../lib/openrouter-key.mjs';
+import { OPENROUTER_KEY_NAMES, parseDotEnv, resolveJevKey, resolveOpenRouterKey, resolveTypesafeKey } from '../lib/openrouter-key.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'openrouter-key-'));
 const noKeychain = () => null;
@@ -110,4 +110,29 @@ test('parseDotEnv reads the same shape openrouter-runner does', () => {
     '',
   ].join('\n'));
   assert.deepEqual(vars, { OPENROUTER_API_KEY: 'plain', QUOTED: 'with quotes', SINGLE: 'single', EMPTY: '' });
+});
+
+// ── TypeSafe key and the Jev provider choice ─────────────────────────────────
+
+test('resolveTypesafeKey reads TYPESAFE_API_KEY in the same order', () => {
+  const dataRoot = tmp();
+  writeFileSync(join(dataRoot, '.env'), 'TYPESAFE_API_KEY=ts-data\n');
+  assert.deepEqual(resolveTypesafeKey({ env: {}, codeRoot: tmp(), dataRoot, keychain: noKeychain }), { key: 'ts-data', source: 'data-env' });
+  const keychain = (name) => (name === 'TYPESAFE_API_KEY' ? 'ts-kc' : null);
+  assert.deepEqual(resolveTypesafeKey({ env: {}, codeRoot: tmp(), dataRoot: tmp(), keychain }), { key: 'ts-kc', source: 'keychain' });
+});
+
+test('resolveJevKey prefers a TypeSafe key over an OpenRouter key', () => {
+  const env = { OPENROUTER_API_KEY_JOB_SEARCH: 'or', TYPESAFE_API_KEY: 'ts' };
+  assert.deepEqual(resolveJevKey({ env, codeRoot: tmp(), dataRoot: tmp(), keychain: noKeychain }), { key: 'ts', source: 'env', provider: 'typesafe' });
+  const keychain = (name) => (name === 'TYPESAFE_API_KEY' ? 'ts-kc' : null);
+  assert.deepEqual(resolveJevKey({ env: { OPENROUTER_API_KEY: 'or' }, codeRoot: tmp(), dataRoot: tmp(), keychain }), { key: 'ts-kc', source: 'keychain', provider: 'typesafe' });
+});
+
+test('resolveJevKey falls back to OpenRouter, and CAREER_OPS_JEV_PROVIDER pins a provider', () => {
+  assert.deepEqual(resolveJevKey({ env: { OPENROUTER_API_KEY: 'or' }, codeRoot: tmp(), dataRoot: tmp(), keychain: noKeychain }), { key: 'or', source: 'env', provider: 'openrouter' });
+  const both = { OPENROUTER_API_KEY: 'or', TYPESAFE_API_KEY: 'ts' };
+  assert.equal(resolveJevKey({ env: { ...both, CAREER_OPS_JEV_PROVIDER: 'openrouter' }, codeRoot: tmp(), dataRoot: tmp(), keychain: noKeychain }).provider, 'openrouter');
+  assert.deepEqual(resolveJevKey({ env: { OPENROUTER_API_KEY: 'or', CAREER_OPS_JEV_PROVIDER: 'typesafe' }, codeRoot: tmp(), dataRoot: tmp(), keychain: noKeychain }), { key: null, source: 'none', provider: null });
+  assert.deepEqual(resolveJevKey({ env: {}, codeRoot: tmp(), dataRoot: tmp(), keychain: noKeychain }), { key: null, source: 'none', provider: null });
 });

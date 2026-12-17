@@ -19,6 +19,17 @@
  *   → { "model": "...", "answers": { key: {"type":"choice","choice":label,"confidence":0..1}
  *                                       | {"type":"noul","noul":0..1} } }
  *
+ * With a TypeSafe key (TYPESAFE_API_KEY) the same request goes straight to
+ * TypeSafe instead, billed by TypeSafe rather than OpenRouter (docs read
+ * 2026-12-17, https://flaviocopes.com/jev-api-key/):
+ *
+ *   POST https://api.typesafe.ai/v1/systemone
+ *   { "model": "jev-1.14.0", "state": {...}, "questions": {...} }  → same answer shape
+ *
+ * TypeSafe's own API does not serve jev-1.13 (it answers 400 "Unknown model");
+ * an OpenRouter-style `typesafe/...` id is replaced with TYPESAFE_JEV_MODEL.
+ * The chat fallback below is OpenRouter-only and is not used on this path.
+ *
  * When the account's allowed-providers setting excludes the typesafe provider
  * OpenRouter answers HTTP 404 "No allowed providers are available"; the script
  * then asks an ordinary chat model the same questions through chat completions
@@ -41,7 +52,8 @@
  * Exit 0 scored, 2 no API key, 1 API or parse failure (`error` filled, every
  * other field null) or bad input.
  *
- * The key comes from lib/openrouter-key.mjs: OPENROUTER_API_KEY_JOB_SEARCH or
+ * The key comes from lib/openrouter-key.mjs (resolveJevKey): TYPESAFE_API_KEY
+ * first, then OPENROUTER_API_KEY_JOB_SEARCH or
  * OPENROUTER_API_KEY in the environment, .env in the checkout, .env in the
  * data root, then the macOS Keychain. OPENROUTER_BASE_URL (default
  * https://openrouter.ai/api) exists so tests can point the CLI at a local
@@ -58,7 +70,7 @@ import { fileURLToPath } from 'node:url';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot, getProfilePath, hasProfileOverride } from './path-resolver.mjs';
-import { resolveOpenRouterKey } from './lib/openrouter-key.mjs';
+import { resolveJevKey } from './lib/openrouter-key.mjs';
 import { loadCriteria, parseCriteria } from './lib/jev-criteria.mjs';
 import { sanitizeMarkdownField } from './scan.mjs';
 import { DEFAULT_USER_AGENT } from './user-agent.mjs';
@@ -69,6 +81,9 @@ const CAREER_OPS = dirname(fileURLToPath(import.meta.url));
 export const JEV_MODEL = 'typesafe/jev-1.13';
 export const DEFAULT_CHAT_MODEL = 'anthropic/claude-haiku-5.5';
 export const DEFAULT_BASE_URL = 'https://openrouter.ai/api';
+export const TYPESAFE_JEV_MODEL = 'jev-1.14.0';
+export const TYPESAFE_BASE_URL = 'https://api.typesafe.ai';
+export const JEV_CONTEXT_MAX_CHARS = 90_000;
 export const DEFAULT_TIMEOUT_MS = 60_000;
 export const CHAT_MAX_TOKENS = 1024;
 export const CONTEXT_RELATIVE_PATH = 'modes/_context.md';
@@ -99,6 +114,19 @@ export function resolveBaseUrl(env = process.env) {
 }
 
 export function decisionsUrl(baseUrl = DEFAULT_BASE_URL) { return `${baseUrl}/alpha/decisions`; }
+export function systemOneUrl(baseUrl = TYPESAFE_BASE_URL) { return `${baseUrl}/v1/systemone`; }
+
+/** TypeSafe base URL without a trailing slash (TYPESAFE_BASE_URL, for tests). */
+export function resolveTypesafeBaseUrl(env = process.env) {
+  const raw = typeof env?.TYPESAFE_BASE_URL === 'string' ? env.TYPESAFE_BASE_URL.trim() : '';
+  return (raw || TYPESAFE_BASE_URL).replace(/\/+$/, '');
+}
+
+/** The model id TypeSafe's own API accepts: OpenRouter `typesafe/...` ids are not served there. */
+export function typesafeModel(model) {
+  const id = asText(model).trim();
+  return !id || id.startsWith('typesafe/') ? TYPESAFE_JEV_MODEL : id;
+}
 export function chatUrl(baseUrl = DEFAULT_BASE_URL) { return `${baseUrl}/v1/chat/completions`; }
 
 /** The chat model the fallback uses. */
@@ -382,16 +410,29 @@ function parseJsonBody(text, who, stage) {
  * @param {string} [opts.chatModel] - Fallback chat model id.
  * @param {number} [opts.timeoutMs]
  * @param {string} [opts.baseUrl]
+ * @param {'openrouter'|'typesafe'} [opts.provider] - Which API the key belongs to.
  * @param {(line: string) => void} [opts.onNotice] - Receives the fallback notice.
  */
 export async function scoreJob({
   profileText, job, criteria, apiKey, fetchImpl = fetch, model = JEV_MODEL, chatModel,
-  timeoutMs = DEFAULT_TIMEOUT_MS, baseUrl, onNotice,
+  timeoutMs = DEFAULT_TIMEOUT_MS, baseUrl, onNotice, provider = 'openrouter',
 } = {}) {
   if (!apiKey) throw new JevScoreError('no API key', { stage: 'setup' });
   if (!criteria?.questions) throw new JevScoreError('no criteria', { stage: 'setup' });
-  const base = baseUrl ?? resolveBaseUrl();
   const state = buildState(profileText, job, criteria);
+
+  if (provider === 'typesafe') {
+    const tsModel = typesafeModel(model);
+    const res = await post(fetchImpl, systemOneUrl(baseUrl ?? resolveTypesafeBaseUrl()), { model: tsModel, state, questions: criteria.questions }, { apiKey, timeoutMs, stage: 'jev' });
+    if (!res.ok) throw new JevScoreError(`HTTP ${res.status} from TypeSafe Jev: ${res.text.slice(0, 300)}`, { status: res.status });
+    const data = parseJsonBody(res.text, 'TypeSafe Jev', 'jev');
+    if (!data || typeof data !== 'object' || !('answers' in data)) {
+      throw new JevScoreError(`TypeSafe Jev response has no 'answers': ${res.text.slice(0, 300)}`);
+    }
+    return { ...parseAnswers(data, criteria, tsModel), error: null };
+  }
+
+  const base = baseUrl ?? resolveBaseUrl();
 
   const first = await post(fetchImpl, decisionsUrl(base), { model, state, questions: criteria.questions }, { apiKey, timeoutMs, stage: 'jev' });
   if (!first.ok) {
@@ -488,7 +529,37 @@ export function formatJevSegment(result) {
  * @param {{ dataRoot: string, contextPath?: string, profilePath?: string }} opts
  * @returns {{ text: string, source: 'library'|'context'|'cv+profile', path: string|null, notice: string|null }}
  */
-export function loadContextText({ dataRoot, contextPath, profilePath } = {}) {
+/**
+ * The Context library cut down to what Jev can take. Jev's state limit is
+ * about 32k tokens (jev-1.13: 64k per request, 32k for state plus the longest
+ * question; https://opentweet.io/jev/limits, read 2026-12-17), and the whole
+ * library rendered raw is ~300k characters, which TypeSafe refuses with
+ * 400 max_tokens_exceeded. Jev only needs what can back or block a match:
+ * preference pages in full, then the filtered evidence text of facts pages.
+ * Reference and unconfirmed pages are left out (they are never evidence).
+ * The result is capped at `maxChars` (JEV_CONTEXT_MAX_CHARS, default 90000).
+ *
+ * @param {Array<{title?: string, usage?: string, content?: string, evidenceText?: string}>} pages
+ * @param {number} maxChars
+ */
+export function jevLibraryText(pages, maxChars = JEV_CONTEXT_MAX_CHARS) {
+  const list = Array.isArray(pages) ? pages : [];
+  const section = (usage, field) => list
+    .filter((p) => p?.usage === usage)
+    .map((p) => ({ title: asText(p.title).trim() || 'Untitled', body: asText(p[field]).trim() }))
+    .filter((p) => p.body)
+    .map((p) => `## ${p.title} (${usage})\n\n${p.body}`);
+  const text = [...section('preferences', 'content'), ...section('facts', 'evidenceText')].join('\n\n');
+  return text.length > maxChars ? `${text.slice(0, maxChars)}\n[truncated]` : text;
+}
+
+/** JEV_CONTEXT_MAX_CHARS from the environment, else the default. */
+export function resolveContextMaxChars(env = process.env) {
+  const n = Number(env?.JEV_CONTEXT_MAX_CHARS);
+  return Number.isInteger(n) && n > 0 ? n : JEV_CONTEXT_MAX_CHARS;
+}
+
+export function loadContextText({ dataRoot, contextPath, profilePath, maxChars = resolveContextMaxChars() } = {}) {
   if (contextPath) {
     if (!existsSync(contextPath)) throw new Error(`context file not found: ${contextPath}`);
     return { text: readFileSync(contextPath, 'utf-8'), source: 'context', path: contextPath, notice: null };
@@ -497,7 +568,9 @@ export function loadContextText({ dataRoot, contextPath, profilePath } = {}) {
   // Use the same live Context source as matching and CV generation. The role
   // notice travels with the text so reference pages cannot become career facts.
   const context = readContext(root, { raw: true });
-  if (context?.source === 'library') return { ...context, text: `${context.notice}\n\n${context.text}` };
+  if (context?.source === 'library') {
+    return { ...context, text: `${context.notice}\n\n${jevLibraryText(context.pages, maxChars)}` };
+  }
   const ctx = join(root, CONTEXT_RELATIVE_PATH);
   if (existsSync(ctx)) return { text: readFileSync(ctx, 'utf-8'), source: 'context', path: ctx, notice: null };
 
@@ -515,7 +588,7 @@ export function loadContextText({ dataRoot, contextPath, profilePath } = {}) {
 // ── CLI ───────────────────────────────────────────────────────────────────────
 
 const USAGE = `
-  jev-score.mjs — calibrated typed pre-screen of one job through OpenRouter (Jev)
+  jev-score.mjs — calibrated typed pre-screen of one job through TypeSafe or OpenRouter (Jev)
 
   node jev-score.mjs --job <file.json | -> [--context <path>] [--criteria <path>]
                      [--format json|markdown|segment] [--model <id>] [--timeout-ms N]
@@ -527,12 +600,13 @@ const USAGE = `
     --criteria <path>  question set (default {DATA_ROOT}/config/jev-criteria.yml,
                        else config/jev-criteria.example.yml)
     --format <f>       json (default) | markdown (pre-screen block) | segment (pipeline segment)
-    --model <id>       Jev model id (default ${JEV_MODEL})
+    --model <id>       Jev model id (default ${TYPESAFE_JEV_MODEL} with a TypeSafe key, ${JEV_MODEL} on OpenRouter)
     --timeout-ms N     per-request timeout (default ${DEFAULT_TIMEOUT_MS})
     --self-test        run the in-memory suite (no network)
 
   Exit codes: 0 scored · 2 no API key · 1 API/parse failure or bad input.
-  Key: OPENROUTER_API_KEY_JOB_SEARCH or OPENROUTER_API_KEY (env, .env, macOS Keychain).
+  Key: TYPESAFE_API_KEY (api.typesafe.ai), else OPENROUTER_API_KEY_JOB_SEARCH or
+       OPENROUTER_API_KEY (env, .env, macOS Keychain). CAREER_OPS_JEV_PROVIDER=openrouter|typesafe pins one.
   Fallback chat model: JOB_HUNT_SCORE_MODEL (default ${DEFAULT_CHAT_MODEL}).
 `;
 const KNOWN_FLAGS = ['--job', '--context', '--criteria', '--format', '--model', '--timeout-ms', '--self-test', '--help', '-h'];
@@ -577,18 +651,19 @@ async function main(args) {
     console.error('--timeout-ms must be a positive integer.');
     return 1;
   }
-  const model = flagValue(args, '--model') || JEV_MODEL;
   const dataRoot = getCareerOpsRoot();
 
   // The key check comes before the user-layer files: a caller that reads exit
   // code 2 as "no key, run as today" (batch/batch-runner.sh) must get that
   // answer on an empty data root too, not a 1 for a missing context file.
-  const { key, source } = resolveOpenRouterKey({ codeRoot: CAREER_OPS, dataRoot });
+  const { key, source, provider } = resolveJevKey({ codeRoot: CAREER_OPS, dataRoot });
   if (!key) {
-    console.error('jev-score: no OpenRouter key found. Set OPENROUTER_API_KEY_JOB_SEARCH or OPENROUTER_API_KEY in the environment or .env, or store it in the macOS Keychain:');
-    console.error('  security add-generic-password -a "$USER" -s OPENROUTER_API_KEY_JOB_SEARCH -w');
+    console.error('jev-score: no Jev key found. Set TYPESAFE_API_KEY (or OPENROUTER_API_KEY_JOB_SEARCH / OPENROUTER_API_KEY) in the environment or .env, or store it in the macOS Keychain:');
+    console.error('  security add-generic-password -a "$USER" -s TYPESAFE_API_KEY -w');
     return 2;
   }
+  const requested = flagValue(args, '--model') || JEV_MODEL;
+  const model = provider === 'typesafe' ? typesafeModel(requested) : requested;
 
   let job;
   let criteria;
@@ -611,12 +686,12 @@ async function main(args) {
     return 1;
   }
   if (!job.description.trim()) console.error('jev-score: the job has no description; Jev scores the title and metadata only.');
-  if (process.env.CAREER_OPS_DEBUG) console.error(`jev-score: key from ${source}, context from ${context.source}, criteria ${criteria.source}`);
+  if (process.env.CAREER_OPS_DEBUG) console.error(`jev-score: ${provider} key from ${source}, context from ${context.source}, criteria ${criteria.source}`);
 
   let result;
   try {
     result = await scoreJob({
-      profileText: context.text, job, criteria, apiKey: key, model, timeoutMs,
+      profileText: context.text, job, criteria, apiKey: key, model, timeoutMs, provider,
       chatModel: resolveChatModel(), onNotice: (line) => console.error(line),
     });
   } catch (err) {
@@ -722,6 +797,14 @@ async function selfTest() {
     await scoreJob({ profileText: 'p', job, criteria, apiKey: 'k', fetchImpl: async () => ({ ok: false, status: 402, text: async () => 'credits' }), baseUrl: DEFAULT_BASE_URL });
   } catch (err) { threw = err; }
   check('HTTP error throws without retry', threw instanceof JevScoreError && /HTTP 402/.test(threw.message));
+
+  const tsCalls = [];
+  const ts = await scoreJob({
+    profileText: 'p', job, criteria, apiKey: 'k', provider: 'typesafe', baseUrl: TYPESAFE_BASE_URL,
+    fetchImpl: async (url, init) => { tsCalls.push({ url, body: JSON.parse(init.body) }); return { ok: true, status: 200, text: async () => JSON.stringify({ ...apply, model: TYPESAFE_JEV_MODEL }) }; },
+  });
+  check('typesafe posts to systemone with its own model id', tsCalls.length === 1 && tsCalls[0].url === systemOneUrl(TYPESAFE_BASE_URL) && tsCalls[0].body.model === TYPESAFE_JEV_MODEL);
+  check('typesafe parses the same answers', ts.fit === 79 && ts.verdict === 'apply' && ts.model === TYPESAFE_JEV_MODEL && ts.error === null);
 
   console.log(`\n  jev-score self-test: ${pass} passed, ${fail} failed\n`);
   return fail === 0 ? 0 : 1;
