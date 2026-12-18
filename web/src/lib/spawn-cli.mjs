@@ -1,9 +1,12 @@
 import { spawn } from "node:child_process";
 import { fenceArgs } from "./cli-fencing.mjs";
+import { assertPiVersionSupported } from "./cli-fencing-probe.mjs";
 import { prepareCliLaunch } from "./cli-launch.mjs";
 import { preparePromptInput } from "./cli-prompt-input.mjs";
 import { applyAiModelArgs } from "./ai-settings.mjs";
 import { readWorkerAiSettings } from "./ai-settings-store.mjs";
+import { prepareGeminiFence, watchGeminiPolicyLoad } from "./gemini-fence.mjs";
+import { withSpendTierModel } from "./spend-tier-model.mjs";
 
 // Plain .mjs (same pattern as tracker-table.mjs/clean-chips.mjs) so
 // tests/lib/spawn-cli.test.mjs can import it directly under Node. Import it with the
@@ -36,6 +39,20 @@ import { readWorkerAiSettings } from "./ai-settings-store.mjs";
  * through untouched, and fencingReport() grades the run so the UI can say so
  * rather than pretending.
  *
+ * The one thing that legitimately spawns a CLI without coming through here is
+ * cli-fencing-probe.mjs, which runs `--help` (or `pi --version`) to ask whether
+ * the binary supports the flags it would be fenced with. That executes no
+ * prompt, no model and no tools, so there is nothing to fence — and it cannot
+ * import this module anyway without making the two a cycle.
+ *
+ * Pi is version-checked here, before fencing, so no route can start a Pi older
+ * than cli-fencing.mjs's PI_MIN_VERSION (see that constant for why).
+ *
+ * Gemini is prepared here for the same reason (gemini-fence.mjs): its fence is
+ * a policy file that has to exist for exactly as long as the run does. It is
+ * written before the spawn and removed when the child closes, or straight away
+ * if the spawn throws.
+ *
  * Metadata probes do not come through here: cli-fencing-probe.mjs runs --help;
  * codex-model-catalog.mjs initializes app-server and calls only model/list.
  * Neither starts inference or exposes model tools, so neither needs a worker
@@ -60,14 +77,41 @@ export function spawnHeadlessCli(binPath, args, options, fencing, input = {}) {
         "Declare what the worker needs (worker-capabilities.mjs) so its permissions can be applied.",
     );
   }
+  if (fencing.cliId === "pi") assertPiVersionSupported(binPath);
+  const gemini =
+    fencing.cliId === "gemini"
+      ? prepareGeminiFence({
+          binPath,
+          capabilities: fencing.capabilities,
+          env: options?.env ?? process.env,
+          cwd: options?.cwd ? String(options.cwd) : process.cwd(),
+        })
+      : null;
+  try {
+    return spawnFenced(binPath, args, gemini ? { ...options, env: gemini.env } : options, fencing, gemini, input);
+  } catch (error) {
+    gemini?.cleanup();
+    throw error;
+  }
+}
+
+/**
+ * @param {string} binPath
+ * @param {string[]} args
+ * @param {import("node:child_process").SpawnOptionsWithoutStdio} options
+ * @param {{cliId: string, capabilities: import("./worker-capabilities.mjs").Capabilities}} fencing
+ * @param {import("./gemini-fence.mjs").GeminiFence|null} gemini
+ * @param {{prompt?:string}} [input]
+ */
+function spawnFenced(binPath, args, options, fencing, gemini, input = {}) {
   // EVIDENCE: each runtime accepts per-invocation model flags. Apply them here
   // so CVs, evaluations, chat, rewrites and apply planners share Config's choice.
   // https://code.claude.com/docs/en/model-config
   // Keep this before fencing: model selection never changes worker permissions.
-  const settings = readWorkerAiSettings({ env: options.env ?? process.env });
+  const settings = readWorkerAiSettings({ env: options?.env ?? process.env });
   const modelArgs = applyAiModelArgs(fencing.cliId, args, settings.models[fencing.cliId]);
   const transport = preparePromptInput(fencing.cliId, modelArgs, input.prompt);
-  const { args: fencedArgs } = fenceArgs({ ...fencing, args: transport.args });
+  const { args: fencedArgs } = fenceArgs({ ...fencing, args: transport.args, geminiPolicyDir: gemini?.policyDir });
   // On Windows an npm-installed CLI is a script shim spawn() cannot run without a
   // shell, so launch the .js/.exe it wraps (a no-op elsewhere; cli-launch.mjs).
   // After fencing, so the fencers see the CLI's own argv rather than node's.
@@ -78,7 +122,22 @@ export function spawnHeadlessCli(binPath, args, options, fencing, input = {}) {
   // output at all; the same spawn with windowsHide (CREATE_NO_WINDOW) succeeds.
   // Nothing spawned here needs a console, so never inherit one. Set after the
   // caller's options so no caller can opt back in. No-op on POSIX (#3809).
-  const child = spawn(launch.command, launch.args, { ...options, ...(transport.stdin !== null ? { stdio: /** @type {const} */ (["pipe", "pipe", "pipe"]) } : {}), windowsHide: true });
+  // POSIX: a detached child leads its own group, so Stop can signal that
+  // group. A normal child shares the server's group, and signalling that
+  // group would kill the server. Windows has no such group kill here, and
+  // detached would open a console, so it stays off there.
+  const detached = process.platform !== "win32";
+  // windowsHide stays in this call. The launch census reads the argument
+  // text, and a variable would look like the child can inherit the console.
+  // The model for the user's spend_tier (spend-tier-model.mjs); Claude Code only.
+  const spawnOptions = withSpendTierModel(fencing.cliId, options);
+  const child = spawn(launch.command, launch.args, { ...spawnOptions, ...(transport.stdin !== null ? { stdio: /** @type {const} */ (["pipe", "pipe", "pipe"]) } : {}), windowsHide: true, detached });
+  if (gemini) {
+    // "close" follows "error" when the binary cannot be started, so this one
+    // listener covers both. Gemini reads the policy at startup, and a container
+    // sandbox reads it from the mount, so it is only safe to remove after exit.
+    child.once("close", gemini.cleanup);
+  }
   if (transport.stdin !== null && child.stdin) {
     // A CLI may exit before reading a large request. Surface the failed input
     // through the caller's existing child error handler instead of crashing
@@ -89,5 +148,66 @@ export function spawnHeadlessCli(binPath, args, options, fencing, input = {}) {
     });
     child.stdin.end(transport.stdin);
   } else child.stdin?.end();
+  armCliStop(child, { ...spawnOptions, windowsHide: true, detached });
+  // After armCliStop, so its kill reaches the whole group.
+  if (gemini) watchGeminiPolicyLoad(child);
   return child;
+}
+
+// A CLI can trap SIGTERM and keep writing after Stop. The routes only call
+// kill("SIGTERM"). Follow it with SIGKILL. The child is detached on POSIX,
+// so it leads its own group and the group goes too.
+const CLI_STOP_GRACE_MS = 5_000;
+
+/**
+ * @param {import("node:child_process").ChildProcess} child
+ * @param {import("node:child_process").SpawnOptionsWithoutStdio} [options]
+ */
+function armCliStop(child, options) {
+  if (typeof child.kill !== "function") return;
+  const originalKill = child.kill.bind(child);
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let force = null;
+
+  const signal = (name) => {
+    if (options?.detached && child.pid && process.platform !== "win32") {
+      try {
+        process.kill(-child.pid, name);
+        return true;
+      } catch {
+        // The group is already gone. Try the child itself.
+      }
+    }
+    try {
+      return originalKill(name);
+    } catch {
+      return false;
+    }
+  };
+
+  child.kill = (code) => {
+    const name = code == null ? "SIGTERM" : code;
+    if (name === "SIGKILL" || name === 9) {
+      if (force) clearTimeout(force);
+      force = null;
+      return signal("SIGKILL");
+    }
+    const sent = signal(name);
+    if ((name === "SIGTERM" || name === 15) && sent && !force) {
+      force = setTimeout(() => {
+        force = null;
+        signal("SIGKILL");
+      }, CLI_STOP_GRACE_MS);
+      force.unref?.();
+      child.once?.("exit", () => {
+        // A detached Stop signals the group. The leader can die from SIGTERM
+        // while a descendant that ignores it is still in the group. Clearing
+        // the timer here would leave that descendant running.
+        if (options?.detached) return;
+        if (force) clearTimeout(force);
+        force = null;
+      });
+    }
+    return sent;
+  };
 }

@@ -3,6 +3,13 @@ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
 import { parseCareerPeriod, careerChronology, criticalRequirements, validateCvPublication, validateCvChronology, reviewedCvForReport, reviewFinalPdf, evidenceAddressesRequirement, missingTechnologyEvidence, technologiesNamed, hasMonthLevelDates, postingRole, headlineLevelError, isLogisticsRequirement, reportReviewText, currentEvidenceHash, evidenceHashFor, citedEvidenceSources, citedChronologySources } from '../lib/cv-publication.mjs';
 import { reviewedCvFixture } from './fixtures/reviewed-cv.mjs';
 import { chromium } from 'playwright';
+import { browserLaunchOptions } from '../lib/browser-launch.mjs';
+import { toolRequired } from './required-tools.mjs';
+
+// The PDF review needs a real Chromium. Skipped where none can start, except on
+// the CI job that requires the browser, which fails instead.
+const canLaunch = await chromium.launch(browserLaunchOptions()).then(async browser => { await browser.close(); return true; }, () => false);
+const noBrowser = !toolRequired('browser') && !canLaunch && 'Chromium is not installed';
 
 function fixture(t) { const root=fs.mkdtempSync(path.join(os.tmpdir(),'cv-review-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));return root; }
 // Evidence must share content words with the requirement it supports, so the
@@ -80,8 +87,8 @@ test('readiness rejects missing review, changed PDF, report and career context',
  reviewedCvFixture(root,1,pdf);fs.mkdirSync(path.join(root,'modes'));fs.writeFileSync(path.join(root,'modes/_context.md'),'New career evidence.');assert.throws(()=>reviewedCvForReport(root,1),/career evidence changed/);
 });
 
-test('actual PDF review detects missing dates/text, page overflow and out-of-bounds text',async()=>{
- const browser=await chromium.launch({headless:true});try{
+test('actual PDF review detects missing dates/text, page overflow and out-of-bounds text',{ skip: noBrowser },async()=>{
+ const browser=await chromium.launch(browserLaunchOptions());try{
   const page=await browser.newPage();const sentence='A complete source-backed statement describing engineering leadership and delivery outcomes for this example application.';
   await page.setContent(`<p>Ada Example</p><p>Jan 2020 – Present</p><p>${sentence.repeat(4)}</p>`);
   const buffer=await page.pdf();const p={candidate:{name:'Ada Example'},summary:sentence};assert.equal((await reviewFinalPdf(buffer,p)).pages.length,1);
@@ -167,8 +174,8 @@ test('headline level above the posting title is rejected; equal, lower or unread
  assert.doesNotThrow(()=>validateCvPublication(p,{dataRoot:'unused',report:`## Job Description\n${job}`,brief}),'no readable role skips the check');
 });
 
-test('final PDF review asserts contact details, skills and education survived rendering and caps pages at two',async()=>{
- const browser=await chromium.launch({headless:true});try{
+test('final PDF review asserts contact details, skills and education survived rendering and caps pages at two',{ skip: noBrowser },async()=>{
+ const browser=await chromium.launch(browserLaunchOptions());try{
   const page=await browser.newPage();const sentence='A complete source-backed statement describing engineering leadership and delivery outcomes for this example application.';
   const p={candidate:{name:'Ada Example',email:'ada@example.com',phone:'+49 162 8505 236'},summary:sentence,skills:[{category:'Core',items:'PHP, Laravel, REST APIs'},{category:'Cloud',items:['AWS','Kubernetes']}],education:[{title:'BSc Computer Science',org:'Example University'}]};
   await page.setContent(`<p>Ada Example · ada@example.com · +49 162 8505236</p><p>${sentence.repeat(4)}</p><p>Core: PHP, Laravel, REST APIs</p><p>Cloud: AWS, Kubernetes</p><p>BSc Computer Science — Example University</p>`);

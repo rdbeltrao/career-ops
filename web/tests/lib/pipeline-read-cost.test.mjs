@@ -8,7 +8,7 @@ import '../helpers/web-ts-alias-loader.mjs';
 const { applicationsWithJev, findReportFile } = await import('../../src/lib/career-ops.ts');
 
 function fixture(t, count = 32) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-read-cost-'));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-read-cost-')));
   fs.mkdirSync(path.join(root, 'data'));
   fs.mkdirSync(path.join(root, 'reports'));
   const previous = process.env.CAREER_OPS_ROOT;

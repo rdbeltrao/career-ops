@@ -16,6 +16,7 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -24,9 +25,24 @@
   <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
+<details>
+<summary><strong>Новое в 2.0 · career-ops Map.</strong> Теперь ваше сканирование может искать среди миллионов вакансий десятков тысяч компаний. <em>Смотреть (33&nbsp;с)</em></summary>
+<br>
+
+https://github.com/user-attachments/assets/17bd24de-0932-47be-be72-7e9a58c996d4
+
+<p align="center">
+<strong>Ищите вместе со всеми нами.</strong> Map строится на основе <a href="employers/">реестра</a>, в который любой может добавить компании: <a href="https://career-ops.org/map">через сайт</a> или <a href="employers/README.md">через pull request</a>. Каждая компания проверяется перед&nbsp;добавлением.<br>
+<strong>Меньше токенов.</strong> Вакансии из Map приходят к вам через скрипт сканирования, а не через поиск вашего агента в&nbsp;интернете.<br>
+<strong>Ваше резюме никогда не отправляется в&nbsp;Map.</strong>
+</p>
+
+<p align="center">Как получить: <a href="#быстрый-старт">установите career-ops ниже</a> и ответьте «да», когда ваше первое сканирование спросит. · <a href="https://career-ops.org/map">Откройте Map в своём&nbsp;браузере</a></p>
+</details>
+
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
-<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Создано <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;Создано <a href="https://github.com/santifer"><strong>@santifer</strong></a> при участии&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ru.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ru.md#builders">900+ контрибьюторов</a></p>
 
 <p align="center">
 <strong>Месяцы отправки резюме в&nbsp;тишину.</strong><br>
@@ -60,10 +76,11 @@
 </p>
 
 <p align="center"><a href="#ваша-очередь">Попробуйте на одной вакансии&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">Прочитайте всю&nbsp;историю&nbsp;→</a></p>
+<p align="center"><sub>Не хотите работать в терминале? <a href="https://career-ops.org/waitlist?ref=readme-ru">Запишитесь в лист ожидания веб-версии&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">Люди, пришедшие после меня, записали, как их наняли.</p>
 
@@ -124,11 +141,13 @@ npx @santifer/career-ops init
 
 Найм сам себя не починит. Люди, которые через него проходят, могут, и они уже в комнате: сверяют заметки и чинят друг другу настройки.
 
+<a id="builders"></a>
+
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=ru" alt="Анимированная стена из GitHub-аватаров участников, которая заполняется в порядке прихода с апрель 2026 г.; следующая клетка оставлена свободной." width="100%"></a></p>
 
 [Именно здесь пишется исправление](CONTRIBUTING.md). Комната, а не клуб. **Давайте строить вместе.**
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: число участников сервера career-ops в реальном времени"></a></p>
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: число участников сервера career-ops в реальном времени"></a></p>
 
 ## Спонсоры
 
@@ -150,7 +169,7 @@ career-ops бесплатен для кандидатов, навсегда. Э�
 - **Не ваше?** Он оценивает роль против вашего настоящего резюме и советует пропустить слабое совпадение. Вы можете его переубедить.
 - **Стоит того?** Он готовит черновики резюме, сопроводительного письма и ответов. Вы их читаете. Вы их отправляете.
 - **С кем говорить?** Он находит человека и готовит черновик сообщения. Он никогда его не отправляет.
-- **Куда всё это уходит?** Каждый отклик остаётся на вашей машине. Нам ничего не загружается.
+- **Куда всё это уходит?** Ваше резюме никогда не покидает вашу машину, кроме как к выбранному вами AI-провайдеру и работодателям, к которым вы откликаетесь. Ничего о вас не передаётся без вашего согласия. Подробности в [Что покидает ваш компьютер](#что-покидает-ваш-компьютер).
 - **Что мне выучить?** После серии отказов он называет пробел.
 
 Первые запуски шероховатые. Он вас ещё не знает. Поговорите с ним: ваше резюме, чего вы хотите, от чего отказываетесь. Считайте это первой неделей рекрутера.
@@ -161,10 +180,32 @@ career-ops бесплатен для кандидатов, навсегда. Э�
 
 - **Отправлять отклик автоматически.** Он готовит черновик ответа для каждого поля; вы проверяете и нажимаете «Отправить». Скрипт никогда не делает POST (`prepare-application.mjs`).
 - **Не отправляет письма.** Только черновики. Во всём коде нет ни одного почтового транспорта.
-- **Не звонит домой.** Без телеметрии, без нашего бэкенда. Ваше резюме идёт с вашей машины к выбранному вами AI-провайдеру и больше никуда. Единственный публичный реестр: этот репозиторий, `HIRED.md` и его issues.
+- **Не передаёт ничего о вас без вашего согласия.** Ваше резюме и профиль идут с вашей машины к выбранному вами AI-провайдеру и к работодателям, к которым вы откликаетесь, и больше никуда. Искать ли в общей карте, решаете вы: он сначала спрашивает, отправляет только ваши фильтры поиска, и это можно отключить через `index: off`. Единственный публичный реестр: этот репозиторий, `HIRED.md` и его issues.
 - **Не толкает откликаться ниже 4.0/5.** Скажет этого не делать. Вы можете проигнорировать, и он об этом скажет.
 
 Он переформулирует ваше резюме; выдумывать не имеет права никогда. Проверка в коде останавливает PDF, если в нём есть цифры или факты, которых нет ни в вашем резюме, ни в `article-digest.md`, но оценить каждую переформулировку она пока не может. Читайте каждое резюме перед отправкой. Подробности в [FAQ](#faq).
+
+## career-ops Map
+
+Общая карта того, кто нанимает, созданная теми, кто ищет. Миллионы вакансий с досок вакансий десятков тысяч компаний. Каждая вакансия ведёт на исходную публикацию. Бесплатно, без аккаунта.
+
+- **Ищите вместе со всеми нами.** При первом сканировании career-ops спрашивает: «Искать также в career-ops Map? Отправляются только ваши фильтры поиска, никогда не ваше резюме.» С Map ваше сканирование смотрит дальше компаний из вашего списка. См. [Что покидает ваш компьютер](#что-покидает-ваш-компьютер).
+- **Меньше токенов.** Вакансии из Map приходят к вам через скрипт сканирования, а не через поиск вашего агента в интернете.
+- **Выбирайте компании для своего списка.** `node employers-pick.mjs --name telefonica` показывает подходящие доски вакансий в реестре, который поставляется с career-ops. Добавьте `--write`, чтобы записать их в ваш `portals.yml`. Без сети и без ИИ.
+- **Построено на открытом реестре.** Map строится на основе [реестра](employers/), в который любой может добавить компании: [через сайт](https://career-ops.org/map) или [через pull request](employers/README.md). Каждая компания проверяется перед добавлением.
+
+Смотрите на [career-ops.org/map](https://career-ops.org/map).
+
+## Что покидает ваш компьютер
+
+- **Выбранному вами AI-провайдеру:** всё, что вы просите его прочитать, включая ваше резюме. Действует его политика конфиденциальности.
+- **В общую карту, только если вы согласитесь:** career-ops спрашивает, прежде чем впервые искать в карте (или вы задаёте `index: on`). После этого каждое сканирование отправляет ваши фильтры поиска: слова из вашего фильтра по названиям должностей и, если вы их задали, формат работы, тип занятости и страну, а также дату, с которой искать. Никогда не ваше резюме, ваш профиль или ваши отклики. Сервер не хранит текст вашего поиска. Чтобы соблюдать лимиты использования, он считает запросы с каждого адреса под случайным отпечатком, который меняется каждый день; счётчики удаляются каждый день. Если вы используете карту, `doctor` также проверяет, что сервер работает. Задайте `index: off`, чтобы прекратить; запустите `node scan.mjs --index-debug`, чтобы вывести точные запросы, не отправляя их.
+- **На career-ops.org, только если вы делитесь компаниями:** после сканирования с Map career-ops может спросить, поделиться ли досками вакансий, которые вы отслеживаете и которых ещё нет в реестре (не чаще раза в месяц). Если вы согласитесь, он сначала читает одну страницу каждой доски, чтобы проверить, что на ней есть вакансии, затем отправляет адрес каждой доски на career-ops.org, и больше ничего: ни вашего имени, ни резюме, ни вашего поиска. Как любой сайт, он видит ваш IP-адрес, когда вы подключаетесь. Если это не удастся, вместо этого вы можете открыть публичный pull request: там ваше имя пользователя будет публично видно рядом с добавленными вами компаниями, а коммит содержит имя и email, которые использует ваш аккаунт GitHub. См. [Share a company you know](employers/README.md#share-a-company-you-know).
+- **Когда вы откликаетесь:** то, что вы вводите в форму работодателя, уходит этому работодателю. «Отправить» нажимаете вы.
+- **Доскам вакансий и другим сервисам:** запросы, нужные для того, о чём вы просите, отправляются напрямую с вашей машины, включая любой плагин, который вы включаете. Веб-приложение получает логотипы компаний от Google: Google получает домен, который у career-ops есть для этой компании или который он предполагает (может попробовать несколько), и, как при любом запросе, ваш IP-адрес. Оно также спрашивает у GitHub, есть ли новая версия, а её установка скачивает пакеты из npm и браузер для Playwright. В режиме разработки Next.js также проверяет в npm свою последнюю версию.
+- **Нам больше ничего.** Никакой аналитики в инструменте, никакого аккаунта. Если вы открываете ссылку на career-ops.org, это обычное посещение сайта, и у сайта своя аналитика.
+
+Кто управляет сервером и как долго он что хранит: [уведомление о конфиденциальности](https://career-ops.org/privacy#index-server).
 
 ## Возможности
 
@@ -186,7 +227,7 @@ career-ops бесплатен для кандидатов, навсегда. Э�
 | **Банк историй для собеседований** | Накапливает истории STAR+Reflection между оценками: 5-10 главных историй, которые можно адаптировать под заданные вам поведенческие вопросы                |
 | **Скрипты переговоров**  | Фреймворки переговоров о зарплате, ответ на географическую скидку, рычаг конкурирующих офферов                                            |
 | **Черновики писем-откликов** | Формальные письма рекрутеру, по рекомендации или холодные отклики из отчёта или вставленного описания, с темой, чеклистом вложений, обоснованными пунктами соответствия и блоком контактов из профиля. Только черновики: career-ops никогда не отправляет, не подаёт и не кликает ничего. |
-| **Сканер порталов**      | 100+ предварительно настроенных компаний (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + собственные поисковые веб-запросы по Ashby, Greenhouse, Lever, Wellfound |
+| **Сканер порталов**      | Поставляется с реестром из 50 000+ компаний: career-ops Map (по желанию) ищет для вас вакансии этих компаний, а `employers-pick` добавляет любую из них в ваш собственный список, который начинается со 180+ предварительно настроенных (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + собственные поисковые веб-запросы по Ashby, Greenhouse, Lever, Wellfound |
 | **Поиск профинансированных компаний** | Команда `company:funded` (сначала просмотр) показывает компании с недавним финансированием и диагностику источников из структурированных публичных лент, не меняя ваши данные |
 | **Пакетная обработка**   | Параллельная оценка headless CLI-воркерами (`claude -p` / `opencode run`)                                                               |
 | **Dashboard TUI**        | Терминальный интерфейс для просмотра, фильтрации и сортировки вашего конвейера                                                           |
@@ -197,6 +238,10 @@ career-ops бесплатен для кандидатов, навсегда. Э�
 | **Система плагинов**     | Опциональные интеграции (Gmail, Notion, Apify + реестр сообщества), выключены по умолчанию; см. [docs/PLUGINS.md](docs/PLUGINS.md)         |
 
 </details>
+
+## Как это работает
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## Быстрый старт
 
@@ -242,13 +287,8 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
-# Paste a job URL or JD text to trigger auto-pipeline
-# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
-# In Codex, ask for the same mode in plain language, e.g.:
-# "Run the career-ops scan mode"
-# "Run the career-ops pipeline mode for data/pipeline.md"
-# "Run the career-ops pdf mode for the latest evaluated role"
-# "Run the career-ops tracker mode and summarize the current statuses"
+# Вставьте URL вакансии или текст описания, чтобы запустить auto-pipeline.
+# Все остальные режимы и способ вызвать их в вашем CLI: см. раздел «Использование» ниже.
 ```
 
 </details>
@@ -265,209 +305,135 @@ npm i -g @santifer/career-ops
 - `npx @santifer/career-ops init`: лучше всего для первого запуска; создаёт отдельную папку проекта.
 - `npm i -g @santifer/career-ops`: если вам удобнее набирать `career-ops init`, чем форму с `npx`. Других команд он не добавляет.
 
+### Другие способы запуска
+
+- **Из любой папки, как плагин Claude Code:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
+- **Без ИИ-CLI:** автономные скрипты для Gemini, Ollama и OpenAI-совместимых моделей оценивают вакансию самостоятельно. См. [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval).
+
 > **Система спроектирована так, чтобы её настраивал сам ваш AI-CLI.** Режимы, архетипы, веса оценки, скрипты переговоров: просто попросите его изменить их. Он читает те же файлы, которыми пользуется, поэтому точно знает, что редактировать.
 
 Смотрите [docs/SETUP.md](docs/SETUP.md) для полного руководства по настройке, [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) для дешёвого запуска career-ops на своих или локальных моделях (и [docs/FREE_TIER.md](docs/FREE_TIER.md) для запуска без затрат на бесплатном тарифе Antigravity CLI), [docs/AUTOMATION.md](docs/AUTOMATION.md) для планирования регулярных сканирований и рецепта отбора в шортлист без расхода токенов, [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md) для деталей автозаполнения форм ATS, [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md) для сверки экспорта ваших контактов LinkedIn с компаниями в вашей воронке, и [docs/FAQ.md](docs/FAQ.md) для ответов на типичные вопросы по настройке, включая [как происхождение историй предотвращает выдуманные цифры](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank). Принципы дизайна в [ARCHITECTURE.md](ARCHITECTURE.md); потоки выполнения в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Использование
 
-career-ops использует общий роутер команд. В CLI, которые регистрируют слеш-команды, это выглядит так:
+Вставьте URL или описание вакансии в ваш ИИ-CLI. career-ops проверяет, что вакансия по ссылке ещё открыта (у вставленного текста нет ссылки для проверки), оценивает её по вашему резюме, пишет отчёт, адаптирует ваше резюме (по умолчанию в PDF) и добавляет строку в трекер. Этого хватает в большинство дней. Всё остальное — режимы, которые вы вызываете по названию. Если вакансию не удаётся прочитать, пайплайн останавливается и просит вставить текст или поделиться скриншотом.
 
-```
-/career-ops           → Показать все доступные команды
-/career-ops {JD}      → АВТО-КОНВЕЙЕР: оценка + отчёт + PDF + трекер (вставьте текст или URL)
-/career-ops pipeline  → Обработать отложенные URL из входящих (data/pipeline.md)
-/career-ops oferta    → Только оценка, блоки A–H (без автоматического PDF)
-/career-ops ofertas   → Сравнить и ранжировать несколько вакансий
-/career-ops contacto  → Ход конём в LinkedIn: найти контакты + подготовить сообщение
-/career-ops deep      → Промпт глубокого исследования компании
-/career-ops interview-prep → Сгенерировать документ подготовки к собеседованию под конкретную компанию
-/career-ops interview    → Интерактивное онбординг-интервью для профиля и резюме
-/career-ops master-profile → Импортировать, просмотреть и проверить ваш Master Career Profile
-/career-ops eu-swe    → Откалибровать европейский отклик SWE перед резюме, подачей или собеседованием
-/career-ops interview/plan → План подготовки по временным блокам к предстоящему собеседованию
-/career-ops interview/practice → Тренировочное собеседование, по одному вопросу с обратной связью
-/career-ops interview/debrief → Разбор после собеседования: закрыть пробелы, предсказать следующий раунд
-/career-ops interview-redflag → Проанализировать тревожные признаки работодателя перед выходом на работу
-/career-ops pdf       → Только PDF, ATS-оптимизированное резюме
-/career-ops text      → Адаптированное резюме в markdown (зеркалит cv.md, без PDF)
-/career-ops latex     → Экспорт резюме в LaTeX/Overleaf .tex
-/career-ops latex-tex → Адаптировать собственный resume.tex на месте (опционально; cv.md остаётся по умолчанию)
-/career-ops cover     → Сопроводительное письмо: отдельно вставленное описание или /career-ops cover {slug}
-/career-ops email     → Черновик формального письма-отклика (только черновик; никогда не отправляет, не подаёт и не кликает)
-/career-ops add       → Добавить проект/статью/роль в резюме (загрузить + предпросмотр + подтвердить)
-/career-ops expand    → Автоматически найти и добавить недостающие компетенции из ссылок профиля
-/career-ops training  → Оценить курс/сертификат относительно North Star
-/career-ops project   → Оценить идею проекта для портфолио
-/career-ops tracker   → Обзор статусов откликов
-/career-ops agent-inbox → Поставить в очередь/разобрать запросы для следующей сессии (data/agent-inbox.md)
-/career-ops apply     → Живой помощник подачи (читает форму + генерирует ответы)
-/career-ops scan      → Просканировать порталы и найти новые вакансии
-/career-ops discover  → Превратить список компаний в сканируемые ATS-доски + добавить в portals.yml (без токенов)
-/career-ops batch     → Пакетная обработка параллельными воркерами
-/career-ops patterns  → Проанализировать паттерны отказов и улучшить нацеливание
-/career-ops offer-prep → Прочитать полученный оффер/контракт вместе с кандидатом: проход по пунктам + вопросы для юриста (не юридическая консультация)
-/career-ops titles    → Предложить смежные названия должностей из вашего резюме, чтобы расширить поиск
-/career-ops upskill   → Сводный анализ пробелов в навыках по оценённым отчётам
-/career-ops followup  → Трекер ритма фоллоу-апов: пометить просроченные, сгенерировать черновики
-/career-ops reply-watch → Классифицировать ответы работодателей и предложить обновления трекера
-/career-ops outcome   → Записать результат отклика и заархивировать артефакты
-/career-ops calibrate → Консультативный отчёт: предсказывают ли ваши оценки реальные результаты? Читает данные /outcome; никогда не меняет оценивание
-/career-ops update    → Обновить системные файлы career-ops с предпросмотром diff + проверкой совместимости
-```
+### Как вызвать режим
 
-Или просто вставьте URL или описание вакансии: career-ops определит его автоматически и запустит полный конвейер.
+| CLI | Как вызвать `scan` |
+| --- | --- |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
+| Pi | `/skill:career-ops scan` |
+| Codex, Qwen, Cursor или любой другой поддерживаемый CLI | Обычным языком: "Run the career-ops scan mode" |
 
-В Codex слеш-команды не гарантированы. Используйте те же названия режимов в промпте или вызывайте их через `codex exec`.
+`/career-ops` без продолжения показывает меню команд в CLI, которые его используют. Обычный язык работает в любом поддерживаемом CLI. Как плагин Claude Code команда выглядит так: `/career-ops:career-ops`.
 
-## Как это работает
+У всех них один общий роутер, `.agents/skills/career-ops/SKILL.md`, и одни и те же файлы `modes/*.md`, поэтому любой CLI направляет запрос одинаково (режимам, активно использующим браузер, также нужны инструменты Playwright). Slash-команды в Codex не гарантированы: просите обычным языком или запустите один промпт в headless-режиме через `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` ([docs/CODEX.md](docs/CODEX.md)). Как запускать career-ops в каждом поддерживаемом CLI, headless-команды там, где они есть, и заметки по настройке отдельных CLI — в [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md).
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+### Повседневные команды
 
-## Интеграция с Antigravity CLI
+| Команда | Что делает |
+| --- | --- |
+| *вставьте URL или описание вакансии* | Полный пайплайн: проверка, что вакансия ещё открыта (только для URL), оценка A-G плюс H при высокой оценке, отчёт, адаптированное резюме (по умолчанию PDF), строка в трекере |
+| `scan` | Сканирует ваши порталы в поисках новых вакансий и добавляет их во входящие (`data/pipeline.md`) |
+| `pipeline` | Обрабатывает URL, ожидающие во входящих (уровни standard и premium могут пропускать явные несоответствия) |
+| `apply` | Заполняет форму отклика вместе с вами, поле за полем. Останавливается перед отправкой |
+| `tracker` | На каком этапе каждый отклик |
+| `followup` | Какие отклики пора напомнить о себе, с черновиками |
 
-career-ops поддерживает Antigravity CLI нативно, так же как Claude Code и OpenCode. Все слеш-команды доступны через общую точку входа скилла с той же логикой оценки из `modes/*.md`.
+<details>
+<summary><b>Все команды по этапам поиска</b></summary>
 
-Google перевёл потребительский доступ к Gemini CLI на Antigravity CLI. `GEMINI.md` теперь является бездействующим предохранителем совместимости, чтобы Antigravity не дублировал полные инструкции проекта, читая и `AGENTS.md`, и `GEMINI.md`.
+`oferta`, `ofertas` и `contacto` сохраняют исходные испанские названия: предложение, предложения, контакт.
 
-### Нативный Antigravity CLI
+**Найти вакансии**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-agy
+| Команда | Что делает |
+| --- | --- |
+| [`scan`](modes/scan.md) | Сканирует порталы и находит новые вакансии |
+| [`discover`](modes/discover.md) | Превращает список названий компаний в сканируемые ATS-доски. По умолчанию показывает только предпросмотр и добавляет их в `portals.yml` лишь с `--write` (без токенов) |
+| [`pipeline`](modes/pipeline.md) | Обрабатывает отложенные URL из входящих (`data/pipeline.md`) |
+| [`triage`](modes/triage.md) | Быстрая первичная оценка «стоит / не стоит» по `modes/_brief.md` перед полной оценкой (файлы не пишет) |
+| [`batch`](modes/batch.md) | Оценивает много вакансий headless-воркерами (параллельно с Claude, по одной с другими CLI) |
+| [`titles`](modes/titles.md) | Предлагает смежные названия должностей по вашему резюме, чтобы расширить поиск |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
+**Оценить вакансию**
 
-Скилл определён по открытому стандарту в `.agents/skills/career-ops/SKILL.md` и подключён символической ссылкой или ссылкой для каждого поддерживаемого CLI (например `.claude/`, `.qwen/`, `.antigravitycli/`, `.grok/`). Cursor автоматически обнаруживает общий скилл в `.agents/skills/`.
+| Команда | Что делает |
+| --- | --- |
+| *вставьте URL или описание вакансии* | [Auto-pipeline](modes/auto-pipeline.md): оценка + отчёт + адаптированное резюме (по умолчанию PDF) + запись в трекере |
+| [`oferta`](modes/oferta.md) | Только оценка, блоки A–G плюс H при высокой оценке (без PDF) |
+| [`ofertas`](modes/ofertas.md) | Сравнивает и ранжирует несколько вакансий |
+| [`deep`](modes/deep.md) | Промпт для глубокого исследования компании |
+| [`eu-swe`](modes/regional/eu-swe.md) | Калибрует европейский отклик на позицию в разработке ПО перед резюме, откликом или интервью |
 
-## Интеграция с Codex
+**Отклик**
 
-career-ops поддерживает Codex через тот же общий роутер, но модель вызова отличается от CLI, которые автоматически регистрируют слеш-команды. Полное руководство: [docs/CODEX.md](docs/CODEX.md).
+| Команда | Что делает |
+| --- | --- |
+| [`pdf`](modes/pdf.md) | ATS-оптимизированное резюме в PDF |
+| [`ats`](modes/ats.md) | Проверка совместимости сгенерированного резюме с ATS: оценка и исправимые проблемы |
+| [`text`](modes/text.md) | Адаптированное резюме в markdown (повторяет `cv.md`, без PDF) |
+| [`latex`](modes/latex.md) | Экспортирует резюме в LaTeX/Overleaf `.tex` |
+| [`latex-tex`](modes/latex-tex.md) | Адаптирует ваш собственный `resume.tex` на месте (по желанию; `cv.md` остаётся по умолчанию) |
+| [`cover`](modes/cover.md) | Сопроводительное письмо по вставленному описанию вакансии или по оценённому отчёту (`cover {slug}`) |
+| [`email`](modes/email.md) | Черновик официального письма-отклика. Только черновик: ничего не отправляет и не нажимает |
+| [`contacto`](modes/contacto.md) | Находит нанимающего менеджера, рекрутера или коллегу и готовит черновик сообщения в LinkedIn |
+| [`apply`](modes/apply.md) | Живой помощник подачи (Playwright из этого репозитория). Не отправляет |
 
-### Интерактивный Codex
+**Интервью**
 
-```bash
-cd career-ops
-codex
-```
+| Команда | Что делает |
+| --- | --- |
+| [`interview-prep`](modes/interview-prep.md) | Документ подготовки к интервью под конкретную компанию |
+| [`interview/plan`](modes/interview/plan.md) | План подготовки по временным блокам к предстоящему интервью |
+| [`interview/practice`](modes/interview/practice.md) | Тренировочное интервью, по одному вопросу, с обратной связью |
+| [`interview/debrief`](modes/interview/debrief.md) | Разбор после интервью: закрыть пробелы, предсказать следующий раунд |
+| [`interview-redflag`](modes/interview-redflag.md) | Анализирует тревожные признаки работодателя, прежде чем вы к нему присоединитесь |
 
-Слеш-команды в Codex не гарантированы. Если `/career-ops` недоступна, попросите Codex запустить режим напрямую простым языком:
+**После отклика**
 
-```text
-Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
-Run the career-ops scan mode and summarize new matches.
-Run the career-ops pipeline mode for data/pipeline.md.
-Run the career-ops pdf mode for the latest evaluated role.
-Run the career-ops tracker mode and summarize the current statuses.
-```
+| Команда | Что делает |
+| --- | --- |
+| [`tracker`](modes/tracker.md) | Обзор статусов откликов |
+| [`followup`](modes/followup.md) | Ритм фоллоу-апов: помечает просроченные отклики, генерирует черновики |
+| [`reply-watch`](modes/reply-watch.md) | Классифицирует ответы работодателей и предлагает обновления трекера |
+| [`outcome`](modes/outcome.md) | Записывает результат отклика и архивирует его артефакты |
+| [`offer-prep`](modes/offer-prep.md) | Читает вместе с вами полученный оффер или договор: разбор пунктов и вопросы юристу (не юридическая консультация) |
 
-### Codex одним вызовом (`codex exec`)
+**Ваш профиль и резюме**
 
-```bash
-codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-codex exec "Run career-ops scan mode in this repo and summarize new matches."
-codex exec "Run career-ops pipeline mode for data/pipeline.md."
-codex exec "Run career-ops pdf mode for the latest evaluated role."
-codex exec "Run career-ops tracker mode and summarize the current statuses."
-```
+| Команда | Что делает |
+| --- | --- |
+| [`interview`](modes/interview.md) | Настройка профиля: интерактивное интервью о вашем опыте, из которого строятся резюме и профиль (это не тренировка интервью) |
+| [`intake`](modes/intake.md) | Создаёт или дополняет профиль по файлам из `documents/` (основное резюме, экспорт LinkedIn). Без вашего подтверждения ничего не записывается |
+| [`master-profile`](modes/master-profile.md) | Импортирует, проверяет и валидирует ваш Master Career Profile и готовит выбранные факты как пункты резюме |
+| [`add`](modes/add.md) | Добавляет проект, статью или роль в резюме (загрузка, предпросмотр, подтверждение) |
+| [`expand`](modes/expand.md) | Находит недостающие в резюме компетенции по ссылкам из вашего профиля |
+| [`retro`](modes/retro.md) | Разбирает эту сессию и сохраняет то, чему вы её научили, как правила (записывает только принятые вами) |
 
-## Интеграция с Grok Build CLI
+**Улучшить таргетинг**
 
-career-ops поддерживает Grok Build CLI нативно, так же как Claude Code и OpenCode. `AGENTS.md` автоматически загружается как правила проекта, а все слеш-команды доступны через общую точку входа скилла.
+| Команда | Что делает |
+| --- | --- |
+| [`patterns`](modes/patterns.md) | Анализирует закономерности отказов и улучшает таргетинг |
+| [`calibrate`](modes/calibrate.md) | Проверяет, предсказывают ли ваши оценки реальные результаты. Только рекомендации: оценки никогда не меняет |
+| [`upskill`](modes/upskill.md) | Анализ пробелов в навыках по вашим оценённым отчётам |
+| [`training`](modes/training.md) | Оценивает курс или сертификацию относительно вашей North Star |
+| [`project`](modes/project.md) | Оценивает идею проекта для портфолио |
 
-### Нативный Grok Build CLI
+**Система**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-grok
+| Команда | Что делает |
+| --- | --- |
+| [`agent-inbox`](modes/agent-inbox.md) | Ставит запросы в очередь на следующую сессию и разбирает их тогда (`data/agent-inbox.md`). `inbox` тоже работает |
+| [`update`](modes/update.md) | Обновляет системные файлы career-ops с предпросмотром диффа и проверкой совместимости |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
-
-Для headless пакетных воркеров используйте `grok -p "prompt"` (добавьте `--yolo`, чтобы автоматически одобрять выполнение инструментов).
-
-## Интеграция с Pi
-
-career-ops поддерживает [Pi](https://github.com/earendil-works/pi) нативно, без файла-обёртки, который нужно поддерживать: Pi читает `AGENTS.md` из корня репозитория как контекст проекта и сам находит общий скилл в `.agents/skills/career-ops/SKILL.md`. После этого роутер доступен как `/skill:career-ops`.
-
-### Нативный Pi
-
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-pi
-
-# 2. Use the shared skill with subcommands:
-/skill:career-ops "Senior AI Engineer at Anthropic..."
-/skill:career-ops pipeline
-/skill:career-ops scan
-/skill:career-ops pdf
-/skill:career-ops tracker
-```
-
-### Pi одним вызовом (`pi -p`)
-
-```bash
-pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-pi -p "Run career-ops scan mode and summarize new matches."
-pi -p "Run career-ops tracker mode and summarize the current statuses."
-```
-
-Если сборка Pi закрывает ресурсы проекта за решением о доверии, один раз выполните `/trust` внутри репозитория и перезапустите `pi`, чтобы скилл проекта загрузился (`/trust` действует на будущие процессы Pi), или запустите с `-a`: так доверие даётся одному запуску и перезапуск не нужен.
-
-### Отдельный скрипт для Gemini API (без установки CLI)
-
-```bash
-# 1. Get a free API key at https://aistudio.google.com/apikey
-cp .env.example .env
-# Edit .env, set GEMINI_API_KEY=your_key_here
-
-# 2. Install dependencies
-npm install
-
-# 3. Evaluate a job description
-node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-node gemini-eval.mjs --file ./jds/my-job.txt
-node agent-inbox.mjs add "..."   # queue a request for the next session
-npm run gemini:eval -- "JD text here"
-```
-
-> **Бесплатный тариф:** оба варианта работают без оплаты. Нативный CLI использует Google OAuth; скрипт API использует `gemini-3.6-flash` (лимиты запросов зависят от модели и тарифа; актуальные квоты смотрите в документации Google AI).
+</details>
 
 ## Настройка порталов
 
-Сканер поставляется со **100+ компаниями**, готовыми к сканированию, и **35+ поисковыми запросами** по основным доскам вакансий. Скопируйте `templates/portals.example.yml` в `portals.yml` и добавьте свои:
+career-ops поставляется с реестром из **50 000+ компаний**. career-ops Map (по желанию) ищет для вас вакансии этих компаний; добавьте любую из них в свой список с помощью `employers-pick`. Ваш список начинается со **180+ компаний** и **40+ поисковых запросов** по основным доскам вакансий. Скопируйте `templates/portals.example.yml` в `portals.yml` и добавьте свои:
 
 **AI-лаборатории:** Anthropic, OpenAI, Mistral, Cohere, LangChain, Pinecone
 **Голосовой ИИ:** ElevenLabs, PolyAI, Parloa, Hume AI, Deepgram, Vapi, Bland AI
@@ -604,7 +570,7 @@ career-ops/
 - **Данные**: таблицы Markdown + конфигурация YAML + пакетные файлы TSV
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -675,7 +641,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 
 **career-ops является локальным open-source инструментом, а НЕ хостинг-сервисом.** Используя это ПО, вы подтверждаете:
 
-1. **Вы контролируете свои данные.** Ваше резюме, контакты и персональные данные остаются на вашей машине и отправляются напрямую выбранному вами AI-провайдеру (Anthropic, OpenAI и др.). Мы не собираем, не храним и не имеем доступа ни к каким вашим данным.
+1. **Вы контролируете свои данные.** Ваше резюме, контакты и персональные данные остаются на вашей машине и отправляются напрямую выбранному вами AI-провайдеру (Anthropic, OpenAI и др.) и работодателям, к которым вы откликаетесь. Мы их не собираем и не храним. Если вы решите искать в career-ops Map, его сервер получает ваши фильтры поиска, никогда не ваше резюме: см. [Что покидает ваш компьютер](#что-покидает-ваш-компьютер).
 2. **Вы контролируете ИИ.** Промпты по умолчанию инструктируют ИИ не отправлять отклики автоматически, но ИИ-модели могут вести себя непредсказуемо. Если вы меняете промпты или используете другие модели, вы делаете это на свой риск. **Всегда проверяйте точность сгенерированного ИИ контента перед отправкой.**
 3. **Вы соблюдаете условия сервиса третьих сторон.** Вы должны использовать этот инструмент в соответствии с Условиями использования карьерных порталов, с которыми взаимодействуете (Greenhouse, Lever, Workday, LinkedIn и др.). Не используйте этот инструмент для спама работодателям или перегрузки систем ATS.
 4. **Без гарантий.** Оценки являются рекомендациями, а не истиной. ИИ-модели могут галлюцинировать навыки или опыт. Авторы не несут ответственности за результаты трудоустройства, отклонённые отклики, ограничения учётных записей или любые другие последствия.
@@ -685,7 +651,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 ## Контрибьюторы
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 Все, кто внёс вклад кодом, документацией, переводами или тестами, перечислены в
@@ -700,6 +666,8 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 «career-ops» регулируются [Политикой товарного знака](TRADEMARK.md): разрешительной
 для использования сообществом, зарезервированной для названий коммерческих продуктов
 и одобрений.
+
+Код распространяется по лицензии MIT; данные в [`employers/`](employers/) распространяются по лицензии [CC BY 4.0](employers/LICENSE).
 
 ## История звёзд
 

@@ -70,7 +70,7 @@ export function EditorToolbar({ disabled }: { disabled: boolean }) {
       </select>
       {([
         ["bold", "Bold", Bold], ["italic", "Italic", Italic], ["strikethrough", "Strikethrough", Strikethrough], ["code", "Inline code", Code],
-      ] as const).map(([format, label, Icon]) => <button key={format} type="button" title={label} aria-label={label} aria-pressed={formats[format]} disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => dispatch(FORMAT_TEXT_COMMAND, format)} className={`${buttonClass} ${formats[format] ? "bg-brand/10 text-brand" : ""}`}><Icon className="size-4" /></button>)}
+      ] as const).map(([format, label, Icon]) => <button key={format} type="button" title={label} aria-label={label} aria-pressed={formats[format]} disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => dispatch(FORMAT_TEXT_COMMAND, format)} className={`${buttonClass} ${formats[format] ? "bg-brand/10 text-brand-text" : ""}`}><Icon className="size-4" /></button>)}
       <button type="button" title="Add or edit link" aria-label="Add or edit link" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={openLink} className={buttonClass}><Link2 className="size-4" /></button>
       <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
       <button type="button" title="Indent" aria-label="Indent" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => dispatch(INDENT_CONTENT_COMMAND, undefined)} className={buttonClass}><IndentIncrease className="size-4" /></button>
@@ -89,7 +89,7 @@ export function EditorToolbar({ disabled }: { disabled: boolean }) {
         <button type="button" disabled={disabled} onClick={() => applyLink(true)} className="px-2 text-xs disabled:opacity-40">Remove link</button>
         <button type="button" disabled={disabled} onClick={() => { setLinkOpen(false); editor.focus(); }} className="px-2 text-xs disabled:opacity-40">Cancel</button>
       </div>
-      {linkError && <p role="alert" className="mt-2 text-xs text-red-600">{linkError}</p>}
+      {linkError && <p role="alert" className="mt-2 text-xs text-red-800 dark:text-red-400">{linkError}</p>}
     </form>}
   </>;
 }

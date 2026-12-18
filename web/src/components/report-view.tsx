@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { companySlug } from "@/lib/company-slug.mjs";
 import { ArrowLeft, FileText, ExternalLink, ChevronDown } from "lucide-react";
 import type { Application } from "@/lib/career-ops";
 import { Badge } from "@/components/ui/badge";
-import { scoreTone, legitimacyTone, parseReport } from "@/lib/format";
+import { legitimacyTone, parseReport } from "@/lib/format";
 import { jevTone, jevLabel } from "@/lib/jev-presentation";
 import { parseJevField } from "@/lib/report-jev.mjs";
 import {
   APPLY_LINE,
   applyCtaQuiet,
   applyLineLabel,
+  archetypeCaption,
   cleanHeading,
   isLeadSection,
   isVerdictHeading,
@@ -17,6 +19,7 @@ import {
   verdictReason,
 } from "@/lib/report-sections.mjs";
 import { StatusSelect } from "@/components/status-select";
+import { BackLink } from "@/components/back-link";
 import { CompanyLogo } from "@/components/company-logo";
 import { ScoreMethodology } from "@/components/score-methodology";
 import { ScoreLevers } from "@/components/score-levers";
@@ -32,7 +35,25 @@ import { KeywordCoverage } from "@/components/keyword-coverage";
 import { CompanyEvidence } from "@/components/company-evidence";
 import { companyPresentation } from "@/lib/company-presentation.mjs";
 import { resolvePostingUrl } from "@/lib/posting-url.mjs";
+import { cvDiskState } from "@/lib/cv-disk-state.mjs";
+import { reportSpendActions } from "@/lib/report-spend-actions.mjs";
+import { applyPostingUrl } from "@/lib/posting-url.mjs";
 import { PageFrame } from "@/components/page-frame";
+import { RoleChangeRadar } from "@/components/role-change-radar";
+import { ApplicationQuestions } from "@/components/answers/application-questions";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n";
+
+function applyLineDisplay(t: T, line: string): string {
+  switch (line) {
+    case "Recommended":
+      return t("Recommended");
+    case "Below the apply line":
+      return t("Below the apply line");
+    default:
+      return line;
+  }
+}
 
 // Progressive disclosure of the report. Current oferta.md writes letter F as
 // Interview Plan (STAR+R), not a verdict — never promote by letter (#3416).
@@ -44,12 +65,15 @@ function isMachine(heading: string): boolean {
   return /machine summary|submitted|submit[-\s]?log/i.test(heading);
 }
 
-export function ReportView({
+export async function ReportView({
   id,
   app,
   report,
   canDelete = false,
+  pdfFileReady = false,
   pdfReadyFromIndex = false,
+  applyPdfReady = false,
+  trackerMarkedPdf = false,
   pdfStaleReason = null,
   coverReady = false,
   backHref = "/pipeline",
@@ -64,7 +88,13 @@ export function ReportView({
    *  the raw .md filename is a dev artifact, not header content. */
   file?: string | null;
   canDelete?: boolean;
+  /** A tailored CV file is on disk (index or a matching cv-* name). Not the tracker mark. */
+  pdfFileReady?: boolean;
+  /** The tailored CV is indexed and its final-review receipt is current. */
   pdfReadyFromIndex?: boolean;
+  applyPdfReady?: boolean;
+  /** The tracker cell has a PDF mark. That mark can exist with no file. */
+  trackerMarkedPdf?: boolean;
   /** Set when the indexed CV exists but its final-review receipt is missing or
    *  stale (pdfPathStatusForReport "stale"): the PDF is shown, with this reason,
    *  and the apply fill will refuse to attach it until it is regenerated. */
@@ -79,11 +109,12 @@ export function ReportView({
   /** The posting's entry in data/linkedin-apply.json, when the report URL is a LinkedIn posting. */
   linkedinApply?: { applyUrl: string; kind: string } | null;
 }) {
+  const t = await getT();
   const meta = report ? parseReport(report) : null;
   const field = (label: string) => meta?.fields.find((f) => f.label === label)?.value;
   const score = app?.score || field("Score");
   const date = app?.date || field("Date");
-  const archetype = field("Archetype");
+  const archetype = archetypeCaption(field("Archetype"));
   const url = resolvePostingUrl(app?.url, field("URL"));
   const decision = field("Decision");
   // Jev is the pre-screen every posting passed before an agent read it: the
@@ -93,70 +124,45 @@ export function ReportView({
   const line = applyLineLabel(score ?? "", meta?.legitimacy);
   const recommended = line === "Recommended";
   const quietApply = applyCtaQuiet({ score, legitimacy: meta?.legitimacy });
-  const applyUrl = url || undefined;
+  const applyUrl = applyPostingUrl(url, app?.url, app?.applyLink) || undefined;
   // A LinkedIn posting with a known employer form opens that form in the proxy;
   // Easy Apply and other login-gated boards open in the user's own browser.
   const target = applyTarget(applyUrl, linkedinApply);
   const pdfReady = (app?.pdf ?? "").includes("✅") || pdfReadyFromIndex;
+  const disk = cvDiskState({ onDisk: pdfFileReady || pdfReadyFromIndex, trackerMarked: trackerMarkedPdf });
+  const spend = reportSpendActions(Boolean(report));
   const company = app ? companyPresentation(app) : null;
   const companyName = company?.label ?? app?.company ?? meta?.title ?? id;
+  // Shown with or without an evaluation report: preparation files can exist for either.
+  const prepLink = (
+    <Link
+      href={`/output?company=${encodeURIComponent(companySlug(companyName)?.slug ?? "")}`}
+      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand-text max-sm:min-h-[44px]"
+    >
+      {t("Preparation files")}
+    </Link>
+  );
 
   return (
     <PageFrame className="max-w-3xl xl:max-w-5xl 2xl:max-w-[1600px]">
-      <Link
+      <BackLink
         href={backHref}
-        className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brand"
+        className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brand-text print:hidden"
       >
-        <ArrowLeft className="size-4" /> Pipeline
-      </Link>
+        <ArrowLeft className="size-4" /> {t("Pipeline")}
+      </BackLink>
 
       <header className="mt-5">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-faint">#{id}</p>
         <div className="mt-2 flex items-center gap-3">
-          <CompanyLogo name={company?.logoName ?? meta?.title ?? `Report #${id}`} size={40} />
+          <CompanyLogo name={company?.logoName ?? meta?.title ?? t("Report #{id}", { id })} size={40} />
           <h1 className="font-display text-3xl tracking-tight text-landing">
-            {company?.label ?? meta?.title ?? `Report #${id}`}
+            {company?.label ?? meta?.title ?? t("Report #{id}", { id })}
           </h1>
         </div>
         {app?.role && <p className="mt-1 text-muted">{app.role}</p>}
-
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          {app && <StatusSelect n={id} current={app.status} />}
-          <GeneratePdfButton n={id} company={app?.company ?? meta?.title ?? id} pdfReady={pdfReady} reportNum={reportNum} />
-          {app && report && <CoverDraftButton n={id} company={companyName} />}
-          {applyHref && (
-            <Link
-              href={applyHref}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand max-sm:min-h-[44px]"
-            >
-              Apply checklist
-            </Link>
-          )}
-          <MarkPdfReadyButton reportNum={reportNum} ready={pdfReady} />
-          {pdfStaleReason && (
-            <span
-              title={pdfStaleReason}
-              className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"
-            >
-              CV stale — regenerate before applying
-            </span>
-          )}
-          {coverReady && (
-            <a
-              href={`/api/cover-pdf?application=${encodeURIComponent(id)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-500/15 dark:text-emerald-400 max-sm:min-h-[44px]"
-            >
-              <FileText className="size-3.5" /> View cover
-            </a>
-          )}
-        </div>
-
-        {app && canDelete && (
-          <div className="mt-3">
-            <DeleteFromTracker n={id} />
-          </div>
+        {meta?.fields.find((field) => field.label === "Evaluation scope") && (
+          <p className="mt-2 text-xs text-muted">{meta.fields.find((field) => field.label === "Evaluation scope")?.value}</p>
         )}
 
         {(archetype || date || applyUrl) && (
@@ -168,14 +174,15 @@ export function ReportView({
                 href={applyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 text-brand hover:underline max-sm:min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1 text-brand-text hover:underline max-sm:min-h-[44px]"
               >
-                posting <ExternalLink className="size-3" />
+                {t("posting")} <ExternalLink className="size-3" />
               </a>
             )}
           </div>
         )}
       </header>
+      {app && <RoleChangeRadar id={id} company={app.company} title={app.role} />}
 
       {report ? (
         <>
@@ -187,7 +194,7 @@ export function ReportView({
             const mainSections = rest.filter((s) => !isMachine(s.heading));
             const reason = verdictReason({
               report,
-              intro,
+              intro: sections.length ? intro : "",
               verdictContent: verdictSection?.content,
             });
             const verdictClass = recommended
@@ -195,43 +202,80 @@ export function ReportView({
               : "border-border bg-surface/50";
             const callout = (
               <div className={`rounded-2xl border px-5 py-5 ${verdictClass}`}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-faint">Verdict</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-faint">{t("Verdict")}</p>
                 <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1">
                   {score ? (
                     <p className="font-display text-4xl tabular-nums tracking-tight text-landing">{score}</p>
                   ) : (
-                    <p className="text-sm text-muted">No score on this report.</p>
+                    <p className="text-sm text-muted">{t("No score on this report.")}</p>
                   )}
-                  <p className="pb-1 text-xs text-muted">Apply line is {APPLY_LINE.toFixed(1)}</p>
+                  <p className="pb-1 text-xs text-muted">{t("Apply line is {line}", { line: APPLY_LINE.toFixed(1) })}</p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {score && <Badge tone={scoreTone(score)}>{score}</Badge>}
                   {jev && (
                     <Badge tone={jevTone(jev.verdict)}>
                       <span title={jev.reasons || "Jev pre-screen: the typed decision model's verdict and fit"}>{jevLabel(jev)}</span>
                     </Badge>
                   )}
-                  {line && <Badge tone={recommended ? "good" : line === "Below the apply line" ? "muted" : "warn"}>{line}</Badge>}
+                  {line && <Badge tone={recommended ? "good" : line === "Below the apply line" ? "muted" : "warn"}>{applyLineDisplay(t, line)}</Badge>}
                   {decision && <Badge tone="info">{decision}</Badge>}
                   {meta?.legitimacy && <Badge tone={legitimacyTone(meta.legitimacy)}>{meta.legitimacy}</Badge>}
                 </div>
                 {jev?.reasons && <p className="mt-2 text-xs text-muted">Jev: {jev.reasons}</p>}
                 {reason && <p className="mt-4 text-[15px] font-medium leading-relaxed text-foreground">{reason}</p>}
-                <div className="mt-4">
-                  <ApplyButton
-                    n={id}
-                    url={applyUrl}
-                    company={companyName}
-                    quiet={quietApply}
-                    target={target}
-                  />
-                </div>
+              </div>
+            );
+            const actions = (
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 print:hidden">
+                {app && <StatusSelect n={id} current={app.status} />}
+                {spend.generateCv && (
+                  <GeneratePdfButton n={id} company={app?.company || meta?.title || id} onDisk={disk.exists} reportNum={reportNum} />
+                )}
+                {app && report && <CoverDraftButton n={id} company={companyName} />}
+                {spend.checklist && applyHref && (
+                  <Link
+                    href={applyHref}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand-text max-sm:min-h-[44px]"
+                  >
+                    {t("Apply checklist")}
+                  </Link>
+                )}
+                {prepLink}
+                <MarkPdfReadyButton reportNum={reportNum} ready={disk.exists} trackerMarked={trackerMarkedPdf} />
+                {pdfStaleReason && (
+                  <span
+                    title={pdfStaleReason}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-amber-400"
+                  >
+                    CV stale — regenerate before applying
+                  </span>
+                )}
+                {app?.status !== "Applied" && (
+                  <ApplyButton n={id} url={applyUrl} company={companyName} quiet={quietApply} target={target} />
+                )}
+                {coverReady && (
+                  <a
+                    href={`/api/cover-pdf?application=${encodeURIComponent(id)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-500/15 dark:text-emerald-400 max-sm:min-h-[44px]"
+                  >
+                    <FileText className="size-3.5" /> {t("View cover")}
+                  </a>
+                )}
+                {disk.note && <p className="basis-full text-sm text-muted">{disk.note}</p>}
               </div>
             );
             if (sections.length === 0) {
               return (
                 <div className="mt-8 max-w-4xl">
                   {callout}
+                  {actions}
+                  {app && canDelete && (
+                    <div className="mt-8 border-t border-border pt-4 print:hidden">
+                      <DeleteFromTracker n={id} />
+                    </div>
+                  )}
                   <ScoreLevers report={report} />
                   <article className="report-prose mt-6">
                     <ReportMarkdown>{meta?.body ?? report}</ReportMarkdown>
@@ -242,6 +286,12 @@ export function ReportView({
             return (
               <div className="mt-8 max-w-4xl">
                 {callout}
+                {actions}
+                {app && canDelete && (
+                  <div className="mt-8 border-t border-border pt-4 print:hidden">
+                    <DeleteFromTracker n={id} />
+                  </div>
+                )}
                 <ScoreLevers report={report} />
 
                 {mainSections.map((s, i) => {
@@ -258,8 +308,8 @@ export function ReportView({
                     <details key={i} className="group mt-3 overflow-hidden rounded-xl border border-border bg-surface/30">
                       <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 px-4 py-3 transition-colors hover:bg-surface-hover">
                         <span className="text-sm font-medium">{cleanHeading(s.heading)}</span>
-                        <span className="hidden truncate text-xs text-faint sm:inline">{sectionPreview(s.content)}</span>
-                        <ChevronDown className="ml-auto size-4 shrink-0 text-faint transition-transform group-open:rotate-180" />
+                        <span className="hidden truncate text-xs text-faint sm:inline print:hidden">{sectionPreview(s.content)}</span>
+                        <ChevronDown className="ml-auto size-4 shrink-0 text-faint transition-transform group-open:rotate-180 print:hidden" />
                       </summary>
                       <div className="report-prose border-t border-border px-4 py-3">
                         <ReportMarkdown>{s.content}</ReportMarkdown>
@@ -270,10 +320,10 @@ export function ReportView({
                 <PrepPack report={report} company={companyName} />
 
                 {machine.length > 0 && (
-                  <>
+                  <div className="print:hidden">
                     <div className="mt-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-faint">
                       <span className="h-px flex-1 bg-border" />
-                      Technical details · for developers
+                      {t("Technical details · for developers")}
                       <span className="h-px flex-1 bg-border" />
                     </div>
                     {machine.map((s, i) => (
@@ -287,7 +337,7 @@ export function ReportView({
                         </div>
                       </details>
                     ))}
-                  </>
+                  </div>
                 )}
               </div>
             );
@@ -301,24 +351,30 @@ export function ReportView({
               guessing one from the report would surface another company's
               history. */}
           {app?.company && <CompanyEvidence company={app.company} />}
-          <ScoreMethodology />
+          {/* Follow-up questions the application asks. Deliberately outside the
+              report prose: it is an editable working surface, not a rendered
+              block, and it must work even when the apply flow cannot open the
+              employer's form. */}
+          <div className="print:hidden">
+            <ApplicationQuestions n={id} />
+          </div>
+          <div className="print:hidden">
+            <ScoreMethodology />
+          </div>
         </>
       ) : (
-        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-dashed border-border bg-surface/30 p-5 text-sm text-muted">
-          <FileText className="mt-0.5 size-5 shrink-0 text-faint" />
-          {app ? (
-            // The tracker row exists but was never evaluated: it was imported
-            // from another tool or added by hand, so no report was ever written.
-            // Saying "no report file found" reads as a lost file; it is a missing
-            // step, and the apply gate refuses the row until it is evaluated.
-            <span>
-              Row #{id} ({app.company}) was added to the tracker without an evaluation, so there is no report to show.
-              Run an evaluation of the posting first; the apply flow refuses a row with no verdict.
-            </span>
-          ) : (
-            <span>
-              No report file found for #{id} in <code className="text-foreground">reports/</code>.
-            </span>
+        <div className="mt-8 rounded-2xl border border-dashed border-border bg-surface/30 p-5 text-sm text-muted">
+          <p>{spend.explanation}</p>
+          {app && (
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 print:hidden">
+              <StatusSelect n={id} current={app.status} />
+              {prepLink}
+            </div>
+          )}
+          {app && canDelete && (
+            <div className="mt-8 border-t border-border pt-4 print:hidden">
+              <DeleteFromTracker n={id} />
+            </div>
           )}
         </div>
       )}

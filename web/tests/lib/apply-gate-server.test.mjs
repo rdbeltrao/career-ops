@@ -21,7 +21,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -148,7 +148,7 @@ test("identity joins a tracker row and a confirmed report number to the same req
     assert.equal(byRow.report, "19");
     assert.equal(byRow.status, "Evaluated");
     assert.equal(byRow.company, "Acme");
-    assert.equal(byRow.reportFile, join(root, "reports", "019-acme-2026-07-01.md"));
+    assert.equal(realpathSync(byRow.reportFile), realpathSync(join(root, "reports", "019-acme-2026-07-01.md")));
     const byReport = identityForReport("19");
     assert.deepEqual(byReport, byRow);
     assert.deepEqual(identityForReport("019"), byRow, "a padded report number names the same report");

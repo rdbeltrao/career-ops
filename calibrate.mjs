@@ -21,8 +21,8 @@
  *   node calibrate.mjs --self-test
  *
  * Honesty rules, in order of importance:
- *   - An application still in flight (Applied/Responded with no recorded
- *     outcome) is NOT a data point. Counting it as a failure would punish
+ *   - An application still in flight (Applied/Responded/Assessment with no
+ *     recorded outcome) is NOT a data point. Counting it as a failure would punish
  *     recent applications; counting it as a success would flatter everything.
  *     It is excluded from every rate and reported separately as in-flight.
  *   - No percentage is printed on a band below the sample floor. "2 of 3
@@ -40,13 +40,19 @@ import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import {
-  parseTrackerRow, resolveColumns, isSeparatorRow, isHeaderRow, extractTrackerReportLinks, firstLinkTarget,
+  parseTrackerRow, resolveColumns, isSeparatorRow, isHeaderRow, extractTrackerReportLinks, firstLinkTarget, parseScore,
 } from './tracker-parse.mjs';
-import { resolveTrackerPath, resolveWorkspaceRoot } from './tracker-utils.mjs';
+import { resolveTrackerPath, resolveWorkspaceRoot, loadCanonicalStates } from './tracker-utils.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
 import { canonicalOutcome } from './lib/outcome-types.mjs';
 import { outcomeDirsFor } from './lib/outcome-dir.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
+import { statusLogPath } from './lib/status-hooks.mjs';
+import { parseStatusLog, replayObservations } from './funnel-velocity.mjs';
+import { LEDGER_SOURCE as CLOSE_STALE_SOURCE } from './close-stale.mjs';
+
+const CODE_ROOT = dirname(fileURLToPath(import.meta.url));
+const STATES_FILE = join(CODE_ROOT, 'templates/states.yml');
 
 // The USER's data root, not this file's directory. It was __dirname under the
 // name CAREER_OPS, so resolveTrackerPath() looked inside the checkout and a user
@@ -95,8 +101,8 @@ export const JOURNAL_OUTCOMES = {
 
 // Tracker statuses that resolve an application even without a journal.
 // `interview`/`offer`/`hired` prove tier reach; `rejected` is terminal
-// negative. Everything else (applied, responded, evaluated…) is in-flight
-// or pre-application and carries no outcome evidence.
+// negative. Everything else (applied, responded, assessment, evaluated…) is
+// in-flight or pre-application and carries no outcome evidence.
 /** @type {Record<string, Reach>} */
 const TRACKER_TERMINAL = {
   hired: { reachedInterview: true, reachedOffer: true },
@@ -122,7 +128,7 @@ const BANDS = [
  * @param {Reach|undefined} led
  * @returns {{kind: 'resolved', verdict: OutcomeVerdict} | {kind: 'inFlight'} | {kind: 'outside'}}
  */
-function resolveOutcome(row, journal, led) {
+function resolveOutcome(row, journal, led, closedNoResponse = new Map()) {
   if (journal?.latestType) {
     return { kind: 'resolved', verdict: { source: 'journal', type: journal.latestType, ...JOURNAL_OUTCOMES[journal.latestType] } };
   }
@@ -135,8 +141,11 @@ function resolveOutcome(row, journal, led) {
     return { kind: 'resolved', verdict: { source: 'ledger', type: led.reachedOffer ? 'offer' : 'interview', reachedInterview: true, reachedOffer: !!led.reachedOffer } };
   }
   const s = String(row.status || '').replace(/\*\*/g, '').trim().toLowerCase().replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '');
+  if (closedNoResponse.get(row.num) === s) return { kind: 'resolved', verdict: { source: 'ledger', type: 'no_response', ...JOURNAL_OUTCOMES.no_response } };
   if (TRACKER_TERMINAL[s]) return { kind: 'resolved', verdict: { source: 'tracker', type: s, ...TRACKER_TERMINAL[s] } };
-  if (['applied', 'responded'].includes(s)) return { kind: 'inFlight' };
+  // Assessment (#4317) sits between Applied and Interview, so a row there is
+  // in flight like the two before it, not outside the population.
+  if (['applied', 'responded', 'assessment'].includes(s)) return { kind: 'inFlight' };
   return { kind: 'outside' }; // evaluated / discarded / skip with no stage history — outside calibration's population
 }
 
@@ -173,7 +182,9 @@ function bandStats(members, minBandN) {
  * @returns {{ latestType: string|null, feedback: string[] }}
  */
 export function parseOutcomeJournal(text) {
-  const entries = String(text ?? '').split(/^## Entry: /m).slice(1);
+  // A journal saved with CRLF endings (a Windows editor) keeps its blockquote
+  // lines intact only after the endings are normalized: `.` stops at the CR.
+  const entries = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/^## Entry: /m).slice(1);
   let latestType = null;
   const feedback = [];
   for (const entry of entries) {
@@ -189,7 +200,7 @@ export function parseOutcomeJournal(text) {
     if (typeMatch) latestType = canonicalOutcome(typeMatch[1]);
     // Feedback is a blockquote under "Verbatim Feedback"; "None recorded" is
     // the explicit empty marker outcome.mjs writes, not user content.
-    const fbMatch = entry.match(/- \*\*Verbatim Feedback\*\*:\n((?:> .*\n?)+)/);
+    const fbMatch = entry.match(/- \*\*Verbatim Feedback\*\*:[ \t]*\n((?:> .*\n?)+)/);
     if (fbMatch) {
       const fb = fbMatch[1].split('\n').map((l) => l.replace(/^> ?/, '').trim()).filter(Boolean).join(' ');
       if (fb && fb !== 'None recorded') feedback.push(fb);
@@ -204,12 +215,13 @@ export function parseOutcomeJournal(text) {
  *
  * @param {CalibrationRow[]} rows
  * @param {Map<number, Journal>} journals
- * @param {{minBandN?: number, reached?: Map<number, Reach>}} [opts]
+ * @param {{minBandN?: number, reached?: Map<number, Reach>, closedNoResponse?: Map<number, string>}} [opts]
  * @returns {Calibration}
  */
 export function computeCalibration(rows, journals, opts = {}) {
   const minBandN = opts.minBandN ?? 5;
   const reached = opts.reached ?? new Map();
+  const closedNoResponse = opts.closedNoResponse ?? new Map();
 
   /** @type {Array<{num: number, score: number} & OutcomeVerdict>} */
   const resolved = [];
@@ -225,7 +237,7 @@ export function computeCalibration(rows, journals, opts = {}) {
     if (journal?.feedback?.length) {
       for (const fb of journal.feedback) allFeedback.push({ num: row.num, company: row.company, feedback: fb });
     }
-    const outcome = resolveOutcome(row, journal, reached.get(row.num));
+    const outcome = resolveOutcome(row, journal, reached.get(row.num), closedNoResponse);
     if (outcome.kind === 'inFlight') { inFlight.push(row.num); continue; }
     if (outcome.kind === 'outside') continue;
     if (row.score === null || !Number.isFinite(row.score) || row.score <= 0) { unscored.push(row.num); continue; }
@@ -300,14 +312,14 @@ export function loadTrackerRows(appsFile) {
     // named here.
     const row = /** @type {{num: number, company?: string, score?: string, status?: string, report?: string, notes?: string} | null} */ (parseTrackerRow(line, colmap));
     if (!row || !Number.isFinite(row.num)) continue;
-    // parseFloat reads "4.4" and the "4.4/5" cell form identically (it stops
-    // at the slash); a blank or textual score cell becomes null, not 0 — a
-    // zero would silently land the row in the lowest band.
-    const score = parseFloat(String(row.score ?? ''));
+    // The shared reader: `4,4/5`, `４.４/5` and `**4.4/5**` are all 4.4 (#9272).
+    // Its 0 means the cell holds no number; that becomes null, not 0 — a zero
+    // would silently land the row in the lowest band.
+    const score = parseScore(row.score);
     rows.push({
       num: row.num,
       company: row.company || '',
-      score: Number.isFinite(score) ? score : null,
+      score: score > 0 ? score : null,
       status: row.status || '',
       report: row.report || '',
       notes: row.notes || '',
@@ -356,36 +368,31 @@ function loadJournals(workspaceRoot) {
 }
 
 /**
- * Per-row stage-reached evidence from the transition ledger data/status-log.tsv
+ * Per-row stage-reached evidence from the transition ledger, the status-log.tsv
+ * beside the tracker that set-status writes through statusLogPath()
  * ({num}\t{date}\t{from}\t{to}\t{source}\t{note}). A row reached interview if any
- * transition entered OR left Interview/Offer/Hired; reached offer if it entered
- * OR left Offer/Hired. Offer implies interview. Missing file → empty Map (the
- * calibration falls back to journals + current status, exactly as before).
+ * surviving transition entered OR left Interview/Offer/Hired; reached offer if
+ * it entered OR left Offer/Hired. Offer implies interview. With no ledger,
+ * calibration falls back to journals and current tracker status.
  * @param {string} workspaceRoot
  * @returns {Map<number, Reach>}
  */
-export function loadLedgerReached(workspaceRoot) {
+export function loadLedgerReached(appsFile, states = loadCanonicalStates(STATES_FILE)) {
   /** @type {Map<number, Reach>} */
   const reached = new Map();
-  const logPath = join(workspaceRoot, 'data', 'status-log.tsv');
+  // Beside the tracker, where every writer puts it and loadClosedNoResponse()
+  // below reads it. <workspace>/data/ is that place only for the default
+  // tracker, so a CAREER_OPS_TRACKER elsewhere or a root-level applications.md
+  // lost every interview the ledger recorded.
+  const logPath = statusLogPath(appsFile);
   if (!existsSync(logPath)) return reached;
-  const INTERVIEW_PLUS = new Set(['interview', 'offer', 'hired']);
-  const OFFER_PLUS = new Set(['offer', 'hired']);
-  for (const line of readFileSync(logPath, 'utf-8').split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const c = line.split('\t');
-    const rawNum = String(c[0] || '').trim();
-    const date = String(c[1] || '').trim();
-    const rawFrom = String(c[2] || '').trim();
-    const rawTo = String(c[3] || '').trim();
-    if (!/^\d+$/.test(rawNum) || !date || !rawFrom || !rawTo) continue;
-    const num = Number(rawNum);
-    const from = rawFrom.toLowerCase();
-    const to = rawTo.toLowerCase();
-    const cur = reached.get(num) || { reachedInterview: false, reachedOffer: false };
-    if (INTERVIEW_PLUS.has(from) || INTERVIEW_PLUS.has(to)) cur.reachedInterview = true;
-    if (OFFER_PLUS.has(from) || OFFER_PLUS.has(to)) { cur.reachedOffer = true; cur.reachedInterview = true; }
-    reached.set(num, cur);
+  // Replay undo retractions before using a transition as outcome evidence.
+  const timelines = replayObservations(parseStatusLog(readFileSync(logPath, 'utf-8'), states).observations);
+  const OFFER_PLUS = new Set(['Offer', 'Hired']);
+  for (const [num, timeline] of timelines) {
+    const reachedOffer = timeline.some(({ from, to }) => OFFER_PLUS.has(from) || OFFER_PLUS.has(to));
+    const reachedInterview = reachedOffer || timeline.some(({ from, to }) => from === 'Interview' || to === 'Interview');
+    reached.set(num, { reachedInterview, reachedOffer });
   }
   return reached;
 }
@@ -573,6 +580,30 @@ function renderJev(jev) {
 }
 
 /** @param {Calibration} result @returns {string} */
+/**
+ * Maps each tracker number to the status set by close-stale, when close-stale
+ * made the latest transition for that number. Duplicate tracker numbers are
+ * skipped (#1704), missing file will return an empty Map.
+ *
+ * @param {string} appsFile
+ * @param {Array<{num:number}>} rows
+ * @param {object[]} states - loadCanonicalStates() output
+ * @returns {Map<number, string>}
+ */
+export function loadClosedNoResponse(appsFile, rows, states) {
+  const closed = new Map();
+  const logPath = statusLogPath(appsFile);
+  if (!existsSync(logPath)) return closed;
+  const timelines = replayObservations(parseStatusLog(readFileSync(logPath, 'utf-8'), states).observations);
+  const rowCount = new Map();
+  for (const row of rows) rowCount.set(row.num, (rowCount.get(row.num) ?? 0) + 1);
+  for (const [num, timeline] of timelines) {
+    const last = timeline[timeline.length - 1];
+    if (last?.source === CLOSE_STALE_SOURCE && rowCount.get(num) === 1) closed.set(num, last.to.toLowerCase());
+  }
+  return closed;
+}
+
 function renderHuman(result) {
   /** @type {string[]} */
   const out = [];
@@ -711,6 +742,20 @@ function selfTest() {
   t('jev: banded by its own score', jevCal.bands.find((b) => b.band === '4.0-4.4')?.interviews === 1);
   t('jev: verdict table', jevCal.verdicts.find((v) => v.verdict === 'apply')?.n === 1 && jevCal.verdicts.find((v) => v.verdict === 'skip')?.n === 0);
   t('jev: floor withholds rates', computeJevCalibration([mk(1, 4.5, 'Interview')], new Map(), new Map([[1, { score: 4.2, verdict: 'apply' }]]), { minBandN: 5 }).bands.every((b) => b.interviewRate === null));
+  // A row in closedNoResponse resolves as no_response while its status is
+  // unchanged. Ledger interview evidence outranks closedNoResponse.
+  const closed = computeCalibration(
+    [mk(1, 4.2, 'Discarded'), mk(2, 4.2, 'SKIP'), mk(3, 4.2, 'Applied'), mk(4, 4.6, 'Discarded'), mk(5, 4.2, 'Responded'), mk(6, 4.2, 'Responded')],
+    new Map(),
+    {
+      minBandN: 1,
+      reached: new Map([[4, { reachedInterview: true, reachedOffer: false }]]),
+      closedNoResponse: new Map([[1, 'discarded'], [2, 'skip'], [3, 'discarded'], [4, 'discarded'], [5, 'responded']]),
+    },
+  );
+  t('closedNoResponse row resolves as no_response', closed.resolved === 4 && closed.inFlight === 2);
+  t('closedNoResponse row is a negative outcome', closed.bands.find((b) => b.band === '4.0-4.4')?.interviews === 0);
+  t('ledger interview evidence outranks closedNoResponse', closed.bands.find((b) => b.band === '>=4.5')?.interviews === 1);
 
   if (failures.length) {
     console.error(`❌ calibrate self-test: ${failures.length} failure(s):\n  - ${failures.join('\n  - ')}`);
@@ -726,9 +771,11 @@ function selfTest() {
 // it, importing this module to unit-test its exports would run the whole CLI
 // against the real tracker inside the test process.
 import { isMainModule } from './lib/is-main-module.mjs';
+import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
 
 // Derived from the flags this file actually accepts, so `--help` cannot
 // describe an option that does not exist.
+const KNOWN_FLAGS = ['--json', '--min-band-n', '--jev', '--self-test', '--help', '-h'];
 const USAGE = `Usage:
   node calibrate.mjs [--json] [--min-band-n <n>] [--jev] [--self-test]
 
@@ -740,19 +787,25 @@ const USAGE = `Usage:
   --help, -h   print this and exit`;
 
 if (isMainModule(import.meta.url)) {
-  // BEFORE any work. Unhandled, `--help` fell through to the analysis: this
-  // script printed a full report for it, which is not what the flag asks for
-  // and hides that it was never recognised.
-  if (process.argv.slice(2).some((a) => a === '--help' || a === '-h')) {
-    console.log(USAGE);
-    process.exit(0);
-  }
   const argv = process.argv.slice(2);
+  // An empty or blank operand is a MISSING value whichever way it was spelled:
+  // check before validateFlags so `--min-band-n "" --help` exits 1 just like `--min-band-n= --help`.
+  const minBandRaw = hasFlag(argv, '--min-band-n') ? (flagValue(argv, '--min-band-n') ?? '') : undefined;
+  const minBandText = minBandRaw === undefined ? '' : minBandRaw.trim();
+  if (minBandRaw !== undefined && minBandText === '') {
+    console.error('Error: --min-band-n requires a value');
+    process.exit(1);
+  }
+  // BEFORE any work: validateFlags handles missing operand (`--min-band-n`)
+  // and `--help`/`-h`.
+  validateFlags(argv, KNOWN_FLAGS, USAGE, { valueFlags: ['--min-band-n'], requireOperand: true });
   if (argv.includes('--self-test')) selfTest();
 
-  const minFlagIdx = argv.indexOf('--min-band-n');
-  const minBandN = minFlagIdx !== -1 ? parseInt(argv[minFlagIdx + 1], 10) : 5;
-  if (!Number.isInteger(minBandN) || minBandN < 1) {
+  // indexOf() cannot see `--min-band-n=3`, which ran on the default floor of 5,
+  // and parseInt read `2.5` as 2 and `3abc` as 3, each at exit 0. The value has
+  // to be a whole number of at least 1, in either flag spelling.
+  const minBandN = minBandRaw === undefined ? 5 : (/^[1-9]\d*$/.test(minBandText) ? Number(minBandText) : NaN);
+  if (!Number.isSafeInteger(minBandN) || minBandN < 1) {
     console.error('--min-band-n must be a positive integer');
     process.exit(2);
   }
@@ -764,8 +817,10 @@ if (isMainModule(import.meta.url)) {
   const workspaceRoot = resolveWorkspaceRoot(appsFile);
   const rows = loadTrackerRows(appsFile);
   const journals = loadJournals(workspaceRoot);
-  const reached = loadLedgerReached(workspaceRoot);
-  const result = computeCalibration(rows, journals, { minBandN, reached });
+  const states = loadCanonicalStates(STATES_FILE);
+  const reached = loadLedgerReached(appsFile, states);
+  const closedNoResponse = loadClosedNoResponse(appsFile, rows, states);
+  const result = computeCalibration(rows, journals, { minBandN, reached, closedNoResponse });
   if (argv.includes('--jev')) {
     // Read-only, like everything above: the Jev tables are added to the
     // result only when asked for, so the default output is unchanged.

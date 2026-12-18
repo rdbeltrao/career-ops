@@ -40,6 +40,8 @@ export function markCookieControls() {
 /** Application signals must beat search/filter widgets and optional toggles. */
 export function looksLikeApplicationForm(form) {
   const fs = form.fields;
+  // A password box is a sign-in or account page, even when it also asks for an email.
+  if (fs.some((f) => f.type === 'password' || /\bpassword\b/i.test(f.label || ''))) return false;
   if (fs.length === 0) return false;
   const lab = (f) => (f.label || '').toLowerCase();
   const hasFile = fs.some((f) => f.type === 'file');

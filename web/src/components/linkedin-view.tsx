@@ -7,10 +7,10 @@ import { cn } from "@/lib/cn";
 import type { LinkedInState, SearchView, SessionState } from "@/lib/linkedin-settings";
 
 const SESSION_LOOK: Record<SessionState, { label: string; tone: string; ok: boolean }> = {
-  "signed-in": { label: "Signed in", tone: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400", ok: true },
-  "sign-in-needed": { label: "Sign-in needed", tone: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400", ok: false },
-  expired: { label: "Session expired", tone: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400", ok: false },
-  "signed-out": { label: "Not signed in", tone: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400", ok: false },
+  "signed-in": { label: "Signed in", tone: "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400", ok: true },
+  "sign-in-needed": { label: "Sign-in needed", tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400", ok: false },
+  expired: { label: "Session expired", tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400", ok: false },
+  "signed-out": { label: "Not signed in", tone: "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400", ok: false },
   "no-profile": { label: "Not set up", tone: "border-border bg-surface-hover text-muted", ok: false },
   unknown: { label: "Unknown", tone: "border-border bg-surface-hover text-muted", ok: false },
 };
@@ -154,7 +154,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
       <section aria-labelledby="li-session" className="rounded-xl border border-border bg-surface/40 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="li-session" className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            {look?.ok ? <ShieldCheck className="size-4 text-emerald-600" /> : <ShieldAlert className="size-4 text-amber-600" />}
+            {look?.ok ? <ShieldCheck className="size-4 text-emerald-800 dark:text-emerald-400" /> : <ShieldAlert className="size-4 text-amber-800 dark:text-amber-400" />}
             Crawl browser session
           </h2>
           {look && <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", look.tone)}>{look.label}</span>}
@@ -168,7 +168,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
                 {session.expiresAt ? ` · LinkedIn's cookie runs until ${when(session.expiresAt)}` : ""}
               </p>
             )}
-            {session.busy && <p className="text-xs text-amber-700 dark:text-amber-400">A scan or a sign-in window is using the profile right now.</p>}
+            {session.busy && <p className="text-xs text-amber-800 dark:text-amber-400">A scan or a sign-in window is using the profile right now.</p>}
           </div>
         ) : (
           <p className="mt-2 text-sm text-muted">This career-ops checkout has no LinkedIn session support (lib/linkedin-session.mjs).</p>
@@ -176,7 +176,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
         <div className="mt-3 border-t border-border/70 pt-3 text-sm">
           <p className="text-xs font-medium uppercase tracking-wide text-faint">Last crawl</p>
           {crawl ? (
-            <p className={cn("mt-1", crawl.result === "ok" ? "text-muted" : "text-amber-700 dark:text-amber-400")}>
+            <p className={cn("mt-1", crawl.result === "ok" ? "text-muted" : "text-amber-800 dark:text-amber-400")}>
               {when(crawl.at)} · {crawl.search || "a LinkedIn search"} ·{" "}
               {crawl.result === "ok" ? `${crawl.jobs ?? 0} new posting${crawl.jobs === 1 ? "" : "s"}` : crawl.result === "partial" ? `${crawl.jobs ?? 0} postings read; time budget reached` : crawl.result === "login-required" ? "LinkedIn asked for a login" : "failed"}
               {crawl.result !== "ok" && crawl.message ? <span className="block text-xs text-faint">{crawl.message}</span> : null}
@@ -202,7 +202,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
         )}
         {session && look?.ok && (
           <p className="mt-3 text-xs text-faint">
-            Signed out later? Use <button type="button" onClick={startSignIn} className="underline hover:text-brand">sign in again</button>.
+            Signed out later? Use <button type="button" onClick={startSignIn} className="underline hover:text-brand-text">sign in again</button>.
             <span role="status" aria-live="polite" className="ml-1">{signIn.waiting ? "A LinkedIn window opened on this computer." : signIn.error}</span>
           </p>
         )}
@@ -217,7 +217,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
           <button
             type="button"
             onClick={() => openEditor()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand max-sm:min-h-[44px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-brand/40 hover:text-brand-text max-sm:min-h-[44px]"
           >
             <Plus className="size-3.5" /> Add search
           </button>
@@ -295,10 +295,10 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
                     {s.resolveApplyUrl === false || s.maxApplyLookups === 0 ? " · no employer links" : s.maxApplyLookups ? ` · ${s.maxApplyLookups} employer links` : ""}
                   </p>
                 </div>
-                <a href={s.searchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand" aria-label={`Open ${s.name} on LinkedIn`}>
+                <a href={s.searchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand-text" aria-label={`Open ${s.name} on LinkedIn`}>
                   Open <ExternalLink className="size-3" />
                 </a>
-                <button type="button" onClick={() => openEditor(s)} className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand" aria-label={`Edit ${s.name}`}>
+                <button type="button" onClick={() => openEditor(s)} className="inline-flex items-center gap-1 text-xs text-muted hover:text-brand-text" aria-label={`Edit ${s.name}`}>
                   <Pencil className="size-3" /> Edit
                 </button>
               </li>
@@ -314,7 +314,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
         </h2>
         {state.schedules.length === 0 ? (
           <p className="mt-2 text-sm text-muted">
-            No scheduled scan includes LinkedIn. In <Link href="/scheduled-scans" className="text-brand hover:underline">Scheduled scans</Link>, create one with
+            No scheduled scan includes LinkedIn. In <Link href="/scheduled-scans" className="text-brand-text hover:underline">Scheduled scans</Link>, create one with
             the engine &quot;LinkedIn searches only&quot;, or &quot;Zero-Token Portals.yml&quot; to run them with the boards.
           </p>
         ) : (
@@ -324,7 +324,7 @@ export function LinkedInView({ initial }: { initial: LinkedInState }) {
                 <span className="font-medium text-foreground">{j.name}</span>
                 <span className="rounded-full border border-border px-2 py-0.5 text-[11px]">{ENGINE_LABEL[j.engine] ?? j.engine}</span>
                 <span>every {j.every} {j.unit}</span>
-                {j.status !== "active" && <span className="text-amber-700 dark:text-amber-400">({j.status})</span>}
+                {j.status !== "active" && <span className="text-amber-800 dark:text-amber-400">({j.status})</span>}
                 {j.nextRunAt && <span className="text-xs text-faint">next {when(j.nextRunAt)}</span>}
               </li>
             ))}

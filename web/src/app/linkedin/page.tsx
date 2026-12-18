@@ -9,7 +9,7 @@ export default async function LinkedInPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-8">
       <div className="flex items-center gap-3">
-        <Network className="size-6 text-brand" />
+        <Network className="size-6 text-brand-text" />
         <h1 className="font-display text-2xl tracking-tight text-landing">LinkedIn</h1>
       </div>
       <p className="mt-1.5 max-w-xl text-sm text-muted">

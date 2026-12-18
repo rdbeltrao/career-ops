@@ -47,13 +47,14 @@
  * fixed from the real HTML (set LINKEDIN_DUMP_DIR to keep what a run saw).
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { decodeEntities } from '../providers/_html-entities.mjs';
 import { getCareerOpsRoot } from '../path-resolver.mjs';
 import { applyKindFromHtml, offsiteApplyUrlFromHtml, recordApply } from '../lib/linkedin-apply.mjs';
 import { profileDir as sessionProfileDir, recordCrawlStatus } from '../lib/linkedin-session.mjs';
 import { withScanSignal } from '../lib/scan-deadline.mjs';
+import { renameSyncWithRetry } from '../lib/rename-retry.mjs';
 
 export const SOURCE = 'linkedin-browser';
 export const PAGE_SIZE = 25;
@@ -978,7 +979,7 @@ export function saveCachedJob(job, dataRoot = getCareerOpsRoot()) {
   const temp = `${file}.${process.pid}.tmp`;
   try {
     writeFileSync(temp, JSON.stringify({ identityVersion: 1, cachedAt: new Date().toISOString(), job }), 'utf8');
-    renameSync(temp, file);
+    renameSyncWithRetry(temp, file);
   } finally {
     rmSync(temp, { force: true });
   }

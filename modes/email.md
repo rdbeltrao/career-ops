@@ -73,6 +73,7 @@ Read:
 - `modes/_context.md` if it exists, and the `interests` block of `config/profile.yml`, for the "why this company" sentence, through `modes/_writing.md` → **Interests in candidate-facing text**: the interests steer the sentence, an experience fact or figure from `modes/_context.md` may appear as the file states it (never one it marks as held for confirmation), and when `interests.confirmed_on` is older than 90 days say so and ask before building the sentence on it
 - `templates/outreach.md` → Referral, for the paragraph order of a `referral_request`, shortened to email length
 - `modes/_profile.md` if it exists
+- If `modes/_profile.md` has no `## Writing Style` section and `writing-samples/` holds a file other than `README.md`, run the Writing Style calibration in `modes/_writing.md` and write it to `modes/_profile.md` before drafting
 - `modes/_custom.md` if it exists
 - `voice-dna.md` if it exists, for writing style only
 - The selected report if invoked by report number or slug
@@ -167,6 +168,10 @@ Step 4 (attachment checklist) — the reader already has the application; these
 emails exist to unblock a process or reopen a scheduling gap, not to sell —
 and follow the dedicated sections below instead of the Step 5 structures.
 
+For `hr_application` and `cold_application`, apply the employer-policy check
+in `modes/_writing.md` → **AI-use disclosure** before drafting. Use any posting
+text available in the current context, including the archived JD for a report.
+
 ---
 
 ## Step 3 — Extract Fit Points
@@ -221,6 +226,10 @@ Rules:
 ---
 
 ## Step 5 — Draft Structure
+
+For `hr_application` and `cold_application`, include the optional note from
+`modes/_writing.md` → **AI-use disclosure** at the end of the body before
+the contact block and signature. Omit it from referral and process emails.
 
 Always output:
 
@@ -277,6 +286,7 @@ Before drafting, ask for whatever is missing:
    date.
 5. **Which contact addresses are visible** to the candidate: prior email
    threads, ATS notification sender, addresses on the posting or careers page.
+6. **Whether they have a screenshot** of the failure.
 
 ### Draft structure
 
@@ -300,7 +310,7 @@ Include in the failure description:
 - Timestamp + timezone of the attempt(s)
 - The step and the exact failure behavior (error text verbatim if any)
 - What was already retried
-- "Screenshot available on request" — mention it, never attach unprompted
+- "Screenshot available on request" — only when the candidate confirmed they have one; never attach unprompted
 
 ### Contact triage — picking the least-wrong address
 
@@ -359,8 +369,8 @@ I'm partway through the application process for {Role} ({REQ-ID}) and hit a
 technical issue I can't get past: {broken step} fails on every attempt.
 {Exact observed behavior — quote error text verbatim only if one exists;
 otherwise describe what happens: the page reloads, keeps spinning, shows no
-slots} (tried {date + time + timezone}, {what was retried}). A screenshot is
-available if useful.
+slots} (tried {date + time + timezone}, {what was retried}). {Only when the
+candidate has one: A screenshot is available if useful.}
 
 Could someone schedule the interview manually? Happy to take any slot that
 works for the team.
@@ -540,8 +550,11 @@ Return in this order:
    - `Source: report {NNN}` or `Source: pasted JD`
    - Variant
    - Language
-2. Attachment checklist, unless disabled
+2. Attachment checklist, unless disabled or the variant is `process_stuck` or
+   `confirmed_time_noshow` (Step 2)
 3. Subject and email body
 4. One-line note with any missing inputs or assumptions
 
-Do not write files unless the user explicitly asks to save the draft.
+Do not write files unless the user explicitly asks to save the draft. The one
+exception is the Writing Style calibration in Step 1, which writes
+`modes/_profile.md`.

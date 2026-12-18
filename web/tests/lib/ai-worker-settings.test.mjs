@@ -18,10 +18,15 @@ function recordLaunch(settings, cliId, args, capabilities = CAPS.localReadOnly, 
     if (settings !== undefined) fs.writeFileSync(path.join(root, "data", "ai-settings.json"), typeof settings === "string" ? settings : JSON.stringify(settings));
     childProcess.spawn = (command, argv, options) => {
       calls.push({ command, args: argv, options });
-      return { stdin: { once() {}, end() {} } };
+      return { stdin: { once() {}, end() {} }, once() {}, on() {}, kill() {}, pid: 1 };
     };
     syncBuiltinESMExports();
-    spawnHeadlessCli("/fake/ai", args, {
+    // A Gemini launch first reads the CLI's version from its npm package.
+    const bin = path.join(root, "node_modules", "@google", "gemini-cli", "bin", "ai");
+    fs.mkdirSync(path.dirname(bin), { recursive: true });
+    fs.writeFileSync(bin, "#!/bin/sh\n", { mode: 0o755 });
+    fs.writeFileSync(path.join(root, "node_modules", "@google", "gemini-cli", "package.json"), JSON.stringify({ name: "@google/gemini-cli", version: "0.99.0" }));
+    spawnHeadlessCli(bin, args, {
       cwd: root,
       env: { ...process.env, CAREER_OPS_ROOT: root },
     }, { cliId, capabilities }, input);
@@ -58,7 +63,9 @@ test("Codex provider/model selection retains its verified sandbox", () => {
 
 test("missing settings preserve CLI defaults", () => {
   const launch = recordLaunch(undefined, "gemini", ["-p", "hello"]);
-  assert.deepEqual(launch.args, ["-p", "hello"]);
+  // The Gemini fence flags are added; no saved model is.
+  assert.ok(!launch.args.includes("--model"));
+  assert.deepEqual(launch.args.slice(-2), ["-p", "hello"]);
 });
 
 test("malformed saved settings refuse the worker instead of using its global model", () => {

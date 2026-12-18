@@ -16,6 +16,7 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -26,9 +27,24 @@
 
 <p align="center"><a href="https://career-ops.org/zh/docs?utm_source=readme&utm_content=zh">开源 AI 求职智能体 · 完整中文文档</a></p>
 
+<details>
+<summary><strong>2.0 新功能 · career-ops Map。</strong>你的扫描现在可以搜索来自数万家公司的数百万个职位。<em>观看视频（33&nbsp;秒）</em></summary>
+<br>
+
+https://github.com/user-attachments/assets/17bd24de-0932-47be-be72-7e9a58c996d4
+
+<p align="center">
+<strong>和大家一起搜。</strong>Map&nbsp;建立在<a href="employers/">一个注册表</a>之上，任何人都可以往里添加公司：<a href="https://career-ops.org/map">在网页上</a>或<a href="employers/README.md">通过 pull request</a>。每家公司都会先经过审核再加入。<br>
+<strong>更省 token。</strong>Map&nbsp;的职位通过扫描脚本送到你手上，而不是靠你的代理去搜索网页。<br>
+<strong>你的简历永远不会发送给&nbsp;Map。</strong>
+</p>
+
+<p align="center">获取方式：<a href="#快速开始">在下方安装 career-ops</a>，首次扫描询问时选择同意。 · <a href="https://career-ops.org/map">在浏览器中探索&nbsp;Map</a></p>
+</details>
+
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
-<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;由 <a href="https://github.com/santifer"><strong>@santifer</strong></a> 创建</p>
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;由 <a href="https://github.com/santifer"><strong>@santifer</strong></a> 创建，&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.cn.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.cn.md#builders">900+ 位贡献者</a>参与</p>
 
 <p align="center">
 <strong>几个月投出的简历，全都石&#8288;沉&#8288;大&#8288;海。</strong><br>
@@ -62,10 +78,11 @@
 </p>
 
 <p align="center"><a href="#轮到你了">拿一个职位试试&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">阅读完整故事&nbsp;→</a></p>
+<p align="center"><sub>不想用终端？ <a href="https://career-ops.org/zh/waitlist?ref=readme-cn">加入网页版的候补名单&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">在我之后来的人，写下了他们是怎么拿到 offer 的。</p>
 
@@ -126,11 +143,13 @@ npx @santifer/career-ops init
 
 招聘不会自己修好。正在经历它的人可以，而且他们已经在这个房间里，交换笔记，互相修各自的配置。
 
+<a id="builders"></a>
+
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=cn" alt="贡献者 GitHub 头像组成的动态墙，自 2026年4月 起按加入顺序依次填满，下一个方格留空。" width="100%"></a></p>
 
 [修复就是在这里写出来的](CONTRIBUTING.md)。是房间，不是俱乐部。**一起来建。**
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord：career-ops 服务器的实时成员数"></a></p>
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord：career-ops 服务器的实时成员数"></a></p>
 
 ## 赞助商
 
@@ -152,7 +171,7 @@ career-ops 对求职者永久免费。这些公司赞助了本项目：
 - **不是你？** 用你真实的简历给职位打分，匹配度弱就让你跳过。你可以不听。
 - **值得投？** 它起草简历、求职信和申请答案。你来读。你来发。
 - **该找谁聊？** 它找到那个人，起草那条消息。它从不替你发出。
-- **这些东西都去哪了？** 每一份申请都留在你的机器上。没有任何东西上传给我们。
+- **这些东西都去哪了？** 你的简历从不离开你的机器，除了发给你选择的 AI 提供商和你申请的雇主。未经你同意，不会分享任何关于你的信息。详情见[哪些数据会离开你的电脑](#哪些数据会离开你的电脑)。
 - **我该学什么？** 连续被拒之后，它说出差距在哪。
 
 最初几次运行会很粗糙。它还不了解你。跟它聊：你的简历、你想要什么、你拒绝什么。把它当成一个招聘顾问的第一周。
@@ -163,10 +182,32 @@ career-ops 对求职者永久免费。这些公司赞助了本项目：
 
 - **自动提交申请。** 它为每个字段起草答案；你审阅，然后点击提交。脚本从不发出 POST（`prepare-application.mjs`）。
 - **发送邮件。** 只写草稿。整个代码库里没有任何邮件发送模块。
-- **回传数据。** 没有遥测，没有我们的后端。你的简历只从你的机器发往你选择的 AI 提供商，不去任何别的地方。唯一的公开记录就是这个仓库：`HIRED.md` 和它的 issue。
+- **未经你同意分享任何关于你的信息。** 你的简历和个人资料从你的机器发往你选择的 AI 提供商和你申请的雇主，不去任何别的地方。是否搜索共享地图由你决定：它会先问你，只发送你的搜索筛选条件，你也可以用 `index: off` 关闭。唯一的公开记录就是这个仓库：`HIRED.md` 和它的 issue。
 - **催你申请低于 4.0/5 的职位。** 它会告诉你别申请。你可以不听，它会明说。
 
 它会改写你的简历，但绝不能编造。代码里有一道检查：PDF 里的数字或事实如果在你的简历和 `article-digest.md` 里都找不到，就会被拦下；但它还无法判断每一处改写。每份简历发出前都请自己读一遍。详情见 [FAQ](#常见问题faq)。
+
+## career-ops Map
+
+由求职者共同建立的“谁在招聘”共享地图。来自数万家公司招聘页面的数百万个职位。每个职位都链接到原始招聘信息。免费，无需账号。
+
+- **和大家一起搜。** 第一次扫描时，career-ops 会问：“也搜索 career-ops Map 吗？只会发送你的搜索筛选条件，绝不会发送你的简历。”有了 Map，你的扫描会超出你列表里的公司。见[哪些数据会离开你的电脑](#哪些数据会离开你的电脑)。
+- **更省 token。** Map 的职位通过扫描脚本送到你手上，而不是靠你的代理去搜索网页。
+- **为你自己的列表挑选公司。** `node employers-pick.mjs --name telefonica` 会列出 career-ops 自带的注册表中匹配的招聘页面。加上 `--write` 即可把它们写入你的 `portals.yml`。它不联网，也不用 AI。
+- **基于开放注册表构建。** Map 建立在[一个注册表](employers/)之上，任何人都可以往里添加公司：[在网页上](https://career-ops.org/map)或[通过 pull request](employers/README.md)。每家公司都会先经过审核再加入。
+
+在 [career-ops.org/map](https://career-ops.org/map) 查看。
+
+## 哪些数据会离开你的电脑
+
+- **发给你选择的 AI 提供商：** 你让它读取的任何内容，包括你的简历。适用其隐私政策。
+- **发给共享地图，仅在你同意时：** career-ops 第一次搜索地图前会先问你（或者你设置 `index: on`）。之后每次扫描都会发送你的搜索筛选条件：职位名称筛选中的词，以及你设置过的工作方式、职位类型和国家，再加上搜索的起始日期。绝不发送你的简历、个人资料或申请。服务器不保存你的搜索文本。为了执行使用限额，它在每天更换的随机指纹下按地址统计请求次数；这些计数每天删除。如果你使用地图，`doctor` 还会检查服务器是否在线。设置 `index: off` 即可停止；运行 `node scan.mjs --index-debug` 可打印确切的请求而不发送。
+- **发给 career-ops.org，仅在你分享公司时：** 用 Map 扫描后，career-ops 可能会问你是否要分享你关注的、注册表里还没有的招聘页面（每月最多一次）。如果你同意，它会先读取每个招聘页面的一页，确认其中列有职位，然后把每个招聘页面的地址发送到 career-ops.org，别的什么都不发：不发你的名字、简历或搜索内容。和任何网站一样，你连接时它能看到你的 IP 地址。如果发送失败，你也可以改为提交一个公开的 pull request：那样你的用户名会公开显示在你添加的公司旁边，提交（commit）还会带上你的 GitHub 账号所用的名字和邮箱。见 [Share a company you know](employers/README.md#share-a-company-you-know)。
+- **当你申请时：** 你在雇主表单里填写的内容会发给该雇主。提交按钮由你来点。
+- **发给招聘网站和其他服务：** 完成你所要求的事情所需的请求，直接从你的机器发出，包括你启用的任何插件。Web 应用从 Google 获取公司 logo：Google 会收到 career-ops 已知或推测的该公司域名（可能会尝试不止一个），以及与任何请求一样的你的 IP 地址。它还会向 GitHub 查询是否有新版本，安装新版本会从 npm 下载软件包，并为 Playwright 下载一个浏览器。在开发模式下，Next.js 还会向 npm 检查它自己的最新版本。
+- **发给我们的，没有别的。** 工具内没有分析统计，也没有账号。如果你打开 career-ops.org 的链接，那是一次普通的网页访问，该网站有自己的分析统计。
+
+谁运营服务器、各类数据保留多久：[隐私声明](https://career-ops.org/privacy#index-server)。
 
 ## 功能特性
 
@@ -188,7 +229,7 @@ career-ops 对求职者永久免费。这些公司赞助了本项目：
 | **面试故事库**           | 跨评估积累 STAR+反思故事：5 到 10 个主故事，可以针对你遇到的行为面试问题灵活改编                                                                         |
 | **谈判话术**             | 薪资谈判框架、应对地域折价、利用竞争 offer 作为筹码                                                                                       |
 | **申请邮件草稿**         | 从报告或粘贴的职位描述生成给招聘人员、内推或冷申请的正式邮件，包含主题、附件清单、有据可查的匹配点和来自你个人资料的联系信息块。仅限草稿：career-ops 从不发送、提交或点击任何内容。 |
-| **招聘平台扫描器**       | 预配置 100+ 家公司（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ 跨 Ashby、Greenhouse、Lever、Wellfound 的自定义网页搜索查询             |
+| **招聘平台扫描器**       | 自带包含 50,000+ 家公司的注册表：career-ops Map（需主动开启）替你搜索这些公司的职位，`employers-pick` 可把其中任意一家加入你自己的列表，你的列表起步就预配置了 180+ 家公司（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ 跨 Ashby、Greenhouse、Lever、Wellfound 的自定义网页搜索查询 |
 | **已融资公司发现**       | 以审阅为先的 `company:funded` 命令从结构化的公开数据源中列出近期获得融资的公司和来源诊断，不改动你的数据                                    |
 | **批量处理**             | 用无头 CLI worker（`claude -p` / `opencode run`）并行评估                                                                                  |
 | **Dashboard TUI**        | 在终端里浏览、筛选和排序你的流水线                                                                                                        |
@@ -199,6 +240,10 @@ career-ops 对求职者永久免费。这些公司赞助了本项目：
 | **插件系统**             | 可选集成（Gmail、Notion、Apify + 社区注册表），默认关闭；见 [docs/PLUGINS.md](docs/PLUGINS.md)                                              |
 
 </details>
+
+## 工作原理
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## 快速开始
 
@@ -244,13 +289,8 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
-# Paste a job URL or JD text to trigger auto-pipeline
-# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
-# In Codex, ask for the same mode in plain language, e.g.:
-# "Run the career-ops scan mode"
-# "Run the career-ops pipeline mode for data/pipeline.md"
-# "Run the career-ops pdf mode for the latest evaluated role"
-# "Run the career-ops tracker mode and summarize the current statuses"
+# 粘贴职位链接或职位描述文本，即可触发 auto-pipeline。
+# 其他所有模式，以及如何在你的 CLI 中调用它们：见下方「用法」。
 ```
 
 </details>
@@ -267,209 +307,135 @@ npm i -g @santifer/career-ops
 - `npx @santifer/career-ops init`：最适合首次使用；会创建一个专用的项目文件夹。
 - `npm i -g @santifer/career-ops`：如果你更想输入 `career-ops init` 而不是 `npx` 的写法。它不会增加其他命令。
 
+### 其他运行方式
+
+- **在任意文件夹中，作为 Claude Code 插件：** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md)。
+- **不使用 AI CLI：** 独立的 Gemini、Ollama 和 OpenAI 兼容脚本可以单独评估一份职位描述。见 [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval)。
+
 > **这个系统就是设计成由你的 AI 编码 CLI 自己来定制的。** 模式、原型、评分权重、谈判话术：直接让它改就行。它读取的正是它自己使用的文件，所以它清楚该改哪里。
 
 完整安装指南见 [docs/SETUP.md](docs/SETUP.md)；用自定义或本地模型低成本运行 career-ops 的方法见 [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)（在 Antigravity CLI 免费层零成本运行见 [docs/FREE_TIER.md](docs/FREE_TIER.md)）；定时扫描和零 token 的"初筛到短名单"配方见 [docs/AUTOMATION.md](docs/AUTOMATION.md)；ATS 自动填表流程的细节见 [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md)；把 LinkedIn 联系人导出与漏斗中的公司交叉比对见 [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md)；常见设置问题的解答见 [docs/FAQ.md](docs/FAQ.md)，包括[故事溯源如何防止编造数字](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank)。设计原则在 [ARCHITECTURE.md](ARCHITECTURE.md)；运行时流程在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 用法
 
-career-ops 使用共享的命令路由。在会注册斜杠命令的 CLI 里，它看起来是这样：
+把职位链接或职位描述粘贴到你的 AI CLI 中。career-ops 会检查带链接的职位是否仍在招（粘贴的文本没有可检查的链接），对照你的简历打分，撰写报告，定制你的简历（默认生成 PDF），并在你的追踪表中新增一行。大多数日子里这就够了。其余一切都是按名称调用的模式。如果无法读取某个职位，流水线会停下并请你粘贴文本或分享截图。
 
-```
-/career-ops           → 显示所有可用命令
-/career-ops {JD}      → 自动流水线：评估 + 报告 + PDF + 追踪记录（粘贴文本或 URL）
-/career-ops pipeline  → 处理收件箱里待处理的 URL（data/pipeline.md）
-/career-ops oferta    → 仅评估，区块 A 到 H（不自动生成 PDF）
-/career-ops ofertas   → 比较并排序多个职位
-/career-ops contacto  → LinkedIn 妙招：找到联系人 + 起草消息
-/career-ops deep      → 针对公司的深度调研提示词
-/career-ops interview-prep → 生成针对特定公司的面试准备文档
-/career-ops interview    → 交互式的个人资料/简历入门访谈
-/career-ops master-profile → 导入、审阅并校验你的主职业档案（Master Career Profile）
-/career-ops eu-swe    → 在简历/申请/面试前校准一份欧洲 SWE 申请
-/career-ops interview/plan → 为即将到来的面试制定按时间块安排的准备计划
-/career-ops interview/practice → 模拟面试，一次一个问题并给出反馈
-/career-ops interview/debrief → 面试后复盘：补上短板，预测下一轮
-/career-ops interview-redflag → 入职前分析雇主的危险信号
-/career-ops pdf       → 仅生成 PDF，ATS 优化简历
-/career-ops text      → 定制的 markdown 简历（镜像 cv.md，不生成 PDF）
-/career-ops latex     → 把简历导出为 LaTeX/Overleaf .tex
-/career-ops latex-tex → 就地定制你自己的 resume.tex（可选；cv.md 仍是默认）
-/career-ops cover     → 求职信：单独粘贴职位描述，或 /career-ops cover {slug}
-/career-ops email     → 正式申请邮件草稿（仅草稿；从不发送、提交或点击）
-/career-ops add       → 向简历添加项目/论文/职位（抓取 + 预览 + 确认）
-/career-ops expand    → 从个人资料链接自动发现并补充缺失的能力
-/career-ops training  → 对照你的 North Star 评估课程/证书
-/career-ops project   → 评估一个作品集项目点子
-/career-ops tracker   → 申请状态总览
-/career-ops agent-inbox → 为下一个会话排队/清空请求（data/agent-inbox.md）
-/career-ops apply     → 实时申请助手（读取表单 + 生成答案）
-/career-ops scan      → 扫描招聘平台并发现新职位
-/career-ops discover  → 把公司列表解析为可扫描的 ATS 板块 + 追加到 portals.yml（零 token）
-/career-ops batch     → 用并行 worker 批量处理
-/career-ops patterns  → 分析拒信模式并改进目标定位
-/career-ops offer-prep → 和候选人一起阅读收到的 offer/合同：逐条款解读 + 给律师的问题（不是法律建议）
-/career-ops titles    → 根据你的简历推荐相近的职位名称以扩大搜索范围
-/career-ops upskill   → 基于已评估报告的综合技能差距分析
-/career-ops followup  → 跟进节奏追踪：标记逾期，生成草稿
-/career-ops reply-watch → 归类雇主回复并建议追踪记录更新
-/career-ops outcome   → 记录申请结果并归档产物
-/career-ops calibrate → 咨询性报告：你的评估分数能预测真实结果吗？读取 /outcome 数据；从不改变评分
-/career-ops update    → 更新 career-ops 系统文件，带 diff 预览 + 兼容性检查
-```
+### 如何调用模式
 
-或者直接粘贴一个职位 URL 或描述：career-ops 会自动识别并运行完整流水线。
+| CLI | 如何调用 `scan` |
+| --- | --- |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
+| Pi | `/skill:career-ops scan` |
+| Codex、Qwen、Cursor 或任何其他受支持的 CLI | 自然语言：“Run the career-ops scan mode” |
 
-Codex 里不保证有斜杠命令。请改用同样的模式名称写在提示词里，或者通过 `codex exec` 调用。
+单独输入 `/career-ops` 会显示命令菜单（在使用它的 CLI 中）。自然语言在所有受支持的 CLI 中都能用。作为 Claude Code 插件使用时，命令是 `/career-ops:career-ops`。
 
-## 工作原理
+它们共用同一个路由器 `.agents/skills/career-ops/SKILL.md` 和同一批 `modes/*.md` 文件，所以每个 CLI 都以相同方式路由请求（依赖浏览器的模式还需要 Playwright 工具）。Codex 不保证支持斜杠命令：请用自然语言提出请求，或用 `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` 以无头方式运行一条提示词（[docs/CODEX.md](docs/CODEX.md)）。如何在每个受支持的 CLI 中运行、带有无头命令的 CLI 的对应命令，以及 各 CLI 的设置说明，都在 [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) 中。
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+### 日常命令
 
-## Antigravity CLI 集成
+| 命令 | 作用 |
+| --- | --- |
+| *粘贴链接或职位描述* | 完整流水线：职位是否仍在招的检查（仅限链接）、A-G 评估（高分时另加 H）、报告、定制简历（默认 PDF）、追踪表新增一行 |
+| `scan` | 扫描你的招聘平台以发现新职位，并加入收件箱（`data/pipeline.md`） |
+| `pipeline` | 处理收件箱中等待的链接（standard 和 premium 档位可能跳过明显不匹配的） |
+| `apply` | 与你一起逐个字段填写申请表。提交前会停下 |
+| `tracker` | 每份申请当前的进展 |
+| `followup` | 哪些申请该跟进了，并附草稿 |
 
-career-ops 原生支持 Antigravity CLI，方式和支持 Claude Code、OpenCode 一样。所有斜杠命令都通过共享的 skill 入口提供，使用相同的 `modes/*.md` 评估逻辑。
+<details>
+<summary><b>全部命令，按求职阶段划分</b></summary>
 
-Google 已把消费者版 Gemini CLI 的访问迁移到 Antigravity CLI。`GEMINI.md` 现在是一个不做任何事的兼容性守卫，这样 Antigravity 在同时读取 `AGENTS.md` 和 `GEMINI.md` 时不会重复加载完整的项目指令。
+`oferta`、`ofertas` 和 `contacto` 保留原来的西班牙语名称，意思分别是：offer、多个 offer、联系人。
 
-### 原生 Antigravity CLI
+**寻找职位**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-agy
+| 命令 | 作用 |
+| --- | --- |
+| [`scan`](modes/scan.md) | 扫描招聘平台并发现新职位 |
+| [`discover`](modes/discover.md) | 把公司名称列表解析为可扫描的 ATS 招聘页。默认只预览，仅在加 `--write` 时才写入 `portals.yml`（零 token） |
+| [`pipeline`](modes/pipeline.md) | 处理收件箱（`data/pipeline.md`）里待处理的链接 |
+| [`triage`](modes/triage.md) | 在完整评估之前，依据 `modes/_brief.md` 快速做一轮是否值得投的初筛（不写入任何文件） |
+| [`batch`](modes/batch.md) | 用无头 worker 评估大量职位（Claude 下并行，其他 CLI 下逐个处理） |
+| [`titles`](modes/titles.md) | 根据你的简历推荐相近的职位名称，以拓宽搜索范围 |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
+**评估职位**
 
-这个 skill 按开放标准定义在 `.agents/skills/career-ops/SKILL.md` 中，并为每个支持的 CLI（例如 `.claude/`、`.qwen/`、`.antigravitycli/`、`.grok/`）建立了符号链接或引用。 Cursor 会自动发现 `.agents/skills/` 中的共享 skill。
+| 命令 | 作用 |
+| --- | --- |
+| *粘贴链接或职位描述* | [Auto-pipeline](modes/auto-pipeline.md)：评估 + 报告 + 定制简历（默认 PDF） + 追踪表条目 |
+| [`oferta`](modes/oferta.md) | 仅评估，区块 A 到 G，高分时另加 H（不生成 PDF） |
+| [`ofertas`](modes/ofertas.md) | 比较并排序多个职位 |
+| [`deep`](modes/deep.md) | 针对公司的深度调研提示词 |
+| [`eu-swe`](modes/regional/eu-swe.md) | 在准备简历、申请或面试之前，校准一份欧洲软件工程岗位的申请 |
 
-## Codex 集成
+**申请**
 
-career-ops 通过同一个共享路由支持 Codex，但调用方式和自动注册斜杠命令的 CLI 不同。完整指南见 [docs/CODEX.md](docs/CODEX.md)。
+| 命令 | 作用 |
+| --- | --- |
+| [`pdf`](modes/pdf.md) | ATS 优化简历，输出为 PDF |
+| [`ats`](modes/ats.md) | 检查生成的简历对 ATS 是否友好：评分及可修复的问题 |
+| [`text`](modes/text.md) | 定制的 markdown 简历（与 `cv.md` 一致，不生成 PDF） |
+| [`latex`](modes/latex.md) | 把简历导出为 LaTeX/Overleaf 的 `.tex` |
+| [`latex-tex`](modes/latex-tex.md) | 就地定制你自己的 `resume.tex`（需主动开启；默认仍是 `cv.md`） |
+| [`cover`](modes/cover.md) | 求职信，基于粘贴的职位描述或已评估的报告（`cover {slug}`） |
+| [`email`](modes/email.md) | 正式的求职邮件草稿。仅限草稿：绝不发送、提交或点击 |
+| [`contacto`](modes/contacto.md) | 找到招聘经理、招聘人员或同行，并起草一条 LinkedIn 消息 |
+| [`apply`](modes/apply.md) | 实时申请助手（使用此仓库中的 Playwright）。不会提交 |
 
-### 交互式 Codex
+**面试**
 
-```bash
-cd career-ops
-codex
-```
+| 命令 | 作用 |
+| --- | --- |
+| [`interview-prep`](modes/interview-prep.md) | 针对具体公司的面试准备文档 |
+| [`interview/plan`](modes/interview/plan.md) | 为即将到来的面试制定按时间块划分的准备计划 |
+| [`interview/practice`](modes/interview/practice.md) | 模拟面试，一次一个问题，并给出反馈 |
+| [`interview/debrief`](modes/interview/debrief.md) | 面试后复盘：补齐短板，预测下一轮 |
+| [`interview-redflag`](modes/interview-redflag.md) | 入职前分析雇主的警示信号 |
 
-Codex 里不保证有斜杠命令。如果 `/career-ops` 不可用，就用自然语言让 Codex 直接运行对应模式：
+**申请之后**
 
-```text
-Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
-Run the career-ops scan mode and summarize new matches.
-Run the career-ops pipeline mode for data/pipeline.md.
-Run the career-ops pdf mode for the latest evaluated role.
-Run the career-ops tracker mode and summarize the current statuses.
-```
+| 命令 | 作用 |
+| --- | --- |
+| [`tracker`](modes/tracker.md) | 申请状态总览 |
+| [`followup`](modes/followup.md) | 跟进节奏：标记逾期的申请，生成草稿 |
+| [`reply-watch`](modes/reply-watch.md) | 对雇主的回复分类，并建议更新追踪表 |
+| [`outcome`](modes/outcome.md) | 记录申请结果并归档相关产物 |
+| [`offer-prep`](modes/offer-prep.md) | 与你一起阅读收到的 offer 或合同：逐条梳理条款，并列出要问律师的问题（不构成法律建议） |
 
-### 单次执行的 Codex（`codex exec`）
+**你的个人资料和简历**
 
-```bash
-codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-codex exec "Run career-ops scan mode in this repo and summarize new matches."
-codex exec "Run career-ops pipeline mode for data/pipeline.md."
-codex exec "Run career-ops pdf mode for the latest evaluated role."
-codex exec "Run career-ops tracker mode and summarize the current statuses."
-```
+| 命令 | 作用 |
+| --- | --- |
+| [`interview`](modes/interview.md) | 资料设置：围绕你的经历进行交互式访谈，据此构建简历和个人资料（不是面试练习） |
+| [`intake`](modes/intake.md) | 根据 `documents/` 中的文件（主简历、LinkedIn 导出）建立或充实你的个人资料。未经你确认不会写入任何内容 |
+| [`master-profile`](modes/master-profile.md) | 导入、审阅并校验你的 Master Career Profile，并把选定的事实准备成简历要点 |
+| [`add`](modes/add.md) | 向简历添加项目、论文或职位（抓取、预览、确认） |
+| [`expand`](modes/expand.md) | 根据你的个人资料链接，发现简历中缺少的能力 |
+| [`retro`](modes/retro.md) | 回顾本次会话，把你教给它的内容保存为规则（只写入你接受的） |
 
-## Grok Build CLI 集成
+**优化你的投递方向**
 
-career-ops 原生支持 Grok Build CLI，方式和支持 Claude Code、OpenCode 一样。`AGENTS.md` 会作为项目规则自动加载，所有斜杠命令都通过共享的 skill 入口提供。
+| 命令 | 作用 |
+| --- | --- |
+| [`patterns`](modes/patterns.md) | 分析被拒模式并优化投递方向 |
+| [`calibrate`](modes/calibrate.md) | 检查你的评估分数能否预测真实结果。仅供参考：绝不改动评分 |
+| [`upskill`](modes/upskill.md) | 基于你已评估的全部报告做技能差距分析 |
+| [`training`](modes/training.md) | 对照你的 North Star 评估课程或证书 |
+| [`project`](modes/project.md) | 评估作品集项目的想法 |
 
-### 原生 Grok Build CLI
+**系统**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-grok
+| 命令 | 作用 |
+| --- | --- |
+| [`agent-inbox`](modes/agent-inbox.md) | 把请求排入下一次会话的队列，并在那时处理（`data/agent-inbox.md`）。`inbox` 同样可用 |
+| [`update`](modes/update.md) | 更新 career-ops 系统文件，附带 diff 预览和兼容性检查 |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
-
-无头批量 worker 请使用 `grok -p "prompt"`（加上 `--yolo` 可自动批准工具执行）。
-
-## Pi 集成
-
-career-ops 原生支持 [Pi](https://github.com/earendil-works/pi)，不需要维护任何包装文件：Pi 会把仓库根目录的 `AGENTS.md` 读作项目上下文，并自行发现位于 `.agents/skills/career-ops/SKILL.md` 的共享 skill。之后路由就能以 `/skill:career-ops` 的形式使用。
-
-### 原生 Pi
-
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-pi
-
-# 2. Use the shared skill with subcommands:
-/skill:career-ops "Senior AI Engineer at Anthropic..."
-/skill:career-ops pipeline
-/skill:career-ops scan
-/skill:career-ops pdf
-/skill:career-ops tracker
-```
-
-### 单次执行的 Pi（`pi -p`）
-
-```bash
-pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-pi -p "Run career-ops scan mode and summarize new matches."
-pi -p "Run career-ops tracker mode and summarize the current statuses."
-```
-
-如果某个 Pi 版本要求先对项目资源做信任确认，就在仓库里运行一次 `/trust`，然后重启 `pi`，让项目 skill 加载（`/trust` 对之后启动的 Pi 进程生效）；或者用 `-a` 启动，它只信任单次运行，不需要重启。
-
-### 独立的 Gemini API 脚本（无需安装 CLI）
-
-```bash
-# 1. Get a free API key at https://aistudio.google.com/apikey
-cp .env.example .env
-# Edit .env, set GEMINI_API_KEY=your_key_here
-
-# 2. Install dependencies
-npm install
-
-# 3. Evaluate a job description
-node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-node gemini-eval.mjs --file ./jds/my-job.txt
-node agent-inbox.mjs add "..."   # queue a request for the next session
-npm run gemini:eval -- "JD text here"
-```
-
-> **免费层：** 两种方式都无需付费。原生 CLI 使用 Google OAuth；API 脚本使用 `gemini-3.6-flash`（速率限制取决于模型和层级；当前配额见 Google AI 文档）。
+</details>
 
 ## 预配置平台
 
-扫描器自带 **100+ 家公司**可直接扫描，以及覆盖主流招聘网站的 **35+ 条搜索查询**。把 `templates/portals.example.yml` 复制为 `portals.yml`，再添加你自己的：
+career-ops 自带包含 **50,000+ 家公司**的注册表。career-ops Map（需主动开启）替你搜索这些公司的职位；用 `employers-pick` 可把其中任意一家加入你自己的列表。你的列表起步就有 **180+ 家公司**，以及覆盖主流招聘网站的 **40+ 条搜索查询**。把 `templates/portals.example.yml` 复制为 `portals.yml`，再添加你自己的：
 
 **AI 实验室：** Anthropic、OpenAI、Mistral、Cohere、LangChain、Pinecone
 **语音 AI：** ElevenLabs、PolyAI、Parloa、Hume AI、Deepgram、Vapi、Bland AI
@@ -582,7 +548,7 @@ Go 版仪表板 TUI、Node.js 脚本和 AI 代理模式都会自动遵循这一�
 - **数据**：Markdown 表格 + YAML 配置 + TSV 批处理文件
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -653,7 +619,7 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 
 **career-ops 是一个本地运行的开源工具，不是托管服务。** 使用本软件即表示你确认：
 
-1. **你掌控自己的数据。** 你的简历、联系方式和个人数据留在你的机器上，直接发送给你选择的 AI 提供商（Anthropic、OpenAI 等）。我们不收集、不存储、也无法访问你的任何数据。
+1. **你掌控自己的数据。** 你的简历、联系方式和个人数据留在你的机器上，直接发送给你选择的 AI 提供商（Anthropic、OpenAI 等）以及你申请的雇主。我们不收集、也不存储这些数据。如果你选择搜索 career-ops Map，它的服务器会收到你的搜索筛选条件，绝不会收到你的简历：见[哪些数据会离开你的电脑](#哪些数据会离开你的电脑)。
 2. **你掌控 AI。** 默认提示词指示 AI 不要自动提交申请，但 AI 模型可能出现不可预测的行为。如果你修改了提示词或使用其他模型，风险自负。**提交前务必检查 AI 生成内容的准确性。**
 3. **你遵守第三方条款。** 你必须按照所交互招聘平台（Greenhouse、Lever、Workday、LinkedIn 等）的服务条款使用本工具。不要用本工具向雇主发送垃圾信息或冲击 ATS 系统。
 4. **不作任何保证。** 评估是建议，不是事实。AI 模型可能虚构技能或经历。作者不对就业结果、被拒的申请、账号限制或任何其他后果负责。
@@ -663,7 +629,7 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 ## 贡献者
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 每一位贡献过代码、文档、翻译或测试的人都列在
@@ -677,6 +643,8 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 代码以 [MIT](LICENSE) 许可证发布。"career-ops" 的名称和
 品牌受[商标政策](TRADEMARK.md)约束：对社区使用宽松，
 对商业产品命名和背书保留权利。
+
+代码采用 MIT 许可证；[`employers/`](employers/) 中的数据采用 [CC BY 4.0](employers/LICENSE) 许可。
 
 ## Star 历史
 

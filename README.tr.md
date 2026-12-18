@@ -16,6 +16,7 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -24,9 +25,24 @@
   <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
+<details>
+<summary><strong>2.0'da yeni · career-ops Map.</strong> Taraman artık on binlerce şirketin milyonlarca iş ilanında arama yapabiliyor. <em>İzle (33&nbsp;sn)</em></summary>
+<br>
+
+https://github.com/user-attachments/assets/17bd24de-0932-47be-be72-7e9a58c996d4
+
+<p align="center">
+<strong>Hepimizle birlikte ara.</strong> Map, herkesin <a href="https://career-ops.org/map">web'den</a> ya da <a href="employers/README.md">pull request ile</a> şirket ekleyebildiği <a href="employers/">bir kayıt defteri</a> üzerine kurulu. Her şirket eklenmeden önce&nbsp;incelenir.<br>
+<strong>Daha az token.</strong> Map'in ilanları sana ajanının web'de araması yoluyla değil, tarama betiği yoluyla&nbsp;ulaşır.<br>
+<strong>CV'n asla Map'e&nbsp;gönderilmez.</strong>
+</p>
+
+<p align="center">Edinmek için: <a href="#hızlı-başlangıç">career-ops'u aşağıdan kur</a> ve ilk taraman sorduğunda evet de. · <a href="https://career-ops.org/map">Map'i tarayıcında&nbsp;keşfet</a></p>
+</details>
+
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
-<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;<a href="https://github.com/santifer"><strong>@santifer</strong></a> tarafından oluşturuldu</p>
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;<a href="https://github.com/santifer"><strong>@santifer</strong></a> tarafından oluşturuldu,&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.tr.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.tr.md#builders">900+ katkıcıyla</a> birlikte</p>
 
 <p align="center">
 <strong>Aylarca sessizliğe CV&nbsp;gönderdim.</strong><br>
@@ -60,10 +76,11 @@ CV'ni uyarlar ve cevaplarının taslağını&nbsp;yazar. <strong>Gönder'e&nbsp;
 </p>
 
 <p align="center"><a href="#sıra-sende">Tek bir ilanla&nbsp;dene&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">Hikâyenin tamamını&nbsp;oku&nbsp;→</a></p>
+<p align="center"><sub>Terminal kullanmamayı mı tercih edersin? <a href="https://career-ops.org/tr/waitlist?ref=readme-tr">Web sürümü için bekleme listesine katıl&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">Benden sonra gelenler, nasıl işe alındıklarını yazdı.</p>
 
@@ -124,11 +141,13 @@ Gönder'e bastıktan sonraki sessizlik seninle ilgili değil. Aynı şeyi gören
 
 İşe alım kendi kendine düzelmeyecek. Onu yaşayanlar düzeltebilir ve onlar zaten odadalar: notları karşılaştırıyor, birbirlerinin kurulumlarını onarıyorlar.
 
+<a id="builders"></a>
+
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=tr" alt="Katkıda bulunanların GitHub avatarlarından oluşan hareketli duvar; Nisan 2026 tarihinden beri geliş sırasına göre doluyor ve sıradaki kare boş bırakılıyor." width="100%"></a></p>
 
 [Düzeltme burada yazılıyor](CONTRIBUTING.md). Bir kulüp değil, bir oda. **Birlikte inşa edelim.**
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: career-ops sunucusunun canlı üye sayısı"></a></p>
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: career-ops sunucusunun canlı üye sayısı"></a></p>
 
 ## Sponsorlar
 
@@ -147,10 +166,10 @@ career-ops adaylar için sonsuza dek ücretsiz. Bu şirketler projeye sponsor ol
 Bir ilan yapıştır. O akşama değip değmeyeceğini söyler.
 
 - **Hâlâ açık mı?** Tek kelime yazmadan önce ilanın hâlâ yayında olduğunu kontrol eder.
-- **Sana göre değil mi?** Rolü gerçek CV'ne göre puanlar ve zayıf eşleşmeyi atlamanı söyler. Kararı geçersiz kılabilirsin.
+- **Sana uygun değil mi?** Rolü gerçek CV'ne göre puanlar ve zayıf eşleşmeyi atlamanı söyler. Kararı geçersiz kılabilirsin.
 - **Değer mi?** CV'yi, ön yazıyı ve cevapları taslak olarak hazırlar. Sen okursun. Sen gönderirsin.
 - **Kiminle konuşmalıyım?** Kişiyi bulur ve notu taslak olarak yazar. Asla göndermez.
-- **Bunların hepsi nereye gidiyor?** Her başvuru senin makinende kalır. Bize hiçbir şey yüklenmez.
+- **Bunların hepsi nereye gidiyor?** CV'n, seçtiğin yapay zekâ sağlayıcısı ve başvurduğun işverenler dışında makinenden asla çıkmaz. Senin hakkında hiçbir şey sen evet demeden paylaşılmaz. Ayrıntılar [Bilgisayarından ne çıkar](#bilgisayarından-ne-çıkar) bölümünde.
 - **Ne öğrenmeliyim?** Bir dizi ret sonrasında eksiği adıyla söyler.
 
 İlk çalıştırmalar kabadır. Seni henüz tanımıyor. Onunla konuş: CV'n, ne istediğin, neyi reddettiğin. Bunu bir işe alım uzmanının ilk haftası gibi düşün.
@@ -161,10 +180,32 @@ Bir ilan yapıştır. O akşama değip değmeyeceğini söyler.
 
 - **Başvuruyu otomatik göndermek.** Her alan için cevabı taslak olarak hazırlar; sen kontrol eder ve Gönder'e tıklarsın. Betik asla POST yapmaz (`prepare-application.mjs`).
 - **E-posta göndermek.** Yalnızca taslak. Bu kod tabanının hiçbir yerinde posta gönderimi yok.
-- **Eve rapor vermek.** Telemetri yok, bize ait bir arka uç yok. CV'n senin makinenden seçtiğin yapay zekâ sağlayıcısına gider, başka hiçbir yere gitmez. Tek kamuya açık kayıt bu depo: `HIRED.md` ve issue'ları.
+- **Senin hakkında herhangi bir şeyi sen evet demeden paylaşmak.** CV'n ve profilin makinenden seçtiğin yapay zekâ sağlayıcısına ve başvurduğun işverenlere gider, başka hiçbir yere gitmez. Ortak haritada arama yapmak senin seçimin: önce sorar, yalnızca arama filtrelerini gönderir ve `index: off` ile kapatabilirsin. Tek kamuya açık kayıt bu depo: `HIRED.md` ve issue'ları.
 - **Seni 4,0/5 altına başvurmaya itmek.** Başvurma der. Yok sayabilirsin, o da bunu söyler.
 
 CV'ni yeniden ifade eder; asla uydurmamalıdır. Koddaki bir denetim, CV'nde de article digest'inde de bulunmayan sayı veya bilgi içeren bir PDF'i durdurur, ama henüz her ifade değişikliğini değerlendiremez. Göndermeden önce her CV'yi oku. Ayrıntılar [SSS](#sss) bölümünde.
+
+## career-ops Map
+
+Kimin işe aldığının ortak haritası, arayanlar tarafından yapıldı. On binlerce şirketin iş panolarından milyonlarca iş ilanı. Her ilan orijinal ilana bağlanır. Ücretsiz, hesap gerekmez.
+
+- **Hepimizle birlikte ara.** İlk taramanda career-ops sorar: "career-ops Map'te de aransın mı? Yalnızca arama filtrelerin gönderilir, CV'n asla." Map ile taraman listendeki şirketlerin ötesine bakar. Bkz. [Bilgisayarından ne çıkar](#bilgisayarından-ne-çıkar).
+- **Daha az token.** Map'in ilanları sana ajanının web'de araması yoluyla değil, tarama betiği yoluyla ulaşır.
+- **Kendi listen için şirket seç.** `node employers-pick.mjs --name telefonica`, career-ops ile gelen kayıt defterindeki eşleşen iş panolarını gösterir. Bunları `portals.yml` dosyana yazmak için `--write` ekle. Ağ kullanmaz, yapay zekâ kullanmaz.
+- **Açık bir kayıt defteri üzerine kurulu.** Map, herkesin [web'den](https://career-ops.org/map) ya da [pull request ile](employers/README.md) şirket ekleyebildiği [bir kayıt defteri](employers/) üzerine kuruludur. Her şirket eklenmeden önce incelenir.
+
+[career-ops.org/map](https://career-ops.org/map) adresinde gör.
+
+## Bilgisayarından ne çıkar
+
+- **Seçtiğin yapay zekâ sağlayıcısına:** okumasını istediğin her şey, CV'n dahil. Onun gizlilik politikası geçerlidir.
+- **Ortak haritaya, yalnızca evet dersen:** career-ops haritada ilk kez aramadan önce sorar (ya da sen `index: on` ayarlarsın). Ardından her tarama arama filtrelerini gönderir: unvan filtrendeki kelimeler ve, ayarladıysan, çalışma şekli, iş türü ve ülke, ayrıca aramanın başlayacağı tarih. CV'n, profilin veya başvuruların asla. Sunucu aramanın metnini saklamaz. Kullanım sınırlarını uygulamak için istekleri adres başına, her gün değişen rastgele bir parmak izi altında sayar; sayımlar her gün silinir. Haritayı kullanırsan `doctor` sunucunun çalıştığını da kontrol eder. Durdurmak için `index: off` ayarla; istekleri göndermeden tam olarak yazdırmak için `node scan.mjs --index-debug` çalıştır.
+- **career-ops.org'a, yalnızca şirket paylaşırsan:** Map ile bir taramadan sonra career-ops, takip ettiğin ve kayıt defterinde henüz olmayan iş panolarını paylaşmak isteyip istemediğini sorabilir (en fazla ayda bir). Evet dersen, önce ilan listelediğini kontrol etmek için her panonun bir sayfasını okur, sonra her panonun adresini career-ops.org'a gönderir, başka hiçbir şeyi değil: ne adını, ne CV'ni, ne de aramanı. Her web sitesi gibi, bağlandığında IP adresini görür. Bu başarısız olursa bunun yerine herkese açık bir pull request açabilirsin: orada kullanıcı adın eklediğin şirketlerin yanında herkese açık görünür ve commit, GitHub hesabının kullandığı adı ve e-postayı taşır. Bkz. [Share a company you know](employers/README.md#share-a-company-you-know).
+- **Başvurduğunda:** işverenin formuna yazdıkların o işverene gider. Gönder'e sen basarsın.
+- **İş panolarına ve diğer hizmetlere:** istediğin şey için gereken istekler, açtığın her eklenti dahil, doğrudan makinenden gönderilir. Web uygulaması şirket logolarını Google'dan alır: Google, career-ops'un o şirket için bildiği ya da tahmin ettiği alan adını (birden fazlasını deneyebilir) ve her istekte olduğu gibi IP adresini alır. Ayrıca GitHub'a yeni bir sürüm olup olmadığını sorar; onu kurmak da npm'den paketler ve Playwright için bir tarayıcı indirir. Geliştirme modunda Next.js de kendi en son sürümü için npm'i kontrol eder.
+- **Bize, başka hiçbir şey.** Araçta analitik yok, hesap yok. Bir career-ops.org bağlantısını açarsan bu normal bir web ziyaretidir ve sitenin kendi analitiği vardır.
+
+Sunucuyu kimin işlettiği ve neyi ne kadar sakladığı: [gizlilik bildirimi](https://career-ops.org/privacy#index-server).
 
 ## Özellikler
 
@@ -186,8 +227,8 @@ CV'ni yeniden ifade eder; asla uydurmamalıdır. Koddaki bir denetim, CV'nde de 
 | **Mülakat Hikâye Bankası** | Değerlendirmeler boyunca STAR+Refleksiyon hikâyeleri biriktirir: karşına çıkan davranışsal sorulara uyarlayabileceğin 5-10 ana hikâye                    |
 | **Pazarlık Senaryoları** | Maaş pazarlığı çerçeveleri, coğrafi indirime karşı duruş, rakip tekliflerden kaldıraç                                                    |
 | **Başvuru E-postası Taslakları** | Bir rapordan veya yapıştırılan iş tanımından işe alım uzmanına, referansla ya da soğuk başvuru için resmî e-postalar: konu satırı, ek listesi, kaynaklı uyum noktaları ve profilden gelen iletişim bloğu ile. Yalnızca taslak: career-ops asla göndermez, iletmez veya hiçbir şeye tıklamaz. |
-| **Portal Tarayıcı**      | 100+ önceden yapılandırılmış şirket (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound üzerinde özel web arama sorguları |
-| **Yatırım Almış Şirket Keşfi** | Önce incele yaklaşımlı `company:funded` komutu, yapılandırılmış açık akışlardan yakın zamanda yatırım almış şirketleri ve kaynak tanılamalarını verilerini düzenlemeden ortaya çıkarır |
+| **Portal Tarayıcı**      | 50.000+ şirketlik bir kayıt defteriyle gelir: career-ops Map (isteğe bağlı) bu şirketlerin iş ilanlarını senin için arar ve `employers-pick` bunlardan herhangi birini kendi listene ekler; listen 180+ önceden yapılandırılmış şirketle başlar (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound üzerinde özel web arama sorguları |
+| **Yatırım Almış Şirket Keşfi** | Önce incele yaklaşımlı `company:funded` komutu, yapılandırılmış açık akışlardan yakın zamanda yatırım almış şirketleri ve kaynak tanılamalarını, verilerini düzenlemeden ortaya çıkarır |
 | **Toplu İşleme**         | Başsız CLI işçileriyle paralel değerlendirme (`claude -p` / `opencode run`)                                                              |
 | **Dashboard TUI**        | Hattını gezmek, filtrelemek ve sıralamak için terminal arayüzü                                                                           |
 | **Hat Bütünlüğü**        | Otomatik birleştirme, tekilleştirme, durum normalleştirme, sağlık kontrolleri                                                            |
@@ -197,6 +238,10 @@ CV'ni yeniden ifade eder; asla uydurmamalıdır. Koddaki bir denetim, CV'nde de 
 | **Eklenti Sistemi**      | İsteğe bağlı entegrasyonlar (Gmail, Notion, Apify + topluluk kaydı), varsayılan olarak kapalı; bkz. [docs/PLUGINS.md](docs/PLUGINS.md)   |
 
 </details>
+
+## Nasıl Çalışır
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## Hızlı Başlangıç
 
@@ -242,13 +287,8 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
-# Paste a job URL or JD text to trigger auto-pipeline
-# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
-# In Codex, ask for the same mode in plain language, e.g.:
-# "Run the career-ops scan mode"
-# "Run the career-ops pipeline mode for data/pipeline.md"
-# "Run the career-ops pdf mode for the latest evaluated role"
-# "Run the career-ops tracker mode and summarize the current statuses"
+# auto-pipeline'ı başlatmak için bir ilan URL'si veya ilan metni yapıştır.
+# Diğer tüm modlar ve CLI'ında nasıl istenecekleri: aşağıdaki Kullanım bölümüne bak.
 ```
 
 </details>
@@ -265,209 +305,135 @@ Bu, `career-ops` ikilisini global olarak kurar; böylece `career-ops init [folde
 - `npx @santifer/career-ops init`: ilk kullanım için en iyisi; özel bir proje klasörü oluşturur.
 - `npm i -g @santifer/career-ops`: `npx` biçimi yerine `career-ops init` yazmayı tercih ediyorsan. Başka komut eklemez.
 
+### Çalıştırmanın diğer yolları
+
+- **Herhangi bir klasörden, Claude Code eklentisi olarak:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
+- **Yapay zekâ CLI'ı olmadan:** bağımsız Gemini, Ollama ve OpenAI uyumlu betikler bir iş tanımını kendi başlarına değerlendirir. Bkz. [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval).
+
 > **Sistem, bizzat yapay zekâ kodlama CLI'ın tarafından özelleştirilmek üzere tasarlandı.** Modlar, arketipler, puanlama ağırlıkları, pazarlık senaryoları: değiştirmesini istemen yeterli. Kullandığı dosyaların aynısını okur, bu yüzden neyi düzenleyeceğini tam olarak bilir.
 
 Tam kurulum kılavuzu için [docs/SETUP.md](docs/SETUP.md), career-ops'u özel veya yerel modellerle ucuza çalıştırmak için [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) (Antigravity CLI'ın ücretsiz katmanında sıfır maliyetle çalıştırmak için [docs/FREE_TIER.md](docs/FREE_TIER.md)), tekrarlayan taramaları zamanlamak ve token harcamayan bir eleme-kısa liste tarifi için [docs/AUTOMATION.md](docs/AUTOMATION.md), ATS otomatik doldurma akışının ayrıntıları için [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md), LinkedIn bağlantı dışa aktarımını hunindeki şirketlerle çapraz kontrol etmek için [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md) ve yaygın kurulum sorularının cevapları için [docs/FAQ.md](docs/FAQ.md) sayfasına bak; buna [hikâye kaynağının uydurma sayıları nasıl engellediği](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank) de dahil. Tasarım ilkeleri [ARCHITECTURE.md](ARCHITECTURE.md) içinde; çalışma zamanı akışları [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) içinde.
 
 ## Kullanım
 
-career-ops ortak bir komut yönlendiricisi kullanır. Eğik çizgi komutlarını kaydeden CLI'larda şöyle görünür:
+Bir iş ilanı URL'sini veya tanımını yapay zekâ CLI'ına yapıştır. career-ops, bağlantılı bir ilanın hâlâ yayında olup olmadığını denetler (yapıştırılan metnin denetlenecek bir bağlantısı yoktur), ilanı CV'ne göre puanlar, bir rapor yazar, CV'ni ilana göre uyarlar (varsayılan olarak PDF) ve tracker'ına bir satır ekler. Günlerin çoğu için bu yeterlidir. Geri kalan her şey, adıyla istediğin bir moddur. Bir ilan okunamazsa pipeline durur ve metni yapıştırmanı ya da bir ekran görüntüsü paylaşmanı ister.
 
-```
-/career-ops           → Tüm kullanılabilir komutları göster
-/career-ops {JD}      → OTOMATİK HAT: değerlendirme + rapor + PDF + takipçi (metin veya URL yapıştır)
-/career-ops pipeline  → Gelen kutusundaki bekleyen URL'leri işle (data/pipeline.md)
-/career-ops oferta    → Yalnızca değerlendirme, A'dan H'ye bloklar (otomatik PDF yok)
-/career-ops ofertas   → Birden çok ilanı karşılaştır ve sırala
-/career-ops contacto  → LinkedIn hamlesi: kişileri bul + mesaj taslağı yaz
-/career-ops deep      → Şirket hakkında derin araştırma prompt'u
-/career-ops interview-prep → Şirkete özel mülakat hazırlık belgesi üret
-/career-ops interview    → Etkileşimli profil/CV tanışma mülakatı
-/career-ops master-profile → Master Career Profile'ını içe aktar, gözden geçir ve doğrula
-/career-ops eu-swe    → CV/başvuru/mülakat öncesinde bir Avrupa SWE başvurusunu kalibre et
-/career-ops interview/plan → Yaklaşan bir mülakat için zaman bloklu hazırlık planı
-/career-ops interview/practice → Pratik mülakat, geri bildirimle her seferinde bir soru
-/career-ops interview/debrief → Mülakat sonrası değerlendirme: açıkları kapat, sonraki turu öngör
-/career-ops interview-redflag → Bir şirkete katılmadan önce işverenin uyarı işaretlerini analiz et
-/career-ops pdf       → Yalnızca PDF, ATS için optimize edilmiş CV
-/career-ops text      → Uyarlanmış markdown CV (cv.md'yi yansıtır, PDF yok)
-/career-ops latex     → CV'yi LaTeX/Overleaf .tex olarak dışa aktar
-/career-ops latex-tex → Kendi resume.tex dosyanı yerinde uyarla (isteğe bağlı; cv.md varsayılan kalır)
-/career-ops cover     → Ön yazı: tek başına yapıştırılan iş tanımı veya /career-ops cover {slug}
-/career-ops email     → Resmî başvuru e-postası taslağı (yalnızca taslak; asla göndermez, iletmez veya tıklamaz)
-/career-ops add       → CV'ne proje/makale/rol ekle (getir + önizle + onayla)
-/career-ops expand    → Profil bağlantılarından eksik yetkinlikleri otomatik keşfet ve ekle
-/career-ops training  → Kurs/sertifikayı North Star'a göre değerlendir
-/career-ops project   → Portföy projesi fikrini değerlendir
-/career-ops tracker   → Başvuru durumu özeti
-/career-ops agent-inbox → Sonraki oturum için istekleri kuyruğa al/boşalt (data/agent-inbox.md)
-/career-ops apply     → Canlı başvuru asistanı (formu okur + cevapları üretir)
-/career-ops scan      → Portalları tara ve yeni ilanları keşfet
-/career-ops discover  → Bir şirket listesini taranabilir ATS panolarına çevir + portals.yml'e ekle (token harcamaz)
-/career-ops batch     → Paralel işçilerle toplu işleme
-/career-ops patterns  → Ret örüntülerini analiz et ve hedeflemeyi iyileştir
-/career-ops offer-prep → Alınan teklifi/sözleşmeyi adayla birlikte oku: madde madde geçiş + avukata sorular (hukuki tavsiye değildir)
-/career-ops titles    → Aramayı genişletmek için CV'nden komşu iş unvanları öner
-/career-ops upskill   → Değerlendirilmiş raporlarından toplu beceri açığı analizi
-/career-ops followup  → Takip ritmi takipçisi: gecikenleri işaretle, taslaklar üret
-/career-ops reply-watch → İşveren yanıtlarını sınıflandır ve takipçi güncellemeleri öner
-/career-ops outcome   → Başvuru sonucunu kaydet ve çıktıları arşivle
-/career-ops calibrate → Danışma raporu: değerlendirme puanların gerçek sonuçlarını öngörüyor mu? /outcome verilerini okur; puanlamayı asla değiştirmez
-/career-ops update    → career-ops sistem dosyalarını diff önizlemesi + uyumluluk kontrolüyle güncelle
-```
+### Bir mod istemek
 
-Ya da sadece bir iş URL'si veya tanımı yapıştır: career-ops bunu otomatik algılar ve tam hattı çalıştırır.
+| CLI | `scan`'i nasıl istersin |
+| --- | --- |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
+| Pi | `/skill:career-ops scan` |
+| Codex, Qwen, Cursor veya başka herhangi bir desteklenen CLI | Düz dil: "Run the career-ops scan mode" |
 
-Codex'te eğik çizgi komutları garanti değildir. Bunun yerine aynı mod adlarını bir prompt'ta kullan veya `codex exec` ile çağır.
+Yanına bir şey yazılmadan girilen `/career-ops`, bu biçimi kullanan CLI'larda komut menüsünü gösterir. Düz dil her desteklenen CLI'da çalışır. Claude Code eklentisi olarak komut `/career-ops:career-ops` biçimindedir.
 
-## Nasıl Çalışır
+Hepsi tek bir yönlendiriciyi, `.agents/skills/career-ops/SKILL.md`, ve aynı `modes/*.md` dosyalarını paylaşır; bu yüzden her CLI bir isteği aynı şekilde yönlendirir (tarayıcıyı yoğun kullanan modlar ayrıca Playwright araçlarına ihtiyaç duyar). Codex'te eğik çizgi komutları garanti değildir: düz dille iste ya da `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` ile tek bir prompt'u headless çalıştır ([docs/CODEX.md](docs/CODEX.md)). Desteklenen her CLI'da nasıl çalıştırılacağı, headless komutu olan CLI'lar için bu komutlar ve CLI'ya özel kurulum notları [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) içindedir.
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+### Günlük komutlar
 
-## Antigravity CLI Entegrasyonu
+| Komut | Ne yapar |
+| --- | --- |
+| *bir URL veya iş tanımı yapıştır* | Tam pipeline: ilanın hâlâ yayında olup olmadığının denetimi (yalnızca URL'ler), A-G değerlendirmesi artı yüksek puanda H, rapor, uyarlanmış CV (varsayılan olarak PDF), tracker satırı |
+| `scan` | Portallarını yeni ilanlar için tarar ve bunları gelen kutusuna ekler (`data/pipeline.md`) |
+| `pipeline` | Gelen kutusunda bekleyen URL'leri işler (standard ve premium katmanları açıkça uymayanları atlayabilir) |
+| `apply` | Bir başvuru formunu seninle birlikte alan alan doldurur. Gönder'den önce durur |
+| `tracker` | Her başvurunun durumu |
+| `followup` | Hangi başvurular takip bekliyor, taslaklarıyla birlikte |
 
-career-ops, Claude Code ve OpenCode'u desteklediği gibi Antigravity CLI'ı da yerel olarak destekler. Tüm eğik çizgi komutları, aynı `modes/*.md` değerlendirme mantığını kullanan ortak beceri giriş noktası üzerinden kullanılabilir.
+<details>
+<summary><b>Tüm komutlar, arama aşamasına göre</b></summary>
 
-Google, tüketici Gemini CLI erişimini Antigravity CLI'a taşıdı. `GEMINI.md` artık hiçbir şey yapmayan bir uyumluluk korumasıdır; böylece Antigravity hem `AGENTS.md` hem `GEMINI.md` dosyasını okuduğunda tam proje talimatlarını iki kez yüklemez.
+`oferta`, `ofertas` ve `contacto` özgün İspanyolca adlarını korur: teklif, teklifler, iletişim.
 
-### Yerel Antigravity CLI
+**Pozisyon bul**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-agy
+| Komut | Ne yapar |
+| --- | --- |
+| [`scan`](modes/scan.md) | Portalları tarar ve yeni ilanları keşfeder |
+| [`discover`](modes/discover.md) | Bir şirket adı listesini taranabilir ATS panolarına çevirir. Varsayılan olarak yalnızca önizleme gösterir; `portals.yml` dosyasına ancak `--write` ile ekler (token harcamaz) |
+| [`pipeline`](modes/pipeline.md) | Gelen kutusundaki bekleyen URL'leri işler (`data/pipeline.md`) |
+| [`triage`](modes/triage.md) | Tam değerlendirmeden önce `modes/_brief.md` temelinde hızlı bir ilk eleme (başvur/başvurma) puanı (dosya yazmaz) |
+| [`batch`](modes/batch.md) | Headless worker'larla çok sayıda ilanı değerlendirir (Claude ile paralel, diğer CLI'larla tek tek) |
+| [`titles`](modes/titles.md) | Aramayı genişletmek için CV'ne dayanarak yakın iş unvanları önerir |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
+**Bir pozisyonu değerlendir**
 
-Beceri, açık standarda göre `.agents/skills/career-ops/SKILL.md` içinde tanımlanır ve desteklenen her CLI için (ör. `.claude/`, `.qwen/`, `.antigravitycli/`, `.grok/`) sembolik bağ ile bağlanır veya referans verilir. Cursor, `.agents/skills/` içindeki ortak beceriyi otomatik olarak keşfeder.
+| Komut | Ne yapar |
+| --- | --- |
+| *bir URL veya iş tanımı yapıştır* | [Auto-pipeline](modes/auto-pipeline.md): değerlendirme + rapor + uyarlanmış CV (varsayılan olarak PDF) + tracker kaydı |
+| [`oferta`](modes/oferta.md) | Yalnızca değerlendirme, A'dan G'ye bloklar artı yüksek puanda H (PDF yok) |
+| [`ofertas`](modes/ofertas.md) | Birkaç ilanı karşılaştırır ve sıralar |
+| [`deep`](modes/deep.md) | Şirket hakkında derin araştırma prompt'u |
+| [`eu-swe`](modes/regional/eu-swe.md) | CV, başvuru veya mülakattan önce Avrupa'daki bir yazılım mühendisliği başvurusunu kalibre eder |
 
-## Codex Entegrasyonu
+**Başvur**
 
-career-ops, Codex'i aynı ortak yönlendirici üzerinden destekler; ancak çağırma modeli, eğik çizgi komutlarını otomatik kaydeden CLI'lardan farklıdır. Tam kılavuz için bkz. [docs/CODEX.md](docs/CODEX.md).
+| Komut | Ne yapar |
+| --- | --- |
+| [`pdf`](modes/pdf.md) | PDF olarak ATS için optimize edilmiş CV |
+| [`ats`](modes/ats.md) | Üretilmiş bir CV'nin ATS uyumluluğu denetimi: puan ve düzeltilebilir sorunlar |
+| [`text`](modes/text.md) | Markdown olarak uyarlanmış CV (`cv.md`'yi yansıtır, PDF yok) |
+| [`latex`](modes/latex.md) | CV'yi LaTeX/Overleaf `.tex` olarak dışa aktarır |
+| [`latex-tex`](modes/latex-tex.md) | Kendi `resume.tex` dosyanı yerinde uyarlar (isteğe bağlı; varsayılan `cv.md` kalır) |
+| [`cover`](modes/cover.md) | Ön yazı; yapıştırılmış bir iş tanımından veya değerlendirilmiş bir rapordan (`cover {slug}`) |
+| [`email`](modes/email.md) | Resmî başvuru e-postası taslağı. Yalnızca taslak: asla göndermez, iletmez, tıklamaz |
+| [`contacto`](modes/contacto.md) | İşe alım yöneticisini, işe alımcıyı veya bir meslektaşı bulur ve bir LinkedIn mesajı taslağı yazar |
+| [`apply`](modes/apply.md) | Canlı başvuru asistanı (bu checkout'tan Playwright). Göndermez |
 
-### Etkileşimli Codex
+**Mülakat**
 
-```bash
-cd career-ops
-codex
-```
+| Komut | Ne yapar |
+| --- | --- |
+| [`interview-prep`](modes/interview-prep.md) | Şirkete özel mülakat hazırlık belgesi |
+| [`interview/plan`](modes/interview/plan.md) | Yaklaşan bir mülakat için zaman bloklarına bölünmüş hazırlık planı |
+| [`interview/practice`](modes/interview/practice.md) | Her seferinde tek soruyla, geri bildirimli prova mülakatı |
+| [`interview/debrief`](modes/interview/debrief.md) | Mülakat sonrası değerlendirme: boşlukları kapat, sonraki turu tahmin et |
+| [`interview-redflag`](modes/interview-redflag.md) | Katılmadan önce bir işverenin uyarı işaretlerini analiz eder |
 
-Codex'te eğik çizgi komutları garanti değildir. `/career-ops` kullanılamıyorsa, Codex'ten modu doğrudan düz dille çalıştırmasını iste:
+**Başvurduktan sonra**
 
-```text
-Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
-Run the career-ops scan mode and summarize new matches.
-Run the career-ops pipeline mode for data/pipeline.md.
-Run the career-ops pdf mode for the latest evaluated role.
-Run the career-ops tracker mode and summarize the current statuses.
-```
+| Komut | Ne yapar |
+| --- | --- |
+| [`tracker`](modes/tracker.md) | Başvuru durumu özeti |
+| [`followup`](modes/followup.md) | Takip ritmi: gecikmiş başvuruları işaretler, taslaklar üretir |
+| [`reply-watch`](modes/reply-watch.md) | İşveren yanıtlarını sınıflandırır ve tracker güncellemeleri önerir |
+| [`outcome`](modes/outcome.md) | Bir başvurunun sonucunu kaydeder ve çıktılarını arşivler |
+| [`offer-prep`](modes/offer-prep.md) | Aldığın bir teklifi veya sözleşmeyi seninle birlikte okur: madde madde gözden geçirme ve avukata sorular (hukuki tavsiye değildir) |
 
-### Tek seferlik Codex (`codex exec`)
+**Profilin ve CV'n**
 
-```bash
-codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-codex exec "Run career-ops scan mode in this repo and summarize new matches."
-codex exec "Run career-ops pipeline mode for data/pipeline.md."
-codex exec "Run career-ops pdf mode for the latest evaluated role."
-codex exec "Run career-ops tracker mode and summarize the current statuses."
-```
+| Komut | Ne yapar |
+| --- | --- |
+| [`interview`](modes/interview.md) | Profil kurulumu: deneyimin hakkında CV'ni ve profilini oluşturan etkileşimli bir görüşme (mülakat provası değildir) |
+| [`intake`](modes/intake.md) | `documents/` içindeki dosyalardan (ana CV, LinkedIn dışa aktarımı) profilini oluşturur veya zenginleştirir. Onayın olmadan hiçbir şey yazılmaz |
+| [`master-profile`](modes/master-profile.md) | Master Career Profile'ını içe aktarır, gözden geçirir ve doğrular; seçilen bilgileri CV maddeleri olarak hazırlar |
+| [`add`](modes/add.md) | CV'ne bir proje, makale veya rol ekler (getir, önizle, onayla) |
+| [`expand`](modes/expand.md) | Profil bağlantılarından CV'nde eksik olan yetkinlikleri keşfeder |
+| [`retro`](modes/retro.md) | Bu oturumu gözden geçirir ve ona öğrettiklerini kural olarak saklar (yalnızca kabul ettiklerini yazar) |
 
-## Grok Build CLI Entegrasyonu
+**Hedeflemeni iyileştir**
 
-career-ops, Claude Code ve OpenCode'u desteklediği gibi Grok Build CLI'ı da yerel olarak destekler. `AGENTS.md` proje kuralları olarak otomatik yüklenir ve tüm eğik çizgi komutları ortak beceri giriş noktası üzerinden kullanılabilir.
+| Komut | Ne yapar |
+| --- | --- |
+| [`patterns`](modes/patterns.md) | Ret kalıplarını analiz eder ve hedeflemeyi iyileştirir |
+| [`calibrate`](modes/calibrate.md) | Değerlendirme puanlarının gerçek sonuçlarını öngörüp öngörmediğini denetler. Yalnızca danışma niteliğinde: puanlamayı asla değiştirmez |
+| [`upskill`](modes/upskill.md) | Değerlendirilmiş raporların genelinde beceri açığı analizi |
+| [`training`](modes/training.md) | Bir kursu veya sertifikayı North Star'ına göre değerlendirir |
+| [`project`](modes/project.md) | Bir portfolyo projesi fikrini değerlendirir |
 
-### Yerel Grok Build CLI
+**Sistem**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-grok
+| Komut | Ne yapar |
+| --- | --- |
+| [`agent-inbox`](modes/agent-inbox.md) | Sonraki oturum için istekleri sıraya alır ve o zaman yürütür (`data/agent-inbox.md`). `inbox` da çalışır |
+| [`update`](modes/update.md) | career-ops sistem dosyalarını diff önizlemesi ve uyumluluk denetimiyle günceller |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
-
-Başsız toplu işçiler için `grok -p "prompt"` kullan (araç yürütmelerini otomatik onaylamak için `--yolo` ekle).
-
-## Pi Entegrasyonu
-
-career-ops, [Pi](https://github.com/earendil-works/pi)'yi yerel olarak destekler ve bakımını yapman gereken bir sarmalayıcı dosya yoktur: Pi, depo kökündeki `AGENTS.md` dosyasını proje bağlamı olarak okur ve `.agents/skills/career-ops/SKILL.md` içindeki ortak beceriyi kendi başına keşfeder. Yönlendirici bundan sonra `/skill:career-ops` olarak kullanılabilir.
-
-### Yerel Pi
-
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-pi
-
-# 2. Use the shared skill with subcommands:
-/skill:career-ops "Senior AI Engineer at Anthropic..."
-/skill:career-ops pipeline
-/skill:career-ops scan
-/skill:career-ops pdf
-/skill:career-ops tracker
-```
-
-### Tek seferlik Pi (`pi -p`)
-
-```bash
-pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-pi -p "Run career-ops scan mode and summarize new matches."
-pi -p "Run career-ops tracker mode and summarize the current statuses."
-```
-
-Bir Pi sürümü proje kaynaklarını bir güven kararına bağlıyorsa, depo içinde bir kez `/trust` çalıştır ve proje becerisinin yüklenmesi için `pi`'yi yeniden başlat (`/trust` sonraki Pi süreçlerine uygulanır) ya da tek bir çalıştırmaya güvenen ve yeniden başlatma gerektirmeyen `-a` ile başlat.
-
-### Bağımsız Gemini API Betiği (CLI kurulumu gerekmez)
-
-```bash
-# 1. Get a free API key at https://aistudio.google.com/apikey
-cp .env.example .env
-# Edit .env, set GEMINI_API_KEY=your_key_here
-
-# 2. Install dependencies
-npm install
-
-# 3. Evaluate a job description
-node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-node gemini-eval.mjs --file ./jds/my-job.txt
-node agent-inbox.mjs add "..."   # queue a request for the next session
-npm run gemini:eval -- "JD text here"
-```
-
-> **Ücretsiz katman:** İki seçenek de faturalandırma olmadan çalışır. Yerel CLI Google OAuth kullanır; API betiği `gemini-3.6-flash` kullanır (hız limitleri modele ve katmana bağlıdır; güncel kotalar için Google AI belgelerine bak).
+</details>
 
 ## Önceden Yapılandırılmış Portallar
 
-Tarayıcı, taramaya hazır **100+ şirket** ve başlıca iş panolarında **35+ arama sorgusu** ile gelir. `templates/portals.example.yml` dosyasını `portals.yml` olarak kopyala ve kendininkileri ekle:
+career-ops, **50.000+ şirketlik** bir kayıt defteriyle gelir. career-ops Map (isteğe bağlı) bu şirketlerin iş ilanlarını senin için arar; bunlardan herhangi birini `employers-pick` ile kendi listene ekle. Listen başlıca iş panolarında **180+ şirket** ve **40+ arama sorgusu** ile başlar. `templates/portals.example.yml` dosyasını `portals.yml` olarak kopyala ve kendininkileri ekle:
 
 **Yapay Zekâ Laboratuvarları:** Anthropic, OpenAI, Mistral, Cohere, LangChain, Pinecone
 **Sesli Yapay Zekâ:** ElevenLabs, PolyAI, Parloa, Hume AI, Deepgram, Vapi, Bland AI
@@ -580,7 +546,7 @@ Go dashboard TUI, Node.js betikleri ve yapay zekâ ajan modlarının tümü bu �
 - **Veri**: Markdown tabloları + YAML yapılandırması + TSV toplu dosyaları
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -651,7 +617,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 
 **career-ops yerel, açık kaynaklı bir araçtır, barındırılan bir hizmet DEĞİLDİR.** Bu yazılımı kullanarak şunları kabul edersin:
 
-1. **Verilerini sen kontrol edersin.** CV'n, iletişim bilgilerin ve kişisel verilerin makinende kalır ve doğrudan seçtiğin yapay zekâ sağlayıcısına (Anthropic, OpenAI vb.) gönderilir. Verilerinin hiçbirini toplamayız, saklamayız ve bunlara erişimimiz yoktur.
+1. **Verilerini sen kontrol edersin.** CV'n, iletişim bilgilerin ve kişisel verilerin makinende kalır ve doğrudan seçtiğin yapay zekâ sağlayıcısına (Anthropic, OpenAI vb.) ve başvurduğun işverenlere gönderilir. Bunları toplamayız ve saklamayız. career-ops Map'te arama yapmayı seçersen, sunucusu arama filtrelerini alır, CV'ni asla almaz: bkz. [Bilgisayarından ne çıkar](#bilgisayarından-ne-çıkar).
 2. **Yapay zekâyı sen kontrol edersin.** Varsayılan prompt'lar yapay zekâya başvuruları otomatik göndermemesini söyler, ancak yapay zekâ modelleri öngörülemez davranabilir. Prompt'ları değiştirir veya farklı modeller kullanırsan bunu kendi riskinle yaparsın. **Göndermeden önce yapay zekâ tarafından üretilen içeriğin doğruluğunu her zaman kontrol et.**
 3. **Üçüncü taraf hizmet şartlarına sen uyarsın.** Bu aracı etkileşimde bulunduğun kariyer portallarının (Greenhouse, Lever, Workday, LinkedIn vb.) Hizmet Şartlarına uygun kullanmalısın. Bu aracı işverenlere spam göndermek veya ATS sistemlerini boğmak için kullanma.
 4. **Garanti yoktur.** Değerlendirmeler öneridir, gerçek değil. Yapay zekâ modelleri beceri veya deneyim uydurabilir. Yazarlar istihdam sonuçlarından, reddedilen başvurulardan, hesap kısıtlamalarından veya başka herhangi bir sonuçtan sorumlu değildir.
@@ -661,7 +627,7 @@ Tüm ayrıntılar için bkz. [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md). Bu yaz�
 ## Katkıda Bulunanlar
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 Kod, belge, çeviri veya test katkısı yapan herkes
@@ -676,6 +642,8 @@ Kod [MIT](LICENSE) ile lisanslanmıştır. "career-ops" adı ve
 markası [Ticari Marka Politikası](TRADEMARK.md) ile yönetilir: topluluk
 kullanımı için izin verici, ticari ürün adlandırması ve onayı için
 saklıdır.
+
+Kod MIT lisanslıdır; [`employers/`](employers/) içindeki veriler [CC BY 4.0](employers/LICENSE) lisanslıdır.
 
 ## Yıldız geçmişi
 

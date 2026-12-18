@@ -1,126 +1,321 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { test } from 'node:test';
-import { CONFIG_FILES, MAX_CONFIG_BYTES, readConfigFile, saveConfigFile } from '../../src/lib/config-files.mjs';
-import '../helpers/web-ts-alias-loader.mjs';
-const { atomicWriteWithBackup } = await import('../../src/lib/core/safe-write.ts');
+// The Config page's read-only config view: secrets never reach the page, and
+// only files inside the user's data folder are shown.
+//
+// Run: npm test -- tests/lib/config-files.test.mjs
 
-function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'career-config-files-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  return { root, portalsPath: path.join(root, 'portals.yml'), profilePath: path.join(root, 'config/profile.yml') };
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs, { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync, renameSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import * as yaml from "js-yaml";
+import {
+  FROM_ENV, PROFILE_ALLOW, REDACTED, careerOpsEnvFlags, isSecretKey, readConfigFile, redactConfig,
+} from "../../src/lib/config-files.mjs";
+
+test("isSecretKey matches whole words only", () => {
+  for (const k of ["api_key", "apiKey", "APIKEY", "refresh_token", "client_secret", "password", "session-cookie", "keys"]) {
+    assert.equal(isSecretKey(k), true, k);
+  }
+  for (const k of ["keywords", "keyword_boost", "monkey", "tokenizer_name", "title_filter", "full_name"]) {
+    assert.equal(isSecretKey(k), false, k);
+  }
+});
+
+test("redactConfig hides secret keys, env references and URL query secrets", () => {
+  const out = redactConfig({
+    plugins: { notion: { enabled: true, api_key: "sk-live-123", label: "Job Leads" } },
+    gmail: { client_secret: "abc", refresh_token: "def", password: "" },
+    nested: [{ cookie: "sid=1" }, { name: "x" }],
+    from_env: "${NOTION_ACCESS_TOKEN}",
+    bare_env: "$APIFY_TOKEN",
+    env_prefix: "env:SERPER_KEY",
+    url: "https://api.example.com/jobs?q=sre&token=abc123&page=2",
+    comp: "$150K-200K",
+    keywords: ["kubernetes", "go"],
+  });
+  assert.equal(out.plugins.notion.api_key, REDACTED);
+  assert.equal(out.plugins.notion.label, "Job Leads");
+  assert.equal(out.plugins.notion.enabled, true);
+  assert.equal(out.gmail.client_secret, REDACTED);
+  assert.equal(out.gmail.refresh_token, REDACTED);
+  assert.equal(out.gmail.password, "", "an empty value shows as unset, not as hidden");
+  assert.equal(out.nested[0].cookie, REDACTED);
+  assert.equal(out.from_env, FROM_ENV);
+  assert.equal(out.bare_env, FROM_ENV);
+  assert.equal(out.env_prefix, FROM_ENV);
+  assert.equal(out.url, `https://api.example.com/jobs?q=sre&token=${REDACTED}&page=2`);
+  assert.equal(out.comp, "$150K-200K");
+  assert.deepEqual(out.keywords, ["kubernetes", "go"]);
+});
+
+test("a nested secret mapping is hidden whole", () => {
+  const out = redactConfig({ secrets: { a: "1", b: "2" } });
+  assert.equal(out.secrets, REDACTED);
+});
+
+function makeRoot() {
+  const base = mkdtempSync(join(tmpdir(), "co-config-files-"));
+  const root = join(base, "data");
+  mkdirSync(join(root, "config"), { recursive: true });
+  mkdirSync(join(root, "data"), { recursive: true });
+  return { base, root };
 }
-function put(file, content) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); }
-function save(location, before, content, write = atomicWriteWithBackup) {
-  return saveConfigFile({ location, request: { file: before.id, revision: before.revision, content }, write });
-}
 
-test('only known user configuration files can be opened; missing reads create nothing', (t) => {
-  const location = fixture(t);
-  assert.deepEqual(CONFIG_FILES.map((file) => file.id), ['portals', 'profile', 'jev-criteria', 'notion-map', 'plugins']);
-  for (const file of CONFIG_FILES) assert.equal(readConfigFile(location, file.id).exists, false);
-  assert.deepEqual(fs.readdirSync(location.root), []);
-  for (const id of ['../cv.md', '/etc/passwd', '__proto__', 'templates/states.yml', 'config/profile.yml', null]) {
-    assert.throws(() => readConfigFile(location, id), (error) => error.status === 404);
+test("readConfigFile redacts and drops comments from the source", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(
+      join(root, "config/plugins.yml"),
+      "# my key was sk-pasted-in-a-comment\nplugins:\n  apify:\n    enabled: true\n    api_token: sk-real\n",
+    );
+    const r = readConfigFile(root, join(root, "config/plugins.yml"));
+    assert.equal(r.status, "ok");
+    assert.ok(!r.text.includes("sk-"), r.text);
+    assert.deepEqual(r.doc, { plugins: { apify: { enabled: true, api_token: REDACTED } } });
+    assert.deepEqual(yaml.load(r.text), { plugins: { apify: { enabled: true, api_token: REDACTED } } });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
 
-test('raw comments, quoting, and line endings survive saves; backup contains previous bytes', (t) => {
-  const location = fixture(t);
-  const original = '# Fictional settings\r\ntitle_filter:\r\n  positive: ["Example Engineer"]\r\n';
-  put(location.portalsPath, original);
-  const before = readConfigFile(location, 'portals');
-  const edited = original.replace('Example Engineer', 'Research Engineer');
-  const after = save(location, before, edited);
-  assert.equal(after.content, edited);
-  assert.equal(after.backedUp, true);
-  assert.equal(after.warning, null);
-  const backup = fs.readdirSync(location.root).find((file) => file.startsWith('portals.yml.bak-'));
-  assert.equal(fs.readFileSync(path.join(location.root, backup), 'utf8'), original);
-  assert.throws(() => save(location, before, original), (error) => error.status === 409 && error.code === 'stale');
-  let writes = 0;
-  save(location, after, edited, () => writes++);
-  assert.equal(writes, 0, 'no-op saves do not create redundant backups');
-});
-
-test('missing files can be explicitly created; existing empty files have another revision', (t) => {
-  const location = fixture(t);
-  const missing = readConfigFile(location, 'plugins');
-  const created = save(location, missing, 'plugins: []\n');
-  assert.equal(created.exists, true);
-  assert.equal(created.backedUp, false);
-  const absentProfile = readConfigFile(location, 'profile');
-  put(location.profilePath, '');
-  assert.notEqual(readConfigFile(location, 'profile').revision, absentProfile.revision);
-  assert.throws(() => save(location, absentProfile, 'candidate: {}\n'), (error) => error.code === 'stale');
-});
-
-test('malformed YAML remains readable and repairable; invalid edits never replace it', (t) => {
-  const location = fixture(t);
-  put(location.portalsPath, 'title_filter: [\n');
-  const broken = readConfigFile(location, 'portals');
-  assert.equal(broken.exists, true);
-  assert.match(broken.warning, /Invalid YAML at line/);
-  assert.equal(broken.content, 'title_filter: [\n');
-  let writes = 0;
-  for (const content of ['title_filter: [\n', 'same: 1\nsame: 2\n', '[]', 'false', '', '# comments only\n', '---\na: 1\n---\nb: 2\n']) {
-    assert.throws(() => save(location, broken, content, () => writes++), (error) => error.code === 'invalid_yaml');
+test("readConfigFile reports missing and parse errors without content", () => {
+  const { base, root } = makeRoot();
+  try {
+    assert.deepEqual(readConfigFile(root, join(root, "portals.yml")), { status: "missing" });
+    writeFileSync(join(root, "portals.yml"), "title_filter: [unclosed\n");
+    const r = readConfigFile(root, join(root, "portals.yml"));
+    assert.equal(r.status, "error");
+    assert.equal(r.text, undefined);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
-  assert.equal(writes, 0);
-  assert.equal(save(location, broken, 'title_filter: {}\n').warning, null);
 });
 
-test('profile and portal overrides are used without touching default files', (t) => {
-  const defaults = fixture(t);
-  const external = fixture(t);
-  put(defaults.portalsPath, 'default: true\n');
-  put(defaults.profilePath, 'default: true\n');
-  put(external.portalsPath, 'external: portals\n');
-  put(external.profilePath, 'external: profile\n');
-  const location = { ...defaults, portalsPath: external.portalsPath, profilePath: external.profilePath };
-  for (const id of ['portals', 'profile']) {
-    const before = readConfigFile(location, id);
-    assert.equal(fs.realpathSync(before.path), fs.realpathSync(id === 'profile' ? external.profilePath : external.portalsPath));
-    save(location, before, 'external: updated\n');
+test("readConfigFile refuses files outside the data folder, symlinks included", () => {
+  const { base, root } = makeRoot();
+  try {
+    const other = join(base, "other-user");
+    mkdirSync(join(other, "config"), { recursive: true });
+    writeFileSync(join(other, "config/profile.yml"), "candidate:\n  full_name: Someone Else\n");
+    assert.deepEqual(readConfigFile(root, join(other, "config/profile.yml")), { status: "outside" });
+    assert.deepEqual(readConfigFile(root, join(root, "../other-user/config/profile.yml")), { status: "outside" });
+    symlinkSync(join(other, "config/profile.yml"), join(root, "config/profile.yml"));
+    assert.deepEqual(readConfigFile(root, join(root, "config/profile.yml")), { status: "outside" });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
-  assert.equal(fs.readFileSync(defaults.portalsPath, 'utf8'), 'default: true\n');
-  assert.equal(fs.readFileSync(defaults.profilePath, 'utf8'), 'default: true\n');
-  const old = readConfigFile(location, 'portals');
-  put(defaults.portalsPath, old.content);
-  assert.throws(() => save(defaults, old, 'changed: true\n'), (error) => error.code === 'stale', 'revision also binds the target path');
 });
 
-test('symlink files, linked config directories, non-files, and invalid UTF-8 are refused', (t) => {
-  const location = fixture(t);
-  const external = fixture(t);
-  put(external.portalsPath, 'outside: true\n');
-  fs.symlinkSync(external.portalsPath, location.portalsPath);
-  assert.throws(() => readConfigFile(location, 'portals'), /symlink/i);
-  assert.throws(() => readConfigFile({ ...external, portalsPath: location.portalsPath }, 'portals'), /symlink/i);
-  fs.symlinkSync(external.root, path.join(location.root, 'config'), 'dir');
-  assert.throws(() => readConfigFile(location, 'profile'), /symlink/i);
-  fs.unlinkSync(location.portalsPath);
-  fs.mkdirSync(location.portalsPath);
-  assert.throws(() => readConfigFile(location, 'portals'), /regular file/i);
-  fs.rmdirSync(location.portalsPath);
-  put(location.portalsPath, Buffer.from([0xc3, 0x28]));
-  assert.throws(() => readConfigFile(location, 'portals'), /UTF-8/i);
-});
-
-test('oversized or invalid text, absent revisions, and failed backups do not overwrite files', (t) => {
-  const location = fixture(t);
-  put(location.portalsPath, 'original: true\n');
-  const before = readConfigFile(location, 'portals');
-  let writes = 0;
-  for (const content of [undefined, 42, 'text: \ud800', 'text: ' + 'é'.repeat(MAX_CONFIG_BYTES)]) {
-    assert.throws(() => save(location, before, content, () => writes++));
+test("readConfigFile reads a comment-only file as an empty config", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(join(root, "portals.yml"), "# Filters for Riverbend Labs\n# title_filter:\n#   positive: []\n");
+    const r = readConfigFile(root, join(root, "portals.yml"));
+    assert.equal(r.status, "ok");
+    assert.deepEqual(r.doc, {});
+    writeFileSync(join(root, "portals.yml"), "# header\ntitle_filter: [unclosed\n");
+    assert.equal(readConfigFile(root, join(root, "portals.yml")).status, "error", "malformed YAML still fails");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
-  assert.equal(writes, 0);
-  assert.throws(() => save(location, { ...before, revision: undefined }, 'valid: true\n'), (error) => error.code === 'invalid_revision');
-  assert.throws(() => save(location, before, 'valid: true\n', () => { throw new Error('backup failed: ENOSPC'); }), /backup failed: ENOSPC/);
-  assert.equal(readConfigFile(location, 'portals').content, before.content);
-  put(location.portalsPath, 'x'.repeat(MAX_CONFIG_BYTES + 1));
-  assert.throws(() => readConfigFile(location, 'portals'), (error) => error.status === 413);
+});
+
+test("readConfigFile shows only the picked key of the scheduled-jobs store", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(
+      join(root, "data/scheduled-jobs.json"),
+      JSON.stringify({ jobs: [{ id: "j1", cadence: "daily", webhook: "https://x.test/h?key=abc" }], runs: [{ id: "r1" }], queue: [] }),
+    );
+    const r = readConfigFile(root, join(root, "data/scheduled-jobs.json"), { format: "json", pick: "jobs" });
+    assert.equal(r.status, "ok");
+    const doc = yaml.load(r.text);
+    assert.deepEqual(r.doc, doc);
+    assert.deepEqual(Object.keys(doc), ["jobs"]);
+    assert.equal(doc.jobs[0].webhook, `https://x.test/h?key=${REDACTED}`);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("careerOpsEnvFlags lists set CAREER_OPS_* names only", () => {
+  const flags = careerOpsEnvFlags({ CAREER_OPS_DATA_DIR: "/app/userdata", CAREER_OPS_EMPTY: "", HOME: "/h", APIFY_TOKEN: "x" });
+  assert.deepEqual(flags, ["CAREER_OPS_DATA_DIR"]);
+});
+
+test("redactConfig hides the user and password part of a URL", () => {
+  const out = redactConfig({
+    a: "https://alice:hunter2@example.com/feed?q=sre",
+    b: "https://token-only@example.com/x",
+    c: "https://example.com/plain",
+  });
+  assert.equal(out.a, `https://${REDACTED}@example.com/feed?q=sre`);
+  assert.equal(out.b, `https://${REDACTED}@example.com/x`);
+  assert.equal(out.c, "https://example.com/plain");
+});
+
+test("redactConfig redacts through the last @ of the URL authority only", () => {
+  const out = redactConfig({
+    a: "https://us@er:pa@ss@example.com/x",
+    b: "https://example.com/p@th?e=a@b#f@g",
+  });
+  assert.equal(out.a, `https://${REDACTED}@example.com/x`);
+  assert.equal(out.b, "https://example.com/p@th?e=a@b#f@g");
+});
+
+test("redactConfig reads percent-encoded query names before the secret check", () => {
+  const out = redactConfig({ u: "https://x.example/?%74oken=sk-demo&q=1&%E0=zzz" });
+  assert.ok(!out.u.includes("sk-demo"), out.u);
+  assert.ok(!out.u.includes("zzz"), out.u);
+  assert.ok(out.u.includes("q=1"), out.u);
+});
+
+test("readConfigFile shows fixed parse-error text with no file content", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(join(root, "a.json"), '{"password": "hunter2-leak" oops}');
+    const j = readConfigFile(root, join(root, "a.json"), { format: "json" });
+    assert.equal(j.status, "error");
+    assert.ok(!String(j.error).includes("hunter2-leak"), j.error);
+    assert.match(j.error, /^Could not parse this file\./);
+    writeFileSync(join(root, "portals.yml"), "password: hunter2-leak\nbad: [unclosed\n");
+    const y = readConfigFile(root, join(root, "portals.yml"));
+    assert.equal(y.status, "error");
+    assert.ok(!String(y.error).includes("hunter2-leak"), y.error);
+    assert.ok(!String(y.error).includes("unclosed"), y.error);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("readConfigFile returns an error status for a YAML alias that contains itself", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(join(root, "portals.yml"), "a: &x\n  self: *x\n");
+    const r = readConfigFile(root, join(root, "portals.yml"));
+    assert.equal(r.status, "error");
+    assert.equal(r.text, undefined);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("privacyConfigPath matches getPrivacyConfigPath for default, relative, absolute and blank overrides", async () => {
+  const { getPrivacyConfigPath } = await import("../../../lib/privacy-guard.mjs");
+  const { privacyConfigPath } = await import("../../src/lib/config-files.mjs");
+  const { base, root } = makeRoot();
+  const saved = { root: process.env.CAREER_OPS_ROOT, priv: process.env.CAREER_OPS_PRIVACY };
+  try {
+    process.env.CAREER_OPS_ROOT = root;
+    for (const v of [undefined, "", "   ", "alt/privacy.yml", join(base, "abs.yml")]) {
+      if (v === undefined) delete process.env.CAREER_OPS_PRIVACY; else process.env.CAREER_OPS_PRIVACY = v;
+      assert.equal(privacyConfigPath(root), getPrivacyConfigPath(), JSON.stringify(v));
+    }
+  } finally {
+    for (const [k, v] of [["CAREER_OPS_ROOT", saved.root], ["CAREER_OPS_PRIVACY", saved.priv]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("readConfigFile with PROFILE_ALLOW keeps the target range and drops the walk-away and current package", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(
+      join(root, "config/profile.yml"),
+      [
+        "target_roles:",
+        "  primary: [SRE]",
+        "compensation:",
+        "  target_range: '$150K-200K'",
+        "  currency: USD",
+        "  minimum: '$120K'",
+        "  location_flexibility: Remote",
+        "  current:",
+        "    base: 140000",
+        "  future_field: 1",
+        "",
+      ].join("\n"),
+    );
+    const r = readConfigFile(root, join(root, "config/profile.yml"), { allow: PROFILE_ALLOW });
+    assert.equal(r.status, "ok");
+    assert.deepEqual(r.doc.compensation, { target_range: "$150K-200K", currency: "USD", location_flexibility: "Remote" });
+    assert.deepEqual(r.doc.target_roles, { primary: ["SRE"] });
+    assert.doesNotMatch(r.text, /120K|140000|future_field/);
+    const unlimited = readConfigFile(root, join(root, "config/profile.yml"));
+    assert.equal(unlimited.doc.compensation.minimum, "$120K", "a file with no allowlist is unchanged");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a compensation section that is not a mapping is not shown", () => {
+  const { base, root } = makeRoot();
+  try {
+    writeFileSync(join(root, "config/profile.yml"), "compensation: '$120K walk-away'\n");
+    const r = readConfigFile(root, join(root, "config/profile.yml"), { allow: PROFILE_ALLOW });
+    assert.equal(r.status, "ok");
+    assert.deepEqual(r.doc, {});
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("an allowlisted file whose root is not a mapping is rejected, and an empty file still shows empty", () => {
+  const { base, root } = makeRoot();
+  try {
+    const file = join(root, "config/profile.yml");
+    writeFileSync(file, "- compensation:\n    minimum: 120000\n    current:\n      base: 140000\n");
+    const seq = readConfigFile(root, file, { allow: PROFILE_ALLOW });
+    assert.equal(seq.status, "error");
+    assert.equal(seq.doc, undefined);
+    assert.doesNotMatch(JSON.stringify(seq), /120000|140000/);
+    writeFileSync(file, "just a scalar 120000\n");
+    assert.equal(readConfigFile(root, file, { allow: PROFILE_ALLOW }).status, "error");
+    writeFileSync(file, "");
+    const empty = readConfigFile(root, file, { allow: PROFILE_ALLOW });
+    assert.equal(empty.status, "ok");
+    assert.deepEqual(empty.doc, {});
+    writeFileSync(file, "- a\n- b\n");
+    assert.equal(readConfigFile(root, file).status, "ok", "a file with no allowlist is unchanged");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("readConfigFile does not follow a file swapped for a symlink after the confinement check", () => {
+  const base = mkdtempSync(join(tmpdir(), "cfg-race-"));
+  const root = join(base, "data");
+  const outside = join(base, "outside.yml");
+  mkdirSync(join(root, "config"), { recursive: true });
+  const file = join(root, "config/profile.yml");
+  writeFileSync(file, "name: inside\n");
+  writeFileSync(outside, "name: leaked-outside\n");
+  const real = fs.realpathSync(file);
+  const swap = () => {
+    renameSync(real, `${real}.orig`);
+    symlinkSync(outside, real);
+  };
+  const origOpen = fs.openSync;
+  const origRead = fs.readFileSync;
+  let swapped = false;
+  const once = (orig) => (p, ...rest) => {
+    if (!swapped && p === real) {
+      swapped = true;
+      swap();
+    }
+    return orig(p, ...rest);
+  };
+  fs.openSync = once(origOpen);
+  fs.readFileSync = once(origRead);
+  try {
+    const r = readConfigFile("" + root, "config/profile.yml");
+    assert.doesNotMatch(JSON.stringify(r), /leaked-outside/);
+  } finally {
+    fs.openSync = origOpen;
+    fs.readFileSync = origRead;
+    rmSync(base, { recursive: true, force: true });
+  }
 });

@@ -27,14 +27,14 @@ test("Classic and visual rewrite gate reads current Context and ignores old CV m
   const facts = path.join(directory, "pages", `${id}.md`);
   fs.writeFileSync(facts, "Reduced deployment time by 23%.");
   // The library alone is sufficient; no cv.md exists yet.
-  assert.deepEqual(await unsupportedRewriteClaims("Reduced deployment time by 23%", "Reduced deployment time by 23%"), []);
+  assert.deepEqual((await unsupportedRewriteClaims("Reduced deployment time by 23%", "Reduced deployment time by 23%")).claims, []);
   fs.writeFileSync(path.join(root, "cv.md"), "Reduced deployment time by 91%.");
-  assert.deepEqual(await unsupportedRewriteClaims("Reduced deployment time by 91%", "Reduced deployment time by 91%"), ["91%"]);
+  assert.deepEqual((await unsupportedRewriteClaims("Reduced deployment time by 91%", "Reduced deployment time by 91%")).claims, ["91%"]);
   fs.writeFileSync(facts, "Reduced deployment time by 29%.");
-  assert.deepEqual(await unsupportedRewriteClaims("Reduced deployment time by 29%", "Reduced deployment time by 29%"), []);
-  assert.deepEqual(await unsupportedRewriteClaims("Reduced deployment time by 23%", "Reduced deployment time by 23%"), ["23%"]);
+  assert.deepEqual((await unsupportedRewriteClaims("Reduced deployment time by 29%", "Reduced deployment time by 29%")).claims, []);
+  assert.deepEqual((await unsupportedRewriteClaims("Reduced deployment time by 23%", "Reduced deployment time by 23%")).claims, ["23%"]);
   // Current facts elsewhere cannot move into this selected bullet.
-  assert.deepEqual(await unsupportedRewriteClaims("Reduced deployment time by 29%", "Improved deployment reliability"), ["29%"]);
+  assert.deepEqual((await unsupportedRewriteClaims("Reduced deployment time by 29%", "Improved deployment reliability")).claims, ["29%"]);
   fs.rmSync(facts);
   await assert.rejects(unsupportedRewriteClaims("Reduced deployment time by 91%", "Reduced deployment time by 91%"));
 });

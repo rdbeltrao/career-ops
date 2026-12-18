@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseMergedListingSources } from '../lib/tracker-listing-merge.mjs';
 import { openTrackerTransaction } from '../tracker-utils.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const header = '| # | Date | Company | Role | Score | Status | PDF | Report | Notes | URL |';
@@ -57,7 +58,7 @@ for (const [name, args] of [
   ['absent row', ['--keep', '1', '--nums', '1,99']],
 ]) test(`${name} fails without writes`, () => sandbox(({ tracker, cli, source }) => {
   const result = cli(...args);
-  assert.notEqual(result.status, 0);
+  assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
   assert.equal(readFileSync(tracker, 'utf8'), source);
   assert.equal(existsSync(`${tracker}.bak`), false);
 }));
@@ -73,14 +74,14 @@ for (const [name, rows] of [
   ['duplicate tracker number', [listing(1), listing(1), listing(2)]],
 ]) test(`${name} fails without writes`, () => sandbox(({ tracker, cli, source }) => {
   const result = cli('--keep', '1', '--nums', '1,2');
-  assert.notEqual(result.status, 0, result.stdout);
+  assert.ok(exitedNonZero(result), describeSpawn(result, result.stdout));
   assert.equal(readFileSync(tracker, 'utf8'), source);
   assert.equal(existsSync(`${tracker}.bak`), false);
 }, content(...rows)));
 
 test('checking every pair prevents LinkedIn bridge between employer requisitions', () => sandbox(({ tracker, cli, source }) => {
   const result = cli('--keep', '1', '--nums', '1,2,3');
-  assert.notEqual(result.status, 0);
+  assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
   assert.equal(readFileSync(tracker, 'utf8'), source);
 }, content(listing(1), listing(2, { url: 'https://jobs.acme.test/102' }), listing(3, { url: 'https://jobs.acme.test/103' }))));
 
@@ -90,7 +91,7 @@ test('sequential merge cannot bridge prior employer source through retained Link
   const afterFirst = readFileSync(tracker, 'utf8');
   const backup = readFileSync(`${tracker}.bak`, 'utf8');
   const second = cli('--keep', '1', '--nums', '1,3');
-  assert.notEqual(second.status, 0, second.stdout);
+  assert.ok(exitedNonZero(second), describeSpawn(second, second.stdout));
   assert.match(second.stderr, /conflicting employer posting URLs/);
   assert.equal(readFileSync(tracker, 'utf8'), afterFirst);
   assert.equal(readFileSync(`${tracker}.bak`, 'utf8'), backup);
@@ -110,13 +111,13 @@ test('sequential merge preserves language-version guards from prior source', () 
   assert.equal(cli('--keep', '1', '--nums', '1,2').status, 0);
   const afterFirst = readFileSync(tracker, 'utf8');
   const second = cli('--keep', '1', '--nums', '1,3');
-  assert.notEqual(second.status, 0, second.stdout);
+  assert.ok(exitedNonZero(second), describeSpawn(second, second.stdout));
   assert.equal(readFileSync(tracker, 'utf8'), afterFirst);
 }, content(listing(1), listing(2, { url: 'https://jobs.acme.test/101?lang=en' }), listing(3, { url: 'https://jobs.acme.test/101?lang=de' }))));
 
 test('all source requisition IDs are checked rather than only first note match', () => sandbox(({ tracker, cli, source }) => {
   const result = cli('--keep', '1', '--nums', '1,2');
-  assert.notEqual(result.status, 0, result.stdout);
+  assert.ok(exitedNonZero(result), describeSpawn(result, result.stdout));
   assert.match(result.stderr, /conflicting requisition IDs/);
   assert.equal(readFileSync(tracker, 'utf8'), source);
 }, content(listing(1, { notes: 'req ABC-101 · [Merged listing #9](<https://linkedin.com/jobs/view/9>): Notes: req ABC-102' }), listing(2, { notes: 'req ABC-101' }))));
@@ -125,7 +126,7 @@ test('sequential merge preserves prior requisition ID conflict protection', () =
   assert.equal(cli('--keep', '1', '--nums', '1,2').status, 0);
   const afterFirst = readFileSync(tracker, 'utf8');
   const second = cli('--keep', '1', '--nums', '1,3');
-  assert.notEqual(second.status, 0, second.stdout);
+  assert.ok(exitedNonZero(second), describeSpawn(second, second.stdout));
   assert.match(second.stderr, /conflicting requisition IDs/);
   assert.equal(readFileSync(tracker, 'utf8'), afterFirst);
 }, content(listing(1), listing(2, { notes: 'req ABC-101' }), listing(3, { notes: 'req ABC-102' }))));
@@ -155,7 +156,7 @@ for (const field of ['Location', 'Via']) test(`${field} conflict fails`, () => {
     .replace(listing(1), `${listing(1)} Berlin |`).replace(listing(2), `${listing(2)} Munich |`);
   sandbox(({ tracker, cli }) => {
     const result = cli('--keep', '1', '--nums', '1,2');
-    assert.notEqual(result.status, 0);
+    assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
     assert.equal(readFileSync(tracker, 'utf8'), source);
   }, source);
 });
@@ -165,7 +166,7 @@ test('retry fails clearly with original merge and backup untouched', () => sandb
   const after = readFileSync(tracker, 'utf8');
   const backup = readFileSync(`${tracker}.bak`, 'utf8');
   const retry = cli('--keep', '1', '--nums', '1,2');
-  assert.notEqual(retry.status, 0);
+  assert.ok(exitedNonZero(retry), describeSpawn(retry, 'retry exits non-zero'));
   assert.match(retry.stderr, /2/);
   assert.equal(readFileSync(tracker, 'utf8'), after);
   assert.equal(readFileSync(`${tracker}.bak`, 'utf8'), backup);
@@ -188,14 +189,14 @@ test('malformed first tracker header never falls through to archive table', () =
   const source = active + '\n' + content(listing(1), listing(2));
   sandbox(({ tracker, cli }) => {
     const result = cli('--keep', '1', '--nums', '1,2');
-    assert.notEqual(result.status, 0);
+    assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
     assert.equal(readFileSync(tracker, 'utf8'), source);
   }, source);
 });
 
 test('same LinkedIn page with different language versions cannot merge', () => sandbox(({ tracker, cli, source }) => {
   const result = cli('--keep', '1', '--nums', '1,2');
-  assert.notEqual(result.status, 0);
+  assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
   assert.equal(readFileSync(tracker, 'utf8'), source);
 }, content(listing(1, { url: 'https://linkedin.com/jobs/view/1?lang=en' }), listing(2, { url: 'https://linkedin.com/jobs/view/1?lang=de' }))));
 
@@ -215,7 +216,7 @@ test('symlink tracker retains symlink and writes backup beside canonical target'
 test('backup failure leaves original tracker unchanged', () => sandbox(({ tracker, cli, source }) => {
   mkdirSync(`${tracker}.bak`);
   const result = cli('--keep', '1', '--nums', '1,2');
-  assert.notEqual(result.status, 0);
+  assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
   assert.equal(readFileSync(tracker, 'utf8'), source);
 }));
 

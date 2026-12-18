@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { noMarkdownImages } from "@/lib/markdown-options.mjs";
 import remarkGfm from "remark-gfm";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
@@ -34,7 +35,7 @@ const theme = {
   heading: { h1: "mb-5 mt-7 text-3xl font-semibold tracking-tight", h2: "mb-4 mt-6 text-2xl font-semibold tracking-tight", h3: "mb-3 mt-5 text-xl font-semibold", h4: "mb-3 mt-4 text-lg font-semibold", h5: "mb-2 mt-4 font-semibold", h6: "mb-2 mt-4 font-semibold" },
   quote: "my-4 rounded-r-lg border-l-3 border-brand/50 bg-brand/5 px-4 py-3 text-muted",
   list: { ul: "my-3 list-disc pl-6", ol: "my-3 list-decimal pl-6", listitem: "my-1 pl-1", nested: { listitem: "list-none" } },
-  link: "text-brand underline decoration-brand/40 underline-offset-3",
+  link: "text-brand-text underline decoration-brand/40 underline-offset-3",
   text: { bold: "font-semibold", italic: "italic", strikethrough: "line-through", code: "rounded bg-surface px-1 py-0.5 font-mono text-[0.9em]" },
   code: "my-4 overflow-x-auto rounded-lg bg-surface p-4 font-mono text-sm whitespace-pre",
   hr: "my-6 border-border",
@@ -105,7 +106,7 @@ function FormattedPage({ value, linkPages }: { value: string; linkPages: NonNull
   const displayValue = useMemo(() => normalizeWorkspaceLinks(value, linkPages), [value, linkPages]);
   return <article aria-label="Formatted page" className="report-prose min-h-[55vh] min-w-0 overflow-x-auto px-6 py-5 text-sm text-foreground [&>*:first-child]:mt-0">
     {/* No raw-HTML plugin: comments stay hidden and embedded HTML cannot run. */}
-    <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml urlTransform={(url) => safeLinkUrl(url) ? url : undefined}>{displayValue}</ReactMarkdown>
+    <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml {...noMarkdownImages} urlTransform={(url) => safeLinkUrl(url) ? url : undefined}>{displayValue}</ReactMarkdown>
   </article>;
 }
 

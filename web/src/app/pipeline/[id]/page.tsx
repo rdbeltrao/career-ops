@@ -4,7 +4,9 @@ import { resolveTailoredCover } from "@/lib/apply/cover";
 import { ReportView } from "@/components/report-view";
 import { pipelineQuery } from "@/lib/pipeline-navigation.mjs";
 import { reportNumberFor } from "@/lib/apply-checklist.mjs";
+import { readCvDiskState } from "@/lib/read-cv-disk";
 import { parseReport } from "@/lib/format";
+import { missingTrackedJob } from "@/lib/job-route.mjs";
 import { lookupLinkedInApply } from "@/lib/apply/linkedin-apply";
 import { resolvePostingUrl } from "@/lib/posting-url.mjs";
 
@@ -18,7 +20,7 @@ export default async function ReportPage({ params, searchParams }: {
   const query = pipelineQuery(await searchParams);
   const app = findApplication(id);
   const report = readReport(id);
-  if (!app && !report) notFound();
+  if (missingTrackedJob({ hasApplication: !!app, hasReport: !!report })) notFound();
   const reportNum = reportNumberFor(id, app, report?.file ?? null);
   // Resolved here rather than in the component so the link is only rendered when
   // THIS application's cover is actually on disk. `id` is passed as the
@@ -33,6 +35,10 @@ export default async function ReportPage({ params, searchParams }: {
   // stale (indexed, but the receipt no longer matches), so the page can say
   // the PDF needs regenerating instead of calling it ready.
   const pdfIndex = await pdfPathStatusForReport(String(reportNum ?? id));
+  // Same name the View link puts in ?company=, so a slug match here is the file that link would open.
+  const companyName = app?.company || parseReport(report?.content ?? "").title || "";
+  const disk = await readCvDiskState(id, companyName, (app?.pdf ?? "").includes("✅"), reportNum);
+  const pdfFileReady = disk.exists;
   return (
     <ReportView
       id={id}
@@ -42,6 +48,9 @@ export default async function ReportPage({ params, searchParams }: {
       canDelete={trackerCanDelete()}
       pdfReadyFromIndex={pdfIndex.status === "found"}
       pdfStaleReason={pdfIndex.status === "stale" ? pdfIndex.reason : null}
+      pdfFileReady={pdfFileReady}
+      applyPdfReady={disk.applyPdfReady}
+      trackerMarkedPdf={(app?.pdf ?? "").includes("✅")}
       coverReady={coverReady}
       backHref={`/pipeline${query ? `?${query}` : ""}`}
       applyHref={`/pipeline/${encodeURIComponent(id)}/apply${query ? `?${query}` : ""}`}

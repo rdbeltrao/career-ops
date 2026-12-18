@@ -62,7 +62,7 @@ test("the fill route records CV provenance and flips the PDF column through the 
 });
 
 test("the fill route saves every typed answer itself, with the attached CV", () => {
-  assert.match(fill, /persistFormAnswers\(\{[\s\S]*?state:\s*"filled"[\s\S]*?fields,[\s\S]*?answers,[\s\S]*?cvPath:\s*attached \? cvPath : null/);
+  assert.match(fill, /persistFormAnswers\(\{[\s\S]*?state:\s*"filled"[\s\S]*?fields,[\s\S]*?answers(?::\s*safeAnswers)?,[\s\S]*?cvPath:\s*attached \? cvPath : null/);
   // ...and the provider no longer saves a second copy after the fill.
   const fillFn = provider.slice(provider.indexOf("const fill = useCallback"), provider.indexOf("const agentFill = useCallback"));
   assert.doesNotMatch(fillFn, /saveAnswersRef\.current\("filled"\)/, "two saves of one fill would read as two applications in the bank");
@@ -78,7 +78,7 @@ test("the provider sends the gate inputs with the fill and keeps the form on a 4
   assert.match(provider, /setStatus\(r\.status === 409 \? "ready" : "error"\)/);
   assert.match(provider, /fetch\(`\/api\/apply\/gate\?/, "the page reads the gate before the fill");
   assert.match(provider, /confirmReport:\s*confirmReportRef\.current/, "prefill drafts from the same confirmed CV");
-  assert.match(provider, /goal:\s*"full",\s*answers:\s*ans,\s*application:\s*nRef\.current,\s*overrideReason:\s*overrideReasonRef\.current/, "the agent fill carries the same verdict inputs");
+  assert.match(provider, /goal:\s*"full",\s*answers:\s*ans,(?:\s*editedLabels,\s*company:\s*companyRef\.current,)?\s*application:\s*nRef\.current,\s*overrideReason:\s*overrideReasonRef\.current/, "the agent fill carries the same verdict inputs");
 });
 
 test("the Apply page shows the verdict with a required reason field and a report-number confirmation", () => {
@@ -125,8 +125,8 @@ test("the gate route previews through the same applyGateStatus the fill route de
 });
 
 test("pdfPathStatusForReport reports a stale receipt and the pipeline page shows it", () => {
-  assert.match(careerOps, /\| \{ status: "stale"; path: string; reason: string \}/);
-  assert.match(careerOps, /if \(kind === "cv"\) \{\s*const review = await cvReviewStatus\(abs, String\(target\)/);
+  assert.match(careerOps, /\| \{ status: "stale"; path: string; reason: string(?:; html\?: string \| null)? \}/);
+  assert.match(careerOps, /const review = await cvReviewStatus\(abs, String\(target\)/);
   assert.match(careerOps, /return result\.status === "found" \? result\.path : null/, "pdfPathForReport stays strict");
   assert.match(pipelinePage, /pdfStaleReason=\{pdfIndex\.status === "stale" \? pdfIndex\.reason : null\}/);
   assert.match(reportView, /CV stale — regenerate before applying/);

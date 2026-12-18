@@ -67,7 +67,8 @@ test("spawnGeneratePdf: clean exit -> ok:true, invokes publish-cv.mjs with --all
   const result = await spawnGeneratePdf({ spawnFn, execPath: "node", root: "/data", codeRoot: "/root", html: "/root/x.html", finalPdf: "/root/output/x.pdf", format: "letter", reportNum: "018" });
 
   // Then it reports ok:true and invoked publish-cv.mjs with the expected args
-  assert.deepEqual(result, { ok: true, stderr: "" });
+  // delivered: the fake child writes no PDF, so nothing new is at finalPdf.
+  assert.deepEqual(result, { ok: true, stderr: "", delivered: false });
   assert.equal(calls.length, 1);
   assert.match(calls[0].args[0], /generate-pdf\.mjs$/);
   assert.deepEqual(calls[0].args.slice(1), ["/root/x.html", "/root/output/x.pdf", "--format=letter", "--report=018", "--allow-reorder"]);
@@ -96,7 +97,7 @@ test("spawnGeneratePdf: non-zero exit -> ok:false, stderr surfaced", async () =>
   const result = await spawnGeneratePdf({ spawnFn, execPath: "node", root: "/root", html: "x.html", finalPdf: "x.pdf", format: "a4", reportNum: "1" });
 
   // Then it reports ok:false with that stderr
-  assert.deepEqual(result, { ok: false, stderr: "section order guard failed" });
+  assert.deepEqual(result, { ok: false, stderr: "section order guard failed", delivered: false });
 });
 
 test("spawnGeneratePdf: spawn error -> ok:false, descriptive stderr", async () => {

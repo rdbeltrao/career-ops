@@ -97,7 +97,8 @@ test("runner retains persisted timeout results without retrying and rejects unsa
       assert.equal(attempts, 1);
       assert.equal(result.state, saved ? "partial" : "failed");
       assert.equal(result.rolesFound, saved ? 3 : 0);
-      assert.match(result.message, /timed out after 25 minutes/);
+      // A saved partial names the time limit; an unsaved sweep says what was lost.
+      assert.match(result.message, saved ? /timed out after 25 minutes/ : /not saved/);
     }
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
@@ -171,7 +172,7 @@ test("runner does not retry saved partial results or pretend malformed output me
     const malformed = await executeJob(root, { ...job, engine: "full" }, { spawnFn: () => { attempts++; return { status: 0, stdout: "broken output" }; } });
     assert.equal(attempts, 1);
     assert.equal(malformed.state, "failed");
-    assert.equal(malformed.message, "Scanner returned no complete, valid result receipt.");
+    assert.equal(malformed.message, "Scanner exited 0 without a readable result.");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

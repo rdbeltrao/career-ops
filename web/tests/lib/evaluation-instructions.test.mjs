@@ -9,13 +9,13 @@ test("evaluation workers retain shared scoring rules and user overrides with eit
     evidenceText: "CURRENT_FACTS",
   };
   for (const contextLibrary of [null, library]) {
-    for (const jdSource of ["ats-api", "scan-store"]) {
+    for (const prefetchedJd of [null, "Fictional posting text."]) {
       const prompt = buildPrompt({
         kind: "evaluate", input: "https://example.com/jobs/1", memory: "",
-        today: "2026-10-27", dataRoot: "/tmp/career-data", contextLibrary,
-        jdFile: "/tmp/career-data/posting.md", jdSource,
+        today: "2026-10-27", contextLibrary, prefetchedJd,
       });
-      assert.match(prompt, /Read modes\/_shared\.md for scoring rules, especially Evidence-bound scoring/);
+      // Step 1 names the shared mode files, modes/_shared.md first.
+      assert.match(prompt, /1\. Read these mode files in this order: [^\n]*modes\/_shared\.md/);
       assert.match(prompt, /Read modes\/_custom\.md if present under the user data root/);
       assert.match(prompt, /Apply explicit missing-data score defaults/);
       assert.match(prompt, /do not turn unknown client identity, a hiring partner, or the JD's language alone into blockers/);

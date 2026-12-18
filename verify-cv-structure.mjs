@@ -53,7 +53,7 @@ import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { getCareerOpsRoot } from './path-resolver.mjs';
-import { findExperienceSections, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
+import { findExperienceSections, headingText, parseCompanyHeading, EXPERIENCE_HEADING_NAMES } from './lib/cv-markdown.mjs';
 import { hasMonthLevelDates } from './lib/cv-publication.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -81,6 +81,118 @@ export function parseCvMdExperience(cvMdText) {
   // chronology, and stopping at the first would let a dropped descriptor or a
   // swap in the second pass unchecked.
   return findExperienceSections(cvMdText).flat().map(parseCompanyHeading).filter(Boolean);
+}
+
+/**
+ * parseCvMdExperience()'s entries, each with the lines written under its
+ * heading (titles, dates, bullets) up to the next level-3 heading. A cv.md
+ * that lists one employer twice, for someone who went back to an earlier
+ * employer, has two headings with the same name, and only the dates under
+ * each one tell them apart.
+ *
+ * @param {string} cvMdText
+ * @returns {{ company: string, location: string, text: string }[]}
+ */
+function parseCvMdEntriesWithText(cvMdText) {
+  const entries = [];
+  for (const section of findExperienceSections(cvMdText)) {
+    let current = null;
+    for (const line of section) {
+      const heading = parseCompanyHeading(line);
+      if (heading) {
+        current = { ...heading, text: '' };
+        entries.push(current);
+      } else if (headingText(line, 3) !== null) {
+        current = null;
+      } else if (current) {
+        current.text += `${line}\n`;
+      }
+    }
+  }
+  return entries;
+}
+
+// "2015 – 2019", "2015 - 2019" and "**2015 -- 2019**" name one range: every
+// dash reads as a hyphen, and spacing and case are dropped.
+function datesKey(text) {
+  return String(text ?? '').toLowerCase().replace(/[\u2010-\u2015\u2212]|-{1,3}/g, '-').replace(/\s+/g, '');
+}
+
+function sameCompanyHeadings(cvMdExperience, company) {
+  const target = normalizeCompany(company);
+  return cvMdExperience.flatMap((entry, index) => (normalizeCompany(entry.company) === target ? [index] : []));
+}
+
+// The cv.md headings a payload entry's company names: its own, or, for an
+// expanded name ("Acme Corp" for cv.md's "Acme"), those of the company
+// findCompanyIndex() resolves it to.
+function companyHeadings(cvMdExperience, company, payloadExperience) {
+  const exact = sameCompanyHeadings(cvMdExperience, company);
+  if (exact.length) return exact;
+  const index = findCompanyIndex(cvMdExperience, company, payloadExperience);
+  return index === -1 ? [] : sameCompanyHeadings(cvMdExperience, cvMdExperience[index].company);
+}
+
+// build-cv-html.mjs renders `dates || period`, so either one dates a stint.
+function entryDates(entry) {
+  return entry.dates || entry.period;
+}
+
+/**
+ * The cv.md entry each payload entry renders, as an index into cvMdExperience
+ * (-1 when none matches), in payload order.
+ *
+ * A company under one cv.md heading pairs as findCompanyIndex() finds it,
+ * however many payload entries name it: several roles under one heading are
+ * several payload entries. A company under more than one heading pairs each
+ * payload entry with the heading whose own lines carry its `dates` (or
+ * `period`), and an expanded name ("Acme Corp") counts as the company it
+ * resolves to. Those pairs are made first. A payload entry whose dates single
+ * out no heading (cv.md written without them, or reformatted in the payload)
+ * then pairs with the first of those headings still free, so it cannot take
+ * the heading a later entry's dates name, and one past the last heading stays
+ * with the last one. Pairing every one with the first heading compared each stint
+ * with the first, which flagged a faithful payload as reordered and passed a
+ * reordered one.
+ *
+ * @param {{company: string, dates?: string, period?: string}[]} payloadExperience
+ * @param {{company: string, text?: string}[]} cvMdExperience
+ * @returns {number[]}
+ */
+export function pairExperience(payloadExperience, cvMdExperience) {
+  const taken = new Set();
+  const pairing = [];
+  const undated = [];
+  payloadExperience.forEach((entry, p) => {
+    const headings = companyHeadings(cvMdExperience, entry.company, payloadExperience);
+    if (headings.length < 2) {
+      pairing[p] = findCompanyIndex(cvMdExperience, entry.company, payloadExperience);
+    } else {
+      const key = datesKey(entryDates(entry));
+      // Every heading is open to a date match: one heading can hold several
+      // dated roles (a promotion). `taken` only steers the undated fallback.
+      const dated = key ? headings.filter((i) => datesKey(cvMdExperience[i].text).includes(key)) : [];
+      if (dated.length !== 1) {
+        undated.push([p, headings]);
+        return;
+      }
+      pairing[p] = dated[0];
+    }
+    if (pairing[p] !== -1) taken.add(pairing[p]);
+  });
+  for (const [p, headings] of undated) {
+    pairing[p] = headings.find((i) => !taken.has(i)) ?? headings[headings.length - 1];
+    taken.add(pairing[p]);
+  }
+  return pairing;
+}
+
+// A repeated employer is named with its dates: "Acme is rendered before
+// Globex" says nothing when cv.md has Acme both before and after Globex.
+function entryLabel(entry, cvMdExperience, payloadExperience) {
+  return companyHeadings(cvMdExperience, entry.company, payloadExperience).length > 1 && entryDates(entry)
+    ? `${entry.company} (${entryDates(entry)})`
+    : entry.company;
 }
 
 /**
@@ -148,9 +260,9 @@ function findCompanyIndex(entries, company, sourceEntries = []) {
  */
 export function checkExperienceOrder(payloadExperience, cvMdExperience) {
   const violations = [];
-  const cvMdIndexOf = (company) => findCompanyIndex(cvMdExperience, company, payloadExperience);
+  const pairing = pairExperience(payloadExperience, cvMdExperience);
   const resolved = payloadExperience
-    .map((e, payloadIndex) => ({ payloadIndex, company: e.company, cvMdIndex: cvMdIndexOf(e.company) }))
+    .map((e, payloadIndex) => ({ payloadIndex, company: entryLabel(e, cvMdExperience, payloadExperience), cvMdIndex: pairing[payloadIndex] }))
     .filter((e) => e.cvMdIndex !== -1);
   for (let i = 0; i < resolved.length; i++) {
     for (let j = i + 1; j < resolved.length; j++) {
@@ -179,11 +291,16 @@ export function checkExperienceOrder(payloadExperience, cvMdExperience) {
  */
 export function checkLocationDescriptors(payloadExperience, cvMdExperience) {
   const violations = [];
-  for (const cvMdEntry of cvMdExperience) {
+  const pairing = pairExperience(payloadExperience, cvMdExperience);
+  for (const [cvMdIndex, cvMdEntry] of cvMdExperience.entries()) {
     const descriptorMatch = cvMdEntry.location.match(/·\s*(.+)$/);
     if (!descriptorMatch) continue; // cv.md itself has no descriptor for this entry — nothing to lose
     const descriptor = descriptorMatch[1].trim();
-    const payloadIndex = findCompanyIndex(payloadExperience, cvMdEntry.company, cvMdExperience);
+    // A repeated employer's heading is checked against the payload entry
+    // paired with it, not the first entry that names the company.
+    const payloadIndex = sameCompanyHeadings(cvMdExperience, cvMdEntry.company).length > 1
+      ? pairing.indexOf(cvMdIndex)
+      : findCompanyIndex(payloadExperience, cvMdEntry.company, cvMdExperience);
     const payloadEntry = payloadIndex === -1 ? undefined : payloadExperience[payloadIndex];
     if (!payloadEntry) continue; // entry omitted entirely from this tailored CV — a legitimate choice, not this check's concern
     const payloadLocation = String(payloadEntry.location || '');
@@ -235,7 +352,9 @@ export function checkMonthLevelDates(payloadExperience) {
  * The dates check needs no cv.md, so an unverified result (cv.md has no
  * recognised headers) still carries `dateViolations`; the CLI prints them.
  *
- * @returns {{ verdict: 'pass'|'warn'|'unverified', orderViolations: string[], descriptorViolations: string[], dateViolations: string[] }}
+ * @returns {{ verdict: 'pass'|'warn'|'unverified', reason?: 'no-match', orderViolations: string[], descriptorViolations: string[], dateViolations: string[] }}
+ *   `reason: 'no-match'` marks the unverified case where cv.md parsed but no
+ *   payload experience entry matched one of its entries.
  */
 export function verifyStructure(payload, cvMdText) {
   const unverified = (dateViolations = []) => ({ verdict: 'unverified', orderViolations: [], descriptorViolations: [], dateViolations });
@@ -255,8 +374,18 @@ export function verifyStructure(payload, cvMdText) {
   if (Array.isArray(payload.experience) && payload.experience.some((e) => e === null || typeof e !== 'object' || Array.isArray(e))) return unverified();
   const payloadExperience = Array.isArray(payload.experience) ? payload.experience : [];
   const dateViolations = checkMonthLevelDates(payloadExperience);
-  const cvMdExperience = parseCvMdExperience(cvMdText);
+  const cvMdExperience = parseCvMdEntriesWithText(cvMdText);
   if (cvMdExperience.length === 0) return unverified(dateViolations);
+  // Nothing compared is not a pass either. Both checks look only at entries
+  // they can match across the two sides (the order check from the payload,
+  // the descriptor check from cv.md), so a payload that matches none of
+  // cv.md's entries (an empty experience list, every company renamed) gave
+  // them nothing to look at, and "no violations" printed as "passed".
+  const compared = payloadExperience.some((e) => findCompanyIndex(cvMdExperience, e.company, payloadExperience) !== -1)
+    || cvMdExperience.some((c) => findCompanyIndex(payloadExperience, c.company, cvMdExperience) !== -1);
+  if (!compared) {
+    return { verdict: 'unverified', reason: 'no-match', orderViolations: [], descriptorViolations: [], dateViolations };
+  }
   const orderViolations = checkExperienceOrder(payloadExperience, cvMdExperience);
   const descriptorViolations = checkLocationDescriptors(payloadExperience, cvMdExperience);
   return {
@@ -377,6 +506,19 @@ function runSelfTest() {
   equal('correct order, all descriptors present: no violations',
     verifyDated({ experience: correctOrder }, cvMd),
     { verdict: 'pass', orderViolations: [], descriptorViolations: [], dateViolations: [] });
+
+  // A payload that matches nothing in cv.md compared nothing: no violations
+  // there means nothing was looked at, not that the structure held.
+  const nothingMatched = verifyStructure({ experience: [] }, cvMd);
+  equal('empty payload experience against a parsed cv.md: unverified, not a false pass',
+    nothingMatched.verdict, 'unverified');
+  equal('the empty-payload case says why', nothingMatched.reason, 'no-match');
+  equal('renamed companies that match nothing: unverified',
+    verifyStructure({ experience: [{ company: 'Gamma Labs', location: 'Remote' }, { company: 'Delta Works', location: 'Remote' }] }, cvMd).verdict,
+    'unverified');
+  equal('one matched entry is a comparison: pass',
+    verifyDated({ experience: [{ company: 'Acme Corp', location: 'Austin, TX · Series B fintech' }] }, cvMd).verdict,
+    'pass');
 
   const swappedOrder = [
     { company: 'Acme Corp', location: 'Austin, TX · Series B fintech' },
@@ -743,6 +885,11 @@ export function runCli(args = process.argv.slice(2)) {
   };
   if (result.verdict === 'unverified') {
     console.warn(`⚠️  CV structure check UNVERIFIED: ${basename(targetPath)}`);
+    if (result.reason === 'no-match') {
+      console.warn(`None of the tailored CV's experience entries matched a company in ${sourcePath} — nothing was compared.`);
+      console.warn('An empty experience list, or companies renamed beyond recognition, leaves the order and descriptor checks nothing to look at; review the tailored CV structure manually.');
+      return 0;
+    }
     console.warn(`Could not find supported company/location headers in ${sourcePath} — order and descriptors were not checked.`);
     console.warn(`Expected a ${EXPERIENCE_HEADING_NAMES.map((name) => `"## ${name}"`).join(' / ')} section with "### Company — Location" headers (em dash, en dash, or hyphens); review the tailored CV structure manually.`);
     printDateViolations();

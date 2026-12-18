@@ -116,14 +116,14 @@ export function LinkedInScheduleFields({
                 Off on the LinkedIn page, so never run: {off.map((s) => s.name).join(", ")}.
               </p>
             )}
-            {on.length === 0 && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">No LinkedIn search is on yet, so this schedule would have nothing to run.</p>}
+            {on.length === 0 && <p className="mt-2 text-xs text-amber-800 dark:text-amber-400">No LinkedIn search is on yet, so this schedule would have nothing to run.</p>}
             {choosing && missing.length > 0 && (
-              <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+              <p className="mt-2 text-xs text-amber-800 dark:text-amber-400">
                 No longer on or not in portals.yml, so skipped: {missing.join(", ")}.
               </p>
             )}
             <p className="mt-2 text-[11px] text-faint">
-              Add or change searches on the <Link href="/linkedin" className="text-brand hover:underline">LinkedIn page</Link>.
+              Add or change searches on the <Link href="/linkedin" className="text-brand-text hover:underline">LinkedIn page</Link>.
             </p>
           </>
         )}
@@ -141,7 +141,7 @@ export function LinkedInScheduleFields({
             type="button"
             onClick={() => onLinkedInChange({ ...linkedin, useSearchWindow: true })}
             aria-pressed={linkedin.useSearchWindow}
-            className={cn("rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]", linkedin.useSearchWindow ? "bg-brand-soft text-brand" : "text-muted hover:text-foreground")}
+            className={cn("rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]", linkedin.useSearchWindow ? "bg-brand-soft text-brand-text" : "text-muted hover:text-foreground")}
           >
             Each search&apos;s own
           </button>
@@ -156,7 +156,7 @@ export function LinkedInScheduleFields({
                   onLinkedInChange({ ...linkedin, useSearchWindow: false });
                   set({ sinceDays: w.days });
                 }}
-                className={cn("rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]", active ? "bg-brand-soft text-brand" : "text-muted hover:text-foreground")}
+                className={cn("rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-[44px]", active ? "bg-brand-soft text-brand-text" : "text-muted hover:text-foreground")}
               >
                 {w.label}
               </button>
@@ -170,7 +170,7 @@ export function LinkedInScheduleFields({
       <div className="space-y-4">
         <p className="text-[12px] text-muted">
           Results use your saved title and location filters. Leave a field empty to inherit its list, or fill it to override that list for this schedule.{" "}
-          <Link href="/config#yaml-portals" target="_blank" rel="noreferrer" className="text-brand hover:underline">View or edit portals.yml in Config</Link>.
+          <Link href="/config#yaml-portals" target="_blank" rel="noreferrer" className="text-brand-text hover:underline">View or edit portals.yml in Config</Link>.
         </p>
         <div>
           <Label hint={filters.positive.length ? "replaces your title keywords" : `Uses portals.yml: ${pf ? preview(pf.positive) : "…"}`}>Roles to find</Label>

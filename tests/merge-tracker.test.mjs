@@ -5,6 +5,7 @@
 // integration test via the CAREER_OPS_TRACKER / CAREER_OPS_ADDITIONS env
 // overrides the script already supports for test isolation.
 import { pass, fail, NODE, ROOT, isolatedBatchStatePath } from './helpers.mjs';
+import { refused } from './helpers/refusal.mjs';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { execFileSync } from 'child_process';
@@ -59,7 +60,7 @@ function runMergeDetailed(additions, opts = {}) {
     let exitCode = 0;
     let killedBy = null;
     try {
-      output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+      output = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
         encoding: 'utf-8',
         timeout: 30000,
         // Capture stderr instead of letting execFileSync echo it: the
@@ -593,7 +594,7 @@ try {
   // merge cannot masquerade as the loud failure this asserts.
   if (broken.killedBy) {
     fail(`merge-tracker was killed by ${broken.killedBy} instead of exiting`);
-  } else if (broken.exitCode !== 0) {
+  } else if (refused({ status: broken.exitCode, signal: broken.killedBy, stderr: broken.output }, { stderr: 'separator row' })) {
     pass('merge fails loudly when the tracker table has no separator row');
   } else {
     fail(`merge reported success against a separator-less tracker (exit ${broken.exitCode})`);
@@ -778,7 +779,7 @@ try {
     reviewedCvFixture(work, 1, join(work, 'output', '1.pdf'));
     
     // Normal run should trigger sync and flip the PDF flag
-    const result = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs')], {
+    const result = execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless'], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: typeof work !== 'undefined' ? work : workDry, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -811,7 +812,7 @@ try {
     // Create a pending addition so the merge has something to "dry-run"
     writeFileSync(join(addsDir, '2-globex.tsv'), '2\t2026-01-02\tGlobex\tEng\tEvaluated\t4.0/5\t❌\t[2](reports/2.md)\t\n');
     
-    execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--dry-run'], {
+    execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', '--dry-run'], {
       encoding: 'utf-8',
       env: { ...process.env, CAREER_OPS_ROOT: typeof work !== 'undefined' ? work : workDry, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex },
     });
@@ -851,7 +852,7 @@ try {
         const row = manifest.split('\n').map(x => x.split('\t')).find(x => x[1] === `output/${pdf}`);
         if (row) reviewedCvFixture(workGone, Number(row[0]), join(workGone, 'output', pdf));
       }
-      execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), ...(dryRun ? ['--dry-run'] : [])], {
+      execFileSync(NODE, [join(ROOT, 'merge-tracker.mjs'), '--allow-headerless', ...(dryRun ? ['--dry-run'] : [])], {
         encoding: 'utf-8',
         env: { ...process.env, CAREER_OPS_ROOT: workGone, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: addsDir, CAREER_OPS_PDF_INDEX: pdfIndex, CAREER_OPS_BATCH_STATE: isolatedBatchStatePath(addsDir) },
       });

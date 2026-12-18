@@ -19,6 +19,6 @@ export default async function VisualCvPage({ params }: { params: Promise<{ id: s
   return <div className="mx-auto max-w-xl space-y-4 p-6">
     <h1 className="text-2xl font-semibold">No generated PDF available</h1>
     <p className="text-muted">Generate a CV from the report, or restore a removed PDF from Documents.</p>
-    <div className="flex gap-4"><Link className="text-brand underline" href={`/pipeline/${encodeURIComponent(id)}/cv-studio`}>Classic editor</Link><Link className="text-brand underline" href="/documents">Documents</Link></div>
+    <div className="flex gap-4"><Link className="text-brand-text underline" href={`/pipeline/${encodeURIComponent(id)}/cv-studio`}>Classic editor</Link><Link className="text-brand-text underline" href="/documents">Documents</Link></div>
   </div>;
 }

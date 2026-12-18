@@ -47,7 +47,7 @@ test("appearance preferences remain saveable without an installed AI tool", () =
   const button = config.slice(config.indexOf("onClick={save}"), config.indexOf("onClick={save}") + 150);
   assert.doesNotMatch(button, /disabled=\{[^}]*!cliId/, "The Save button must allow users with no installed AI tool");
   assert.match(save, /if\s*\(cliId\)\s*persistCliId\(cliId\)/, "Only nonempty tool choices are persisted through the CLI helper");
-  assert.match(save, /localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(\{ mode, cliId, logos \}\)\)/);
+  assert.match(save, /writeConfig\(localStorage, window, \{ mode, cliId, logos \}\)/);
 });
 
 test("model fields expose accessible defaults, custom models and custom providers", () => {

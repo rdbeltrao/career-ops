@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, Lock, ExternalLink, Loader2 } from "lucide-react";
 import { useApply } from "@/components/apply/apply-provider";
+import { applyDestination, applyOpenArgs } from "@/lib/apply-destination.mjs";
 
 /** Where Apply goes: applyTarget() in lib/apply/apply-target.mjs, computed on the server. */
 export type ApplyTargetProp =
@@ -47,7 +48,7 @@ export function ApplyButton({
   const look = quiet
     ? "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-transparent px-3.5 py-1 text-xs font-medium text-muted transition-colors hover:border-foreground/20 hover:text-foreground max-sm:min-h-[44px]"
     : "inline-flex items-center justify-center gap-1.5 rounded-full bg-brand px-3.5 py-1 text-xs font-medium text-brand-foreground shadow-sm transition-colors hover:bg-brand-200 max-sm:min-h-[44px]";
-  const subtle = "inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand";
+  const subtle = "inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-brand-text";
 
   // n + from ride along so the Apply page can mark this row Applied, return the
   // user to the page they left, and resolve THIS report's own tailored CV rather
@@ -126,7 +127,7 @@ export function ApplyButton({
           {looking ? "Finding the employer's form…" : "Apply"}
         </button>
         {lookup?.error && (
-          <span role="status" aria-live="polite" className="inline-flex flex-wrap items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
+          <span role="status" aria-live="polite" className="inline-flex flex-wrap items-center gap-2 text-xs text-amber-800 dark:text-amber-400">
             {lookup.error}
             <a href={url} target="_blank" rel="noopener noreferrer" className={subtle}>
               Open on {t.host} <ExternalLink className="size-3" />
@@ -162,4 +163,18 @@ export function ApplyButton({
       )}
     </span>
   );
+}
+
+/** Start Apply from a destination computed by applyDestination (lib/apply-destination.mjs). */
+export function useStartApply() {
+  const router = useRouter();
+  const apply = useApply();
+  return (dest: ReturnType<typeof applyDestination>, company: string) => {
+    // usePathname() drops the query and hash. The list filter and the row anchor live there.
+    const { pathname, search, hash } = window.location;
+    const args = applyOpenArgs({ dest, company, from: `${pathname}${search}${hash}` });
+    if (!args) return;
+    apply.open(args.url, args.opts);
+    router.push(args.href);
+  };
 }

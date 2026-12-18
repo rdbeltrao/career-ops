@@ -16,6 +16,7 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -24,9 +25,24 @@
   <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
+<details>
+<summary><strong>2.0 में नया · career-ops Map।</strong> आपका स्कैन अब दसियों हज़ार कंपनियों की लाखों जॉब पोस्टिंग में खोज सकता है। <em>देखें (33&nbsp;s)</em></summary>
+<br>
+
+https://github.com/user-attachments/assets/17bd24de-0932-47be-be72-7e9a58c996d4
+
+<p align="center">
+<strong>हम सबके साथ खोजें।</strong> Map <a href="employers/">एक रजिस्ट्री</a> से बनता है, जिसमें कोई भी कंपनियाँ जोड़ सकता है: <a href="https://career-ops.org/map">वेब से</a> या <a href="employers/README.md">pull request के ज़रिए</a>। हर कंपनी को जोड़ने से पहले जाँचा&nbsp;जाता है।<br>
+<strong>कम टोकन।</strong> Map की नौकरियाँ आप तक स्कैन स्क्रिप्ट के ज़रिए पहुँचती हैं, आपके एजेंट के वेब पर खोजने से&nbsp;नहीं।<br>
+<strong>आपका CV कभी Map को नहीं भेजा&nbsp;जाता।</strong>
+</p>
+
+<p align="center">पाने के लिए: <a href="#quick-start">नीचे career-ops इंस्टॉल करें</a> और जब आपका पहला स्कैन पूछे तो हाँ कहें। · <a href="https://career-ops.org/map">अपने ब्राउज़र में Map&nbsp;देखें</a></p>
+</details>
+
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
-<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;<a href="https://github.com/santifer"><strong>@santifer</strong></a> द्वारा बनाया गया</p>
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;<a href="https://github.com/santifer"><strong>@santifer</strong></a> द्वारा बनाया गया,&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.hi.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.hi.md#builders">900+ योगदानकर्ताओं</a> के साथ</p>
 
 <p align="center">
 <strong>महीनों तक CV भेजता रहा, जवाब में सिर्फ़&nbsp;खामोशी।</strong><br>
@@ -60,10 +76,11 @@
 </p>
 
 <p align="center"><a href="#अब-आपकी-बारी">एक नौकरी पर आज़माएँ&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">पूरी कहानी&nbsp;पढ़ें&nbsp;→</a></p>
+<p align="center"><sub>टर्मिनल इस्तेमाल नहीं करना चाहते? <a href="https://career-ops.org/waitlist?ref=readme-hi">वेब वर्ज़न की वेटलिस्ट में शामिल हों&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">मेरे बाद आए लोगों ने लिखा कि उन्हें नौकरी कैसे मिली।</p>
 
@@ -124,11 +141,13 @@ npx @santifer/career-ops init
 
 हायरिंग अपने आप ठीक नहीं होगी। जो लोग इससे गुज़र रहे हैं, वे इसे ठीक कर सकते हैं, और वे पहले से उस कमरे में हैं: नोट्स मिला रहे हैं और एक-दूसरे का सेटअप ठीक कर रहे हैं।
 
+<a id="builders"></a>
+
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=hi" alt="योगदानकर्ताओं के GitHub अवतारों की एनिमेटेड दीवार, जो अप्रैल 2026 से आने के क्रम में भरती जाती है, और अगला खाना खुला छोड़ा गया है।" width="100%"></a></p>
 
 [समाधान यहीं लिखा जाता है](CONTRIBUTING.md)। एक कमरा, कोई क्लब नहीं। **आइए, मिलकर बनाएँ।**
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: career-ops सर्वर के सदस्यों की लाइव संख्या"></a></p>
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: career-ops सर्वर के सदस्यों की लाइव संख्या"></a></p>
 
 ## प्रायोजक
 
@@ -150,7 +169,7 @@ career-ops उम्मीदवारों के लिए हमेशा �
 - **आप नहीं?** यह आपके असली CV के मुकाबले रोल को स्कोर करता है और कमज़ोर फ़िट को छोड़ने को कहता है। आप इसे ओवरराइड कर सकते हैं।
 - **करने लायक?** यह CV, कवर लेटर और जवाबों का ड्राफ़्ट बनाता है। आप उन्हें पढ़ते हैं। आप उन्हें भेजते हैं।
 - **किससे बात करूँ?** यह सही व्यक्ति ढूँढता है और संदेश का ड्राफ़्ट बनाता है। इसे कभी भेजता नहीं।
-- **यह सब जाता कहाँ है?** हर आवेदन आपकी मशीन पर रहता है। हमारे पास कुछ भी अपलोड नहीं होता।
+- **यह सब जाता कहाँ है?** आपका CV कभी आपकी मशीन से बाहर नहीं जाता, सिवाय आपके चुने हुए AI प्रोवाइडर और उन नियोक्ताओं के जिनके पास आप आवेदन करते हैं। आपकी हाँ के बिना आपके बारे में कुछ भी शेयर नहीं होता। विवरण [आपके कंप्यूटर से क्या बाहर जाता है](#आपके-कंप्यूटर-से-क्या-बाहर-जाता-है) में।
 - **मुझे क्या सीखना चाहिए?** लगातार कई "ना" के बाद, यह कमी का नाम बताता है।
 
 शुरुआती रन खुरदुरे होते हैं। यह अभी आपको जानता नहीं। इससे बात करें: आपका CV, आप क्या चाहते हैं, क्या नहीं। इसे एक रिक्रूटर का पहला हफ़्ता समझें।
@@ -161,10 +180,32 @@ career-ops उम्मीदवारों के लिए हमेशा �
 
 - **आवेदन अपने आप सबमिट करना।** यह हर फ़ील्ड के जवाब का ड्राफ़्ट बनाता है; आप जाँचते हैं और Submit दबाते हैं। स्क्रिप्ट कभी POST नहीं करती (`prepare-application.mjs`)।
 - **ईमेल भेजना।** सिर्फ़ ड्राफ़्ट। इस पूरे कोडबेस में कहीं भी मेल भेजने का कोई ज़रिया नहीं है।
-- **बाहर डेटा भेजना।** कोई टेलीमेट्री नहीं, हमारा कोई बैकएंड नहीं। आपका CV आपकी मशीन से सीधे आपके चुने हुए AI प्रोवाइडर तक जाता है, और कहीं नहीं। एकमात्र सार्वजनिक रिकॉर्ड यही रिपॉज़िटरी है: `HIRED.md` और इसके issues।
+- **आपकी हाँ के बिना आपके बारे में कुछ भी शेयर करना।** आपका CV और प्रोफ़ाइल आपकी मशीन से आपके चुने हुए AI प्रोवाइडर और उन नियोक्ताओं तक जाते हैं जिनके पास आप आवेदन करते हैं, और कहीं नहीं। साझा नक्शे में खोजना आपकी पसंद है: यह पहले पूछता है, सिर्फ़ आपके सर्च फ़िल्टर भेजता है, और आप इसे `index: off` से बंद कर सकते हैं। एकमात्र सार्वजनिक रिकॉर्ड यही रिपॉज़िटरी है: `HIRED.md` और इसके issues।
 - **4.0/5 से नीचे आवेदन के लिए धकेलना।** यह आपको मना करेगा। आप इसे नज़रअंदाज़ कर सकते हैं, और यह बता देगा।
 
 यह आपके CV को दोबारा लिखता है; उसे कभी गढ़ना नहीं चाहिए। कोड में एक जाँच ऐसी PDF को रोक देती है जिसके आँकड़े या तथ्य न आपके CV में हैं, न आपके article digest में, लेकिन दोबारा लिखे गए हर वाक्य को यह अभी नहीं परख सकती। भेजने से पहले हर CV पढ़ें। विवरण [FAQ](#अक्सर-पूछे-जाने-वाले-प्रश्न-faq) में।
+
+## career-ops Map
+
+कौन भर्ती कर रहा है, इसका साझा नक्शा, जिसे नौकरी खोजने वाले मिलकर बनाते हैं। दसियों हज़ार कंपनियों के जॉब बोर्ड्स से लाखों जॉब पोस्टिंग। हर नौकरी मूल पोस्टिंग से लिंक होती है। मुफ़्त, बिना अकाउंट।
+
+- **हम सबके साथ खोजें।** जब आप पहली बार स्कैन करते हैं, career-ops पूछता है: "career-ops Map में भी खोजें? सिर्फ़ आपके सर्च फ़िल्टर भेजे जाते हैं, आपका CV कभी नहीं।" Map के साथ, आपका स्कैन आपकी सूची की कंपनियों से आगे भी देखता है। देखें [आपके कंप्यूटर से क्या बाहर जाता है](#आपके-कंप्यूटर-से-क्या-बाहर-जाता-है)।
+- **कम टोकन।** Map की नौकरियाँ आप तक स्कैन स्क्रिप्ट के ज़रिए पहुँचती हैं, आपके एजेंट के वेब पर खोजने से नहीं।
+- **अपनी सूची के लिए कंपनियाँ चुनें।** `node employers-pick.mjs --name telefonica` career-ops के साथ आने वाली रजिस्ट्री में मेल खाते जॉब बोर्ड दिखाता है। उन्हें अपनी `portals.yml` में डालने के लिए `--write` जोड़ें। यह न नेटवर्क इस्तेमाल करता है, न AI।
+- **एक खुली रजिस्ट्री से बना।** Map [एक रजिस्ट्री](employers/) से बनता है, जिसमें कोई भी कंपनियाँ जोड़ सकता है: [वेब से](https://career-ops.org/map) या [pull request के ज़रिए](employers/README.md)। हर कंपनी को जोड़ने से पहले जाँचा जाता है।
+
+इसे [career-ops.org/map](https://career-ops.org/map) पर देखें।
+
+## आपके कंप्यूटर से क्या बाहर जाता है
+
+- **आपके चुने हुए AI प्रोवाइडर को:** जो कुछ भी आप उसे पढ़ने को कहते हैं, आपके CV समेत। उसकी प्राइवेसी पॉलिसी लागू होती है।
+- **साझा नक्शे को, सिर्फ़ तब जब आप हाँ कहें:** career-ops पहली बार नक्शे में खोजने से पहले पूछता है (या आप `index: on` सेट करते हैं)। उसके बाद हर स्कैन आपके सर्च फ़िल्टर भेजता है: आपके टाइटल फ़िल्टर के शब्द और, जहाँ आपने सेट किए हों, वर्कप्लेस टाइप, जॉब टाइप और देश, साथ में वह तारीख जहाँ से खोजना है। आपका CV, प्रोफ़ाइल या आवेदन कभी नहीं। सर्वर आपकी खोज का टेक्स्ट स्टोर नहीं करता। उपयोग की सीमाएँ लागू करने के लिए वह हर पते के अनुरोध एक रैंडम फ़िंगरप्रिंट के तहत गिनता है जो हर दिन बदलता है; ये गिनतियाँ हर दिन मिटा दी जाती हैं। अगर आप नक्शा इस्तेमाल करते हैं, तो `doctor` यह भी जाँचता है कि सर्वर चालू है। रोकने के लिए `index: off` सेट करें; सटीक अनुरोधों को भेजे बिना प्रिंट करने के लिए `node scan.mjs --index-debug` चलाएँ।
+- **career-ops.org को, सिर्फ़ तब जब आप कंपनियाँ शेयर करें:** Map के साथ स्कैन के बाद, career-ops पूछ सकता है कि क्या आप वे जॉब बोर्ड शेयर करना चाहते हैं जिन्हें आप ट्रैक करते हैं और जो रजिस्ट्री में अभी नहीं हैं (महीने में ज़्यादा से ज़्यादा एक बार)। अगर आप हाँ कहते हैं, तो यह पहले हर बोर्ड का एक पेज पढ़कर जाँचता है कि उसमें नौकरियाँ हैं, फिर हर बोर्ड का पता career-ops.org को भेजता है, और कुछ नहीं: न आपका नाम, न आपका CV, न आपकी खोज। किसी भी वेबसाइट की तरह, कनेक्ट करने पर यह आपका IP पता देखती है। अगर यह विफल हो, तो आप इसके बजाय एक सार्वजनिक pull request खोल सकते हैं: वहाँ आपका यूज़रनेम आपकी जोड़ी गई कंपनियों के बगल में सार्वजनिक होता है, और commit में वह नाम और ईमेल होता है जो आपका GitHub अकाउंट इस्तेमाल करता है। देखें [Share a company you know](employers/README.md#share-a-company-you-know)।
+- **जब आप आवेदन करते हैं:** आप नियोक्ता के फ़ॉर्म में जो डालते हैं, वह उस नियोक्ता को जाता है। Submit आप दबाते हैं।
+- **जॉब बोर्ड्स और दूसरी सेवाओं को:** आप जो माँगते हैं उसके लिए ज़रूरी अनुरोध, सीधे आपकी मशीन से भेजे गए, आपके चालू किए किसी भी प्लगइन समेत। वेब ऐप कंपनियों के लोगो Google से लेता है: Google को वह डोमेन मिलता है जो career-ops के पास उस कंपनी के लिए है या जिसका वह अनुमान लगाता है (वह एक से ज़्यादा आज़मा सकता है) और, किसी भी अनुरोध की तरह, आपका IP पता। यह GitHub से यह भी पूछता है कि कोई नया वर्ज़न है या नहीं, और उसे इंस्टॉल करने पर npm से पैकेज और Playwright के लिए एक ब्राउज़र डाउनलोड होता है। डेवलपमेंट मोड में, Next.js भी npm पर अपना नवीनतम वर्ज़न जाँचता है।
+- **हमें, और कुछ नहीं।** टूल में कोई एनालिटिक्स नहीं, कोई अकाउंट नहीं। अगर आप career-ops.org का कोई लिंक खोलते हैं, तो वह एक सामान्य वेब विज़िट है, और साइट के अपने एनालिटिक्स हैं।
+
+सर्वर कौन चलाता है और क्या कितने समय तक रखता है: [प्राइवेसी नोटिस](https://career-ops.org/privacy#index-server)।
 
 ## Features
 
@@ -186,7 +227,7 @@ career-ops उम्मीदवारों के लिए हमेशा �
 | **इंटरव्यू स्टोरी बैंक** | मूल्यांकनों के दौरान STAR+Reflection कहानियाँ जमा करता है: 5-10 मास्टर कहानियाँ, जिन्हें आप सामने आने वाले व्यवहारिक सवालों के हिसाब से ढाल सकते हैं |
 | **नेगोशिएशन स्क्रिप्ट**  | वेतन बातचीत के फ़्रेमवर्क, भौगोलिक कटौती का जवाब, प्रतिस्पर्धी ऑफ़र का लाभ                                                                |
 | **आवेदन ईमेल ड्राफ़्ट**  | रिपोर्ट या पेस्ट की गई JD से रिक्रूटर/रेफ़रल/कोल्ड आवेदन के औपचारिक ईमेल, विषय पंक्ति, अटैचमेंट चेकलिस्ट, स्रोत-समर्थित फ़िट पॉइंट और प्रोफ़ाइल-आधारित संपर्क ब्लॉक के साथ। सिर्फ़ ड्राफ़्ट: career-ops कभी कुछ भेजता, सबमिट करता या क्लिक नहीं करता। |
-| **पोर्टल स्कैनर**        | 100+ कंपनियाँ पहले से कॉन्फ़िगर (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound पर कस्टम वेब-सर्च क्वेरी |
+| **पोर्टल स्कैनर**        | 50,000+ कंपनियों की रजिस्ट्री के साथ आता है: career-ops Map (ऑप्ट-इन) आपके लिए उनकी जॉब पोस्टिंग खोजता है, और `employers-pick` उनमें से किसी को भी आपकी अपनी सूची में जोड़ता है, जो 180+ पहले से कॉन्फ़िगर कंपनियों से शुरू होती है (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound पर कस्टम वेब-सर्च क्वेरी |
 | **फ़ंडेड कंपनी डिस्कवरी** | रिव्यू-फ़र्स्ट `company:funded` कमांड संरचित सार्वजनिक फ़ीड से हाल में फ़ंड पाई कंपनियाँ और स्रोत डायग्नोस्टिक्स दिखाता है, आपका डेटा छुए बिना |
 | **बैच प्रोसेसिंग**       | हेडलेस CLI वर्कर्स (`claude -p` / `opencode run`) के साथ समानांतर मूल्यांकन                                                               |
 | **Dashboard TUI**        | अपनी पाइपलाइन ब्राउज़, फ़िल्टर और सॉर्ट करने के लिए टर्मिनल UI                                                                            |
@@ -322,25 +363,7 @@ Codex में स्लैश कमांड की गारंटी नह
 
 ## यह कैसे काम करता है
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## Antigravity CLI Integration
 
@@ -415,7 +438,7 @@ grok
 /career-ops tracker
 ```
 
-हेडलेस बैच वर्कर्स के लिए `grok -p "prompt"` इस्तेमाल करें (टूल एक्ज़ीक्यूशन को अपने आप मंज़ूर करने के लिए `--yolo` जोड़ें)।
+हेडलेस बैच वर्कर्स के लिए `grok -p "prompt"` इस्तेमाल करें।
 
 ## Pi Integration
 
@@ -439,12 +462,13 @@ pi
 ### वन-शॉट Pi (`pi -p`)
 
 ```bash
-pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-pi -p "Run career-ops scan mode and summarize new matches."
-pi -p "Run career-ops tracker mode and summarize the current statuses."
+pi -p --no-approve --no-skills --skill .agents/skills/career-ops "/skill:career-ops scan"
+pi -p --no-approve --no-skills --skill .agents/skills/career-ops "/skill:career-ops tracker"
 ```
 
-अगर Pi का कोई बिल्ड प्रोजेक्ट संसाधनों को भरोसे के फ़ैसले के पीछे रखता है, तो रिपॉज़िटरी के अंदर एक बार `/trust` चलाएँ और `pi` को दोबारा शुरू करें ताकि प्रोजेक्ट स्किल लोड हो जाए (`/trust` आगे के Pi प्रोसेस पर लागू होता है), या `-a` के साथ शुरू करें, जो सिर्फ़ एक रन पर भरोसा करता है और उसमें रीस्टार्ट की ज़रूरत नहीं होती।
+इसके लिए Pi 0.79.1 या नया वर्ज़न चाहिए। `--skill` career-ops राउटर को रजिस्टर करता है, और प्रॉम्प्ट की शुरुआत में `/skill:career-ops` लिखने से Pi पूरा राउटर प्रॉम्प्ट में डाल देता है (सादे प्रॉम्प्ट में मॉडल को सिर्फ़ स्किल का नाम और विवरण दिखता है)। `--no-approve` इस रन के लिए फ़ोल्डर को अविश्वसनीय मानता है, भले ही आपने पहले उस पर भरोसा किया हो। इससे चेकआउट के प्रोजेक्ट एक्सटेंशन वर्कर में नहीं चलते। इंटरैक्टिव `pi` में स्किल अपने-आप मिले, इसके लिए रिपॉज़िटरी के अंदर एक बार `/trust` चलाएँ और `pi` को दोबारा शुरू करें (`/trust` आगे के Pi प्रोसेस पर लागू होता है)। किसी वर्कर को `-a` न दें: यह उस रन के लिए सारे प्रोजेक्ट संसाधनों पर भरोसा करता है और प्रोजेक्ट के एक्सटेंशन बिना पूछे चलाता है।
+
+Pi किसी भी टूल कॉल से पहले नहीं पूछता, और उसके डिफ़ॉल्ट टूल में bash, edit और write शामिल हैं। वेब इवैल्यूएशन, रिसर्च, कवर लेटर और CV PDF वाले वर्कर बिना write टूल के चलाता है, इसलिए इन्हें हेडलेस Pi में न चलाएँ: न `oferta`, न `auto-pipeline` (जो उसी रन में PDF भी बनाता है), न बैच, न `cover`, न `pdf`। इनके लिए वेब UI में Claude Code चुनें, जिसकी हर-टूल deny सूचियाँ हर वर्कर की अनुमति से मेल खाती हैं, या कोई इंटरैक्टिव `pi` सत्र इस्तेमाल करें जिस पर आपकी नज़र हो। Pi 0.79.0 अविश्वसनीय फ़ोल्डर में `AGENTS.md` लोड नहीं करता, और Pi 0.54.0 से 0.78.x तक बिना पूछे प्रोजेक्ट एक्सटेंशन चलाते हैं, इसलिए Pi को अपडेट करें ([docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md))।
 
 ### स्टैंडअलोन Gemini API स्क्रिप्ट (CLI इंस्टॉल की ज़रूरत नहीं)
 
@@ -467,7 +491,7 @@ npm run gemini:eval -- "JD text here"
 
 ## Pre-configured Portals
 
-स्कैनर **100+ कंपनियों** के साथ आता है जो स्कैन के लिए तैयार हैं और प्रमुख जॉब बोर्ड्स पर **35+ सर्च क्वेरी** के साथ। `templates/portals.example.yml` को `portals.yml` में कॉपी करें और अपनी जोड़ें:
+career-ops **50,000+ कंपनियों** की रजिस्ट्री के साथ आता है। career-ops Map (ऑप्ट-इन) आपके लिए उनकी जॉब पोस्टिंग खोजता है; `employers-pick` से उनमें से किसी को भी अपनी सूची में जोड़ें। आपकी सूची **180+ कंपनियों** और प्रमुख जॉब बोर्ड्स पर **40+ सर्च क्वेरी** से शुरू होती है। `templates/portals.example.yml` को `portals.yml` में कॉपी करें और अपनी जोड़ें:
 
 **AI Labs:** Anthropic, OpenAI, Mistral, Cohere, LangChain, Pinecone
 **Voice AI:** ElevenLabs, PolyAI, Parloa, Hume AI, Deepgram, Vapi, Bland AI
@@ -580,7 +604,7 @@ Go डैशबोर्ड TUI, Node.js स्क्रिप्ट और AI �
 - **डेटा**: Markdown तालिकाएँ + YAML कॉन्फ़िग + TSV बैच फ़ाइलें
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -651,7 +675,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 
 **career-ops एक लोकल, ओपन सोर्स टूल है, होस्टेड सेवा नहीं।** इस सॉफ़्टवेयर का इस्तेमाल करके आप स्वीकार करते हैं:
 
-1. **आपका डेटा आपके नियंत्रण में है।** आपका CV, संपर्क जानकारी और व्यक्तिगत डेटा आपकी मशीन पर रहता है और सीधे आपके चुने हुए AI प्रोवाइडर (Anthropic, OpenAI आदि) को भेजा जाता है। हम आपका कोई डेटा इकट्ठा, संग्रहित या एक्सेस नहीं करते।
+1. **आपका डेटा आपके नियंत्रण में है।** आपका CV, संपर्क जानकारी और व्यक्तिगत डेटा आपकी मशीन पर रहता है और सीधे आपके चुने हुए AI प्रोवाइडर (Anthropic, OpenAI आदि) और उन नियोक्ताओं को भेजा जाता है जिनके पास आप आवेदन करते हैं। हम इसे न इकट्ठा करते हैं, न स्टोर करते हैं। अगर आप career-ops Map में खोजना चुनते हैं, तो उसके सर्वर को आपके सर्च फ़िल्टर मिलते हैं, आपका CV कभी नहीं: देखें [आपके कंप्यूटर से क्या बाहर जाता है](#आपके-कंप्यूटर-से-क्या-बाहर-जाता-है)।
 2. **AI आपके नियंत्रण में है।** डिफ़ॉल्ट प्रॉम्प्ट AI को आवेदन अपने आप सबमिट न करने का निर्देश देते हैं, लेकिन AI मॉडल अप्रत्याशित व्यवहार कर सकते हैं। अगर आप प्रॉम्प्ट बदलते हैं या अलग मॉडल इस्तेमाल करते हैं, तो जोखिम आपका है। **सबमिट करने से पहले AI-जनित सामग्री की सटीकता हमेशा जाँचें।**
 3. **तीसरे पक्ष की शर्तों का पालन आप करते हैं।** आपको यह टूल उन करियर पोर्टलों (Greenhouse, Lever, Workday, LinkedIn आदि) की सेवा शर्तों के अनुसार इस्तेमाल करना होगा जिनसे आप जुड़ते हैं। इस टूल का इस्तेमाल नियोक्ताओं को स्पैम करने या ATS सिस्टम पर बोझ डालने के लिए न करें।
 4. **कोई गारंटी नहीं।** मूल्यांकन सिफ़ारिशें हैं, सत्य नहीं। AI मॉडल कौशल या अनुभव गढ़ सकते हैं। रोज़गार के नतीजों, अस्वीकृत आवेदनों, खाता प्रतिबंधों या किसी अन्य परिणाम के लिए लेखक ज़िम्मेदार नहीं हैं।
@@ -661,7 +685,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 ## Contributors
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 जिसने भी कोड, दस्तावेज़, अनुवाद या टेस्ट दिए हैं, वह सब
@@ -676,6 +700,8 @@ career-ops से नौकरी मिली? [अपनी कहानी �
 ब्रांड [Trademark Policy](TRADEMARK.md) से शासित हैं: सामुदायिक उपयोग के लिए
 उदार, व्यावसायिक उत्पाद नामकरण और समर्थन के लिए
 आरक्षित।
+
+कोड MIT के तहत है; [`employers/`](employers/) का डेटा [CC BY 4.0](employers/LICENSE) के तहत है।
 
 ## स्टार इतिहास
 

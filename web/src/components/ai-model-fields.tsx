@@ -118,8 +118,8 @@ export function AiModelFields({ cliId, selection, disabled, onChange }: {
         {cliId === "codex" && (
           <div className="mt-2 space-y-2">
             <p role="status" className="text-xs text-faint">{loadingModels ? "Loading models from your installed Codex CLI…" : catalogWarning || "Models reported by your installed Codex CLI for its current account."}</p>
-            <button type="button" disabled={disabled || loadingModels} onClick={() => setRefresh((value) => value + 1)} className="text-xs text-brand underline disabled:opacity-50">Refresh models</button>
-            {!loadingModels && !catalogWarning && selection.model && !catalog.some((model) => model.id === selection.model) && <p role="alert" className="text-xs text-amber-700 dark:text-amber-300">This model is not listed by your Codex CLI. Choose a listed model or verify access to this custom ID before running.</p>}
+            <button type="button" disabled={disabled || loadingModels} onClick={() => setRefresh((value) => value + 1)} className="text-xs text-brand-text underline disabled:opacity-50">Refresh models</button>
+            {!loadingModels && !catalogWarning && selection.model && !catalog.some((model) => model.id === selection.model) && <p role="alert" className="text-xs text-amber-800 dark:text-amber-300">This model is not listed by your Codex CLI. Choose a listed model or verify access to this custom ID before running.</p>}
           </div>
         )}
         {needsModel && <p role="alert" className="mt-2 text-xs text-red-300">Choose a model when selecting an OpenCode provider.</p>}

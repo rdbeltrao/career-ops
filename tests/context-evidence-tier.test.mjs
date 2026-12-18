@@ -38,20 +38,22 @@ const LABEL = 'CANDIDATE CONTEXT (modes/_context.md — the source of truth abou
 
 test('AGENTS.md defines the context rule once: source of truth, every figure is evidence, candidate-facing text may use it', () => {
   const agents = read('AGENTS.md');
-  const boundary = section(agents, '## Source-of-Truth Boundary (CRITICAL)', /\n## /);
+  // AGENTS.md stays inside the Codex context budget, so it points at the full
+  // rule in modes/_context-library.md (#8482).
+  assert.match(agents, /`modes\/_context-library\.md`/, 'AGENTS.md does not point at the context rule');
+  const boundary = read('modes/_context-library.md');
   // The old tier heading is gone; the context file is listed first under Primary.
   assert.ok(!/\*\*Context \(qualitative evidence for the evaluation/.test(boundary), 'the old Context tier heading is still there');
   assert.ok(!/context tier/i.test(boundary), 'the boundary still speaks of a context tier');
-  const primary = section(boundary, '**Primary / user-authored (full trust — the ground truth for facts):**', /\n\*\*Context file\.\*\*/);
+  const primary = section(boundary, '## Context file (primary source)', /\n\*\*Context file\.\*\*/);
   const firstBullet = primary.trim().split('\n')[0];
   assert.match(firstBullet, /^- `modes\/_context\.md` — \*\*the source of truth about the candidate\*\*/, 'modes/_context.md is not the first primary file');
   assert.match(firstBullet, /read FIRST in every mode/);
   assert.match(firstBullet, /`cv\.md` is one tailored rendering of it, never the authority/);
   assert.match(firstBullet, /the context wins and `cv\.md` is the file to fix/);
-  assert.ok(primary.indexOf('`modes/_context.md`') < primary.indexOf('`cv.md` · `article-digest.md`'), 'the context file must come before cv.md');
   // The one definition.
   assert.match(boundary, /^\*\*Context file\.\*\* `modes\/_context\.md` holds the fit profile/m, 'no Context file paragraph');
-  const rule = section(boundary, '**Context file.**', /\n\*\*Derived/);
+  const rule = section(boundary, '**Context file.**', /\n## /);
   assert.match(rule, /This is the one place the context rule is defined; `modes\/_shared\.md`, `modes\/oferta\.md`, `batch\/batch-prompt\.md` and the evaluator scripts point here/);
   // Property 1: every fact, qualitative or quantified, is evidence, cited like cv.md lines.
   assert.match(rule, /Every fact in it, qualitative or quantified/);
@@ -76,12 +78,12 @@ test('AGENTS.md defines the context rule once: source of truth, every figure is 
   assert.match(rule, /The no-fabrication rule and the authorship rule below hold here/);
   assert.match(rule, /attributes it to the candidate in so many words/);
   // The targeting tier still exists, for preferences and interests, and names the context's preference sections.
-  const targeting = section(boundary, '**Targeting / never evidence', /\n`story-bank\.md`/);
+  const targeting = section(boundary, '**Targeting / never evidence', /$(?![\s\S])/);
   assert.match(targeting, /`preferences` and `interests` blocks of `config\/profile\.yml`/);
   assert.match(targeting, /preference, deal-breaker and match-signal sections of `modes\/_context\.md`/);
   assert.match(targeting, /never what the candidate did/);
   // The authorship paragraph counts the context as a full source.
-  assert.match(boundary, /attributed to them in `modes\/_context\.md`, `cv\.md` or `article-digest\.md`\. Tool-of-trade conflation/);
+  assert.match(agents, /unless `modes\/_context\.md`, `cv\.md` or `article-digest\.md` attributes it to them/);
   assert.ok(!/for the evaluation only, in `modes\/_context\.md`/.test(boundary), 'authorship still limits the context file to the evaluation');
 });
 
@@ -179,8 +181,9 @@ test('the router, the web prompt and the batch runner read the context through n
   assert.match(runner, /context-evidence\.mjs not found — pasting modes\/_context\.md directly, without its notice/, 'the runner must degrade with a line, never fail');
   assert.match(runner, /it is the source of truth about the candidate/);
   assert.ok(!/pasted number-masked/.test(runner), 'batch-runner.sh still says the context is pasted number-masked');
-  const agents = read('AGENTS.md');
-  assert.match(agents, /^\| `context-evidence\.mjs` \|/m, 'AGENTS.md scripts table has no row for context-evidence.mjs');
+  // The scripts table moved out of AGENTS.md into modes/_files.md.
+  const agents = read('modes/_files.md');
+  assert.match(agents, /^\| `context-evidence\.mjs` \|/m, 'modes/_files.md scripts table has no row for context-evidence.mjs');
   const row = agents.split('\n').find((l) => l.startsWith('| `context-evidence.mjs` |')) ?? '';
   assert.match(row, /as written, under a one-line notice \(`CONTEXT_NOTICE` in `lib\/context-evidence\.mjs`\)/);
   assert.match(row, /Masking every quantity as `\[n\]` is opt-in \(`--mask`, or `CAREER_OPS_MASK_CONTEXT=1`/);

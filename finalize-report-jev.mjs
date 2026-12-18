@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /** Batch-owned JEV receipts and deterministic report finalization. */
-import { readFileSync, writeFileSync, renameSync, rmSync, readdirSync, lstatSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, readdirSync, lstatSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { postingKey } from './url-key.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { stampReportJev, validateJevReceipt } from './lib/report-jev-write.mjs';
+import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 
 function atomicWrite(file, text) {
   const temp = join(dirname(file), `.${randomUUID()}.tmp`);
-  try { writeFileSync(temp, text, { mode: 0o600, flag: 'wx' }); renameSync(temp, file); }
+  try { writeFileSync(temp, text, { mode: 0o600, flag: 'wx' }); renameSyncWithRetry(temp, file); }
   finally { rmSync(temp, { force: true }); }
 }
 

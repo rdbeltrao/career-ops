@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const { knownKeysFromExample, EXAMPLE_PATH } = await import(pathToFileURL(join(ROOT, 'validate-profile.mjs')).href);
@@ -137,7 +138,7 @@ test('CLI: --section dq prints only the Hard DQ section, from --profile and --to
   const bad = spawnSync(process.execPath, [join(ROOT, 'render-context.mjs'), '--profile', profile, '--section', 'nope'], {
     cwd: ROOT, encoding: 'utf-8', timeout: 30_000,
   });
-  assert.notEqual(bad.status, 0, 'an unknown --section must be a usage error');
+  assert.ok(exitedNonZero(bad), describeSpawn(bad, 'an unknown --section must be a usage error'));
 
   const missing = spawnSync(process.execPath, [join(ROOT, 'render-context.mjs'), '--profile', join(dir, 'absent.yml')], {
     cwd: ROOT, encoding: 'utf-8', timeout: 30_000,

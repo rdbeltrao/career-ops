@@ -9,6 +9,7 @@ import { buildSystemPrompt } from '../openrouter-runner.mjs';
 import { loadContextText } from '../jev-score.mjs';
 import { buildBudgetedPrompt } from '../lib/context-budget.mjs';
 import { getBash } from './helpers.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const IDS = ['1', '2', '3', '4'].map((digit) => digit.repeat(32));
@@ -41,7 +42,7 @@ globalThis.fetch = async (url, options = {}) => {
  const body = JSON.parse(options.body || '{}');
  let reply;
  if (address.includes('generateContent')) { writeFileSync(${JSON.stringify(capture)}, JSON.stringify(body.systemInstruction)); reply = {candidates:[{content:{role:'model',parts:[{text:${JSON.stringify(response)}}]},finishReason:'STOP'}],usageMetadata:{promptTokenCount:1,candidatesTokenCount:1,totalTokenCount:2}}; }
- else if (address.endsWith('/api/chat')) { writeFileSync(${JSON.stringify(capture)}, JSON.stringify(body.messages.find(m=>m.role==='system').content)); reply = {message:{role:'assistant',content:${JSON.stringify(response)}},prompt_eval_count:1,eval_count:1}; }
+ else if (address.endsWith('/api/chat')) { writeFileSync(${JSON.stringify(capture)}, JSON.stringify(body.messages.find(m=>m.role==='system').content)); reply = {message:{role:'assistant',content:${JSON.stringify(response)}},prompt_eval_count:1,eval_count:1,done:true,done_reason:'stop'}; }
  else throw new Error('Unexpected network request blocked by fixture: ' + address);
  return new Response(JSON.stringify(reply), {status:200,headers:{'content-type':'application/json'}});
 };`);
@@ -67,7 +68,8 @@ function captureBatch(t, fx, { cli = 'claude' } = {}) {
   const captured = join(checkout, 'captured-prompt.md');
   writeFileSync(join(bin, 'claude'), '#!/usr/bin/env bash\nprev=""\nfor arg in "$@"; do\n if [[ "$prev" == "--append-system-prompt-file" ]]; then cp "$arg" "$CAPTURE_PROMPT"; fi\n prev="$arg"\ndone\nexit 1\n');
   for (const name of ['gemini', 'opencode', 'qwen', 'grok']) {
-    writeFileSync(join(bin, name), '#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$CAPTURE_PROMPT.args"\ncat > "$CAPTURE_PROMPT"\nexit 1\n');
+    // The runner names a task file in a short prompt argument; the fake copies that file.
+    writeFileSync(join(bin, name), '#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$CAPTURE_PROMPT.args"\nf=$(printf "%s\\n" "$@" | sed -n \'s/.*in the file "\\([^"]*\\)".*/\\1/p\' | head -1)\n[ -n "$f" ] && cp "$f" "$CAPTURE_PROMPT"\nexit 1\n');
     chmodSync(join(bin, name), 0o755);
   }
   chmodSync(join(bin, 'curl'), 0o755);
@@ -97,7 +99,7 @@ test('OpenRouter reads the latest library and fails closed without making model 
   assert.doesNotMatch(result.stdout, new RegExp(STALE));
   rmSync(fx.body);
   const broken = run();
-  assert.notEqual(broken.status, 0);
+  assert.ok(exitedNonZero(broken), describeSpawn(broken, 'broken exits non-zero'));
   assert.doesNotMatch(broken.stdout, new RegExp(STALE));
 });
 
@@ -141,7 +143,7 @@ for (const engine of ['gemini', 'ollama']) {
     const fx = fixture(t);
     rmSync(fx.body);
     const result = captureEvaluator(t, engine, fx);
-    assert.notEqual(result.status, 0);
+    assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
     assert.equal(result.prompt, null, 'invalid Context must never reach a model request');
   });
 }
@@ -149,7 +151,7 @@ for (const engine of ['gemini', 'ollama']) {
 test('Ollama refuses an oversized Context instead of silently truncating it', (t) => {
   const fx = fixture(t, { legacy: false });
   const result = captureEvaluator(t, 'ollama', fx, { OLLAMA_NUM_CTX: '1024' });
-  assert.notEqual(result.status, 0);
+  assert.ok(exitedNonZero(result), describeSpawn(result, 'result exits non-zero'));
   assert.equal(result.prompt, null);
   assert.match(result.stderr, /Context library exceeds this model’s prompt budget/);
 });
@@ -182,7 +184,7 @@ test('batch rejects a dangling library directory symlink instead of loading lega
 });
 
 for (const cli of ['gemini', 'opencode']) {
-  test(`batch sends large Context through stdin to ${cli} with complete tail`, { skip: !getBash() }, (t) => {
+  test(`batch hands large Context to ${cli} through a task file with complete tail`, { skip: !getBash() }, (t) => {
     const fx = fixture(t, { legacy: false });
     writeFileSync(fx.body, `${'Fictional source sentence. '.repeat(6000)}\n${MARKER}`);
     const result = captureBatch(t, fx, { cli });
@@ -193,11 +195,10 @@ for (const cli of ['gemini', 'opencode']) {
   });
 }
 
-test('batch explains unsupported large-prompt transport without launching Qwen', { skip: !getBash() }, (t) => {
+test('batch hands large Context to qwen through a task file instead of the command line', { skip: !getBash() }, (t) => {
   const fx = fixture(t, { legacy: false });
-  writeFileSync(fx.body, 'Fictional source sentence. '.repeat(6000));
+  writeFileSync(fx.body, `${'Fictional source sentence. '.repeat(6000)}\n${MARKER}`);
   const result = captureBatch(t, fx, { cli: 'qwen' });
-  assert.equal(result.prompt, null);
-  assert.match(result.stdout + result.stderr, /too large.*qwen|qwen.*too large/i);
-  assert.match(result.stdout + result.stderr, /claude|gemini|opencode/);
+  assert.ok(result.prompt?.includes(MARKER), `${result.stdout}\n${result.stderr}`);
+  assert.ok(Buffer.byteLength(result.args) < 1024, 'large Context must never travel in command arguments');
 });

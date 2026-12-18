@@ -16,6 +16,7 @@
   <a href="README.ru.md">Русский</a> |
   <a href="README.pl.md">Polski</a> |
   <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
   <a href="README.ta.md">தமிழ்</a> |
   <a href="README.ar.md">العربية</a> |
   <a href="README.hi.md">हिन्दी</a> |
@@ -24,9 +25,24 @@
   <a href="README.id.md">Bahasa Indonesia</a>
 </p>
 
+<details>
+<summary><strong>2.0 の新機能 · career-ops Map。</strong>スキャンで、数万社の何百万件もの求人を検索できるようになりました。<em>動画を見る（33&nbsp;秒）</em></summary>
+<br>
+
+https://github.com/user-attachments/assets/17bd24de-0932-47be-be72-7e9a58c996d4
+
+<p align="center">
+<strong>みんなで一緒に探す。</strong>Map は、誰でも企業を追加できる<a href="employers/">レジストリ</a>から作られています。追加は<a href="https://career-ops.org/map">Web から</a>でも<a href="employers/README.md">プルリクエストで</a>もできます。どの企業も、追加される前に確認されます。<br>
+<strong>トークンを節約。</strong>Map の求人は、エージェントによる Web 検索ではなく、スキャンスクリプトを通じて&nbsp;届きます。<br>
+<strong>あなたの履歴書が&nbsp;Map&nbsp;に送られることはありません。</strong>
+</p>
+
+<p align="center">入手方法：<a href="#クイックスタート">下記の手順で career-ops をインストール</a>し、最初のスキャンで聞かれたら「はい」と答えてください。 · <a href="https://career-ops.org/map">ブラウザで&nbsp;Map&nbsp;を見る</a></p>
+</details>
+
 <!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
 
-<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;作成者: <a href="https://github.com/santifer"><strong>@santifer</strong></a></p>
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;作成者: <a href="https://github.com/santifer"><strong>@santifer</strong></a>、&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ja.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ja.md#builders">900+ のコントリビューター</a>と共に</p>
 
 <p align="center">
 <strong>何か月も履歴書を送り続けて、返&#8288;事&#8288;は&#8288;沈&#8288;黙。</strong><br>
@@ -60,10 +76,11 @@
 </p>
 
 <p align="center"><a href="#あなたの番">求人ひとつで試す&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">ス&#8288;ト&#8288;ー&#8288;リ&#8288;ー&#8288;の&#8288;全&#8288;文&#8288;を&#8288;読&#8288;む&nbsp;→</a></p>
+<p align="center"><sub>ターミナルは使いたくないですか？ <a href="https://career-ops.org/waitlist?ref=readme-ja">Web版のウェイトリストに登録する&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcareer-ops-hq%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20on%20the%20record&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="Hired with career-ops: public stories on the record"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">私の後に来た人たちが、どうやって採用されたかを書き残してくれた。</p>
 
@@ -124,11 +141,13 @@ npx @santifer/career-ops init
 
 採用は勝手には直らない。それをくぐり抜けている人たちなら直せる。そして彼らはもう同じ部屋にいて、メモを見せ合い、互いのセットアップを直している。
 
+<a id="builders"></a>
+
 <p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=ja" alt="コントリビューターの GitHub アバターが 2026年4月 から参加順に埋まっていくアニメーションの壁。次のマスは空けてある。" width="100%"></a></p>
 
 [修正はここで書かれる](CONTRIBUTING.md)。クラブではなく、部屋。**一緒に作ろう。**
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord：career-ops サーバーのメンバー数（ライブ）"></a></p>
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord：career-ops サーバーのメンバー数（ライブ）"></a></p>
 
 ## スポンサー
 
@@ -150,7 +169,7 @@ career-ops は求職者にとって永久に無料。以下の企業がこのプ
 - **あなた向きではない？** あなたの本当の履歴書に照らして求人を採点し、合わなければ見送れと言う。無視することもできる。
 - **応募する価値がある？** 履歴書、カバーレター、回答の下書きを作る。読むのはあなた。送るのもあなた。
 - **誰に話せばいい？** その人を見つけ、メッセージの下書きを作る。送ることは決してない。
-- **データはどこへ行く？** すべての応募はあなたのマシンに残る。私たちのところには何もアップロードされない。
+- **データはどこへ行く？** あなたの履歴書があなたのマシンの外に出ることはありません。例外は、あなたが選んだ AI プロバイダーと、あなたが応募する企業だけです。あなたの「はい」なしに、あなたについての情報が共有されることはありません。詳細は [あなたのコンピューターから出ていくもの](#あなたのコンピューターから出ていくもの) に。
 - **何を学ぶべき？** 不採用が続いた後に、足りないものを名指しする。
 
 最初の数回は粗い。まだあなたを知らないから。話しかけてほしい：あなたの履歴書、望むこと、断ること。リクルーターの最初の一週間だと思ってほしい。
@@ -161,10 +180,32 @@ career-ops は求職者にとって永久に無料。以下の企業がこのプ
 
 - **応募を自動で送信すること。** すべての項目の回答の下書きは作る。確認して送信ボタンを押すのはあなた。スクリプトは決して POST しない（`prepare-application.mjs`）。
 - **メールを送る。** 下書きのみ。このコードベースにメール送信の仕組みはどこにもありません。
-- **外部に送信する。** テレメトリなし、こちらのバックエンドなし。あなたの履歴書は、あなたのマシンから自分で選んだ AI プロバイダーへ行くだけで、他のどこにも行きません。唯一の公開台帳はこのリポジトリ、`HIRED.md` とその issue です。
+- **あなたの「はい」なしに、あなたについて何かを共有する。** あなたの履歴書とプロフィールは、あなたのマシンから、自分で選んだ AI プロバイダーと応募先の企業へ行くだけで、他のどこにも行きません。共有マップで検索するかどうかはあなたが選びます：最初に確認し、送るのは検索フィルターだけで、`index: off` でオフにできます。唯一の公開台帳はこのリポジトリ、`HIRED.md` とその issue です。
 - **4.0/5 未満の求人に応募させる。** 応募しないよう伝えます。無視することはできますが、その旨を伝えます。
 
 履歴書を言い換えることはあっても、でっち上げることは決してあってはならない。あなたの履歴書にも `article-digest.md` にもない数字や事実を含む PDF はコードのチェックで止まりますが、言い換えの一つひとつまではまだ判断できません。送る前にすべての履歴書を読んでください。詳細は [FAQ](#faq) に。
+
+## career-ops Map
+
+誰が採用しているかの共有マップ。仕事を探している人たちが作っています。数万社の求人ボードから集めた何百万件もの求人。どの求人も元の掲載ページにリンクしています。無料、アカウント不要。
+
+- **みんなで一緒に探す。** 初めてスキャンするとき、career-ops はこう尋ねます：「career-ops Map でも検索しますか？送られるのは検索フィルターだけで、履歴書は決して送られません。」Map を使うと、スキャンはあなたのリストにある企業の外まで探します。[あなたのコンピューターから出ていくもの](#あなたのコンピューターから出ていくもの) を参照。
+- **トークンを節約。** Map の求人は、エージェントによる Web 検索ではなく、スキャンスクリプトを通じて届きます。
+- **自分のリストに入れる企業を選ぶ。** `node employers-pick.mjs --name telefonica` は、career-ops に付属するレジストリから一致する求人ボードを表示します。`--write` を付けると、それらを `portals.yml` に追加します。ネットワークも AI も使いません。
+- **オープンなレジストリから作られている。** Map は、誰でも企業を追加できる[レジストリ](employers/)から作られています。追加は[Web から](https://career-ops.org/map)でも[プルリクエストで](employers/README.md)もできます。どの企業も、追加される前に確認されます。
+
+[career-ops.org/map](https://career-ops.org/map) で見られます。
+
+## あなたのコンピューターから出ていくもの
+
+- **あなたが選んだ AI プロバイダーへ：** 読ませたものすべて。履歴書も含みます。そのプロバイダーのプライバシーポリシーが適用されます。
+- **共有マップへ（「はい」と答えた場合のみ）：** career-ops は初めてマップを検索する前に確認します（または、あなたが `index: on` を設定します）。その後、スキャンのたびに検索フィルターを送ります：タイトルフィルターの語句と、設定していれば勤務形態、雇用形態、国、それに検索開始日です。履歴書、プロフィール、応募内容は決して送りません。サーバーは検索の文面を保存しません。利用制限を適用するため、毎日変わるランダムなフィンガープリントのもとでアドレスごとのリクエスト数を数えます。その数は毎日削除されます。マップを使っている場合、`doctor` はサーバーが稼働しているかも確認します。やめるには `index: off` を設定してください。`node scan.mjs --index-debug` を実行すると、正確なリクエストを送らずに表示します。
+- **career-ops.org へ（企業を共有する場合のみ）：** Map を使ったスキャンの後、career-ops は、あなたが追っていてまだレジストリにない求人ボードを共有するかどうか尋ねることがあります（多くても月に一度）。「はい」と答えると、まず各ボードのページを 1 つ読んで求人が載っているかを確認し、それから各ボードのアドレスを career-ops.org に送ります。それ以外は何も送りません：名前も履歴書も検索内容も。どの Web サイトとも同じく、接続時にはあなたの IP アドレスが見えます。うまくいかない場合は、代わりに公開のプルリクエストを開けます：その場合、あなたのユーザー名は追加した企業と並んで公開され、コミットにはあなたの GitHub アカウントが使う名前とメールアドレスが含まれます。[Share a company you know](employers/README.md#share-a-company-you-know) を参照。
+- **応募するとき：** 企業のフォームに入力した内容は、その企業に送られます。送信ボタンを押すのはあなたです。
+- **求人ボードやその他のサービスへ：** あなたが頼んだことに必要なリクエストを、あなたのマシンから直接送ります。有効にしたプラグインも含みます。Web アプリは企業のロゴを Google から取得します：Google は、career-ops がその企業について持っている、または推測したドメイン（複数試すこともあります）と、どのリクエストとも同じくあなたの IP アドレスを受け取ります。また、新しいバージョンがあるかを GitHub に問い合わせ、インストールすると npm からパッケージを、Playwright 用のブラウザをダウンロードします。開発モードでは、Next.js も自身の最新バージョンを npm に確認します。
+- **私たちへは、それ以外に何も。** ツールにアナリティクスはなく、アカウントもありません。career-ops.org のリンクを開いた場合、それは通常の Web 訪問で、サイトには独自のアナリティクスがあります。
+
+サーバーの運営者と、何をどれだけの期間保存するか：[プライバシー通知](https://career-ops.org/privacy#index-server)。
 
 ## 機能
 
@@ -186,7 +227,7 @@ career-ops は求職者にとって永久に無料。以下の企業がこのプ
 | **面接ストーリーバンク** | 評価をまたいで STAR+Reflection のストーリーを蓄積：実際に受ける行動面接の質問に合わせて調整できる 5〜10 本のマスターストーリー                            |
 | **交渉スクリプト**       | 給与交渉のフレームワーク、地域差による減額への反論、競合オファーの活用                                                                     |
 | **応募メールの下書き**   | レポートまたは貼り付けた求人票から、リクルーター向け・紹介向け・コールド応募向けの正式なメールを作成。件名、添付チェックリスト、根拠付きの適合ポイント、プロフィール由来の連絡先ブロック付き。下書きのみ：career-ops は決して送信・提出・クリックしません。 |
-| **ポータルスキャナー**   | 100 社以上を事前設定（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ Ashby、Greenhouse、Lever、Wellfound を横断するカスタム Web 検索クエリ |
+| **ポータルスキャナー**   | 50,000 社以上のレジストリ付き：career-ops Map（オプトイン）がそれらの企業の求人をあなたの代わりに検索し、`employers-pick` でそのどれでも自分のリストに追加できます。リストは最初から 180 社以上を事前設定（Anthropic、OpenAI、ElevenLabs、Retool、n8n…）+ Ashby、Greenhouse、Lever、Wellfound を横断するカスタム Web 検索クエリ |
 | **資金調達企業の発見**   | レビュー優先の `company:funded` コマンドが、構造化された公開フィードから最近資金調達した企業とソース診断を表示。あなたのデータは編集しません |
 | **バッチ処理**           | ヘッドレス CLI ワーカー（`claude -p` / `opencode run`）による並列評価                                                                     |
 | **ダッシュボード TUI**   | パイプラインを閲覧・フィルタ・ソートするターミナル UI                                                                                     |
@@ -197,6 +238,10 @@ career-ops は求職者にとって永久に無料。以下の企業がこのプ
 | **プラグインシステム**   | オプトインの連携（Gmail、Notion、Apify + コミュニティレジストリ）、デフォルトでは無効。[docs/PLUGINS.md](docs/PLUGINS.md) を参照            |
 
 </details>
+
+## 仕組み
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
 
 ## クイックスタート
 
@@ -242,13 +287,8 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Update my profile with this CV I'm pasting"
 
 # 3. Start using
-# Paste a job URL or JD text to trigger auto-pipeline
-# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
-# In Codex, ask for the same mode in plain language, e.g.:
-# "Run the career-ops scan mode"
-# "Run the career-ops pipeline mode for data/pipeline.md"
-# "Run the career-ops pdf mode for the latest evaluated role"
-# "Run the career-ops tracker mode and summarize the current statuses"
+# 求人の URL または説明文を貼り付けると auto-pipeline が起動します。
+# それ以外のモードと、お使いの CLI での呼び出し方は、下の「使い方」を参照してください。
 ```
 
 </details>
@@ -265,209 +305,135 @@ npm i -g @santifer/career-ops
 - `npx @santifer/career-ops init`：初回利用に最適。専用のプロジェクトフォルダを作ります。
 - `npm i -g @santifer/career-ops`：`npx` 形式より `career-ops init` と打ちたい場合に。ほかのコマンドは増えません。
 
+### そのほかの実行方法
+
+- **任意のフォルダから、Claude Code プラグインとして：** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md)。
+- **AI CLI なしで：** スタンドアロンの Gemini、Ollama、OpenAI 互換スクリプトが、求人票を単独で評価します。[docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval) を参照してください。
+
 > **このシステムは、あなたの AI コーディング CLI 自身がカスタマイズするように設計されています。** モード、アーキタイプ、スコアの重み、交渉スクリプト：変えてほしいと頼むだけです。CLI は自分が使っているファイルをそのまま読むので、何を編集すべきか正確に分かっています。
 
 完全なセットアップガイドは [docs/SETUP.md](docs/SETUP.md)、カスタムモデルやローカルモデルで career-ops を安く動かす方法は [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md)（Antigravity CLI の無料枠でコストゼロで動かす方法は [docs/FREE_TIER.md](docs/FREE_TIER.md)）、定期スキャンのスケジュールとトークンを使わない選別からショートリストまでのレシピは [docs/AUTOMATION.md](docs/AUTOMATION.md)、ATS 自動入力フローの詳細は [docs/APPLY_AUTOFILL.md](docs/APPLY_AUTOFILL.md)、LinkedIn のつながりエクスポートをファネル内の企業と突き合わせる方法は [docs/LINKEDIN_JOIN.md](docs/LINKEDIN_JOIN.md)、よくあるセットアップの質問への回答は [docs/FAQ.md](docs/FAQ.md) を参照してください（[ストーリーの出所管理がでっち上げの数字を防ぐ仕組み](docs/FAQ.md#why-does-career-ops-refuse-to-use-a-number-from-my-story-bank)も含みます）。設計原則は [ARCHITECTURE.md](ARCHITECTURE.md) に、実行時のフローは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) にあります。
 
 ## 使い方
 
-career-ops は共有のコマンドルーターを使います。スラッシュコマンドを登録する CLI では、次のように見えます：
+求人の URL または説明文を AI CLI に貼り付けます。career-ops は、リンク付きの求人がまだ掲載中かを確認し（貼り付けたテキストには確認できるリンクがありません）、あなたの CV に照らしてスコアを付け、レポートを書き、CV を調整して（既定では PDF）、トラッカーに 1 行追加します。ほとんどの日はこれで足ります。それ以外はすべて、名前を指定して呼び出すモードです。求人を読み取れない場合、パイプラインは止まってテキストの貼り付けかスクリーンショットの共有を求めます。
 
-```
-/career-ops           → 利用できるコマンドをすべて表示
-/career-ops {JD}      → 自動パイプライン：評価 + レポート + PDF + トラッカー（テキストまたは URL を貼り付け）
-/career-ops pipeline  → 受信箱の未処理 URL を処理（data/pipeline.md）
-/career-ops oferta    → 評価のみ、ブロック A〜H（自動 PDF なし）
-/career-ops ofertas   → 複数の求人を比較してランク付け
-/career-ops contacto  → LinkedIn の一手：連絡先を探してメッセージを下書き
-/career-ops deep      → 企業についての詳細リサーチ用プロンプト
-/career-ops interview-prep → 企業別の面接準備ドキュメントを生成
-/career-ops interview    → 対話形式のプロフィール／CV オンボーディング面談
-/career-ops master-profile → マスターキャリアプロフィールをインポート・確認・検証
-/career-ops eu-swe    → CV・応募・面接の前に欧州向け SWE 応募を調整
-/career-ops interview/plan → 今後の面接に向けた時間割型の準備プラン
-/career-ops interview/practice → 練習面接、フィードバック付きで 1 問ずつ
-/career-ops interview/debrief → 面接後の振り返り：ギャップを埋め、次のラウンドを予測
-/career-ops interview-redflag → 入社前に雇用主の警告サインを分析
-/career-ops pdf       → PDF のみ、ATS 最適化 CV
-/career-ops text      → 調整済みマークダウン CV（cv.md を反映、PDF なし）
-/career-ops latex     → CV を LaTeX/Overleaf の .tex にエクスポート
-/career-ops latex-tex → 自分の resume.tex をその場で調整（オプトイン。cv.md がデフォルトのまま）
-/career-ops cover     → カバーレター：求人票の単独貼り付け、または /career-ops cover {slug}
-/career-ops email     → 正式な応募メールの下書き（下書きのみ。送信・提出・クリックは決してしない）
-/career-ops add       → プロジェクト／論文／職務を CV に追加（取得 + プレビュー + 確認）
-/career-ops expand    → プロフィールのリンクから不足しているコンピテンシーを自動発見して追加
-/career-ops training  → コースや資格をノーススターに照らして評価
-/career-ops project   → ポートフォリオ用プロジェクト案を評価
-/career-ops tracker   → 応募状況の概要
-/career-ops agent-inbox → 次のセッション向けのリクエストをキューに追加／消化（data/agent-inbox.md）
-/career-ops apply     → ライブ応募アシスタント（フォームを読み取り、回答を生成）
-/career-ops scan      → ポータルをスキャンして新しい求人を発見
-/career-ops discover  → 企業リストをスキャン可能な ATS ボードに解決し、portals.yml に追記（トークン消費なし）
-/career-ops batch     → 並列ワーカーによるバッチ処理
-/career-ops patterns  → 不採用パターンを分析してターゲティングを改善
-/career-ops offer-prep → 受け取ったオファー／契約書を候補者と一緒に読む：条項の確認 + 弁護士への質問（法的助言ではありません）
-/career-ops titles    → 検索範囲を広げるため CV から隣接する職種名を提案
-/career-ops upskill   → 評価済みレポートからスキルギャップを集計して分析
-/career-ops followup  → フォローアップ間隔のトラッカー：期限超過を表示し、下書きを生成
-/career-ops reply-watch → 雇用主からの返信を分類し、トラッカーの更新を提案
-/career-ops outcome   → 応募結果を記録し、成果物をアーカイブ
-/career-ops calibrate → 参考レポート：あなたの評価スコアは実際の結果を予測しているか？ /outcome のデータを読み、スコアリングは決して変えない
-/career-ops update    → diff プレビュー + 互換性チェック付きで career-ops のシステムファイルを更新
-```
+### モードの呼び出し方
 
-あるいは求人の URL や説明文をそのまま貼るだけでも構いません。career-ops が自動検出して完全なパイプラインを実行します。
+| CLI | `scan` の呼び出し方 |
+| --- | --- |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
+| Pi | `/skill:career-ops scan` |
+| Codex、Qwen、Cursor、その他の対応 CLI | 普通の言葉で：「Run the career-ops scan mode」 |
 
-Codex ではスラッシュコマンドは保証されません。代わりにプロンプトで同じモード名を使うか、`codex exec` から呼び出してください。
+`/career-ops` だけを入力するとコマンドメニューが表示されます（これを使う CLI の場合）。普通の言葉は対応するどの CLI でも使えます。Claude Code のプラグインとして使う場合、コマンドは `/career-ops:career-ops` です。
 
-## 仕組み
+どの CLI も 1 つのルーター `.agents/skills/career-ops/SKILL.md` と同じ `modes/*.md` ファイルを共有しているため、どの CLI でもリクエストは同じように振り分けられます（ブラウザを多用するモードには Playwright ツールも必要です）。Codex ではスラッシュコマンドは保証されません。普通の言葉で頼むか、`codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` でプロンプトを 1 つヘッドレス実行してください（[docs/CODEX.md](docs/CODEX.md)）。対応する各 CLI での実行方法、ヘッドレスコマンドがある CLI のそのコマンド、CLI ごとのセットアップ上の注意は [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md) にあります。
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+### 日常的に使うコマンド
 
-## Antigravity CLI 連携
+| コマンド | できること |
+| --- | --- |
+| *URL または求人票を貼り付ける* | フルパイプライン：掲載確認（URL のみ）、A-G 評価（高スコア時は H も）、レポート、調整済み CV（既定では PDF）、トラッカー行 |
+| `scan` | ポータルをスキャンして新しい求人を見つけ、受信箱（`data/pipeline.md`）に追加する |
+| `pipeline` | 受信箱で待っている URL を順に処理する（standard と premium の階層では、明らかに合わないものを飛ばすことがある） |
+| `apply` | 応募フォームをあなたと一緒に項目ごとに入力する。送信の手前で止まる |
+| `tracker` | 各応募の状況 |
+| `followup` | フォローアップの時期が来ている応募と、その下書き |
 
-career-ops は Claude Code や OpenCode と同じように、Antigravity CLI をネイティブにサポートしています。すべてのスラッシュコマンドは共有スキルのエントリポイント経由で使え、同じ `modes/*.md` の評価ロジックを使います。
+<details>
+<summary><b>すべてのコマンド（求職の段階別）</b></summary>
 
-Google は一般ユーザー向けの Gemini CLI アクセスを Antigravity CLI に移行しました。`GEMINI.md` は今では何もしない互換性ガードで、Antigravity が `AGENTS.md` と `GEMINI.md` の両方を読んだときにプロジェクトの指示を二重に読み込まないようにしています。
+`oferta`、`ofertas`、`contacto` は元のスペイン語の名前のままです（オファー、複数のオファー、連絡先の意味）。
 
-### ネイティブ Antigravity CLI
+**求人を探す**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-agy
+| コマンド | できること |
+| --- | --- |
+| [`scan`](modes/scan.md) | ポータルをスキャンして新しい求人を発見 |
+| [`discover`](modes/discover.md) | 企業名のリストをスキャン可能な ATS ボードに解決します。既定ではプレビューのみで、`--write` を付けたときだけ `portals.yml` に追加します（トークン不要） |
+| [`pipeline`](modes/pipeline.md) | 受信箱（`data/pipeline.md`）の未処理 URL を処理 |
+| [`triage`](modes/triage.md) | フル評価の前に、`modes/_brief.md` に基づいて応募する・しないを素早くふるい分ける（ファイルは書き込まない） |
+| [`batch`](modes/batch.md) | ヘッドレスワーカーで多数の求人を評価（Claude では並列、他の CLI では 1 件ずつ） |
+| [`titles`](modes/titles.md) | CV から近い職種名を提案して、探す範囲を広げる |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
+**求人を評価する**
 
-スキルはオープン標準に従って `.agents/skills/career-ops/SKILL.md` に定義され、サポートされる各 CLI（例：`.claude/`、`.qwen/`、`.antigravitycli/`、`.grok/`）にシンボリックリンクまたは参照されています。 Cursor は `.agents/skills/` 内の共有スキルを自動的に検出します。
+| コマンド | できること |
+| --- | --- |
+| *URL または求人票を貼り付ける* | [Auto-pipeline](modes/auto-pipeline.md)：評価 + レポート + 調整済み CV（既定では PDF） + トラッカー登録 |
+| [`oferta`](modes/oferta.md) | 評価のみ、ブロック A〜G、高スコア時は H も（PDF なし） |
+| [`ofertas`](modes/ofertas.md) | 複数の求人を比較してランク付け |
+| [`deep`](modes/deep.md) | 企業についての詳細リサーチ用プロンプト |
+| [`eu-swe`](modes/regional/eu-swe.md) | CV・応募・面接の前に、ヨーロッパのソフトウェアエンジニアリング職への応募を調整 |
 
-## Codex 連携
+**応募する**
 
-career-ops は同じ共有ルーター経由で Codex をサポートしますが、スラッシュコマンドを自動登録する CLI とは呼び出し方が異なります。完全なガイドは [docs/CODEX.md](docs/CODEX.md) を参照してください。
+| コマンド | できること |
+| --- | --- |
+| [`pdf`](modes/pdf.md) | ATS 最適化 CV を PDF で出力 |
+| [`ats`](modes/ats.md) | 生成した CV の ATS 適合性チェック：スコアと修正できる問題点 |
+| [`text`](modes/text.md) | 調整済み CV を markdown で出力（`cv.md` を反映、PDF なし） |
+| [`latex`](modes/latex.md) | CV を LaTeX/Overleaf の `.tex` としてエクスポート |
+| [`latex-tex`](modes/latex-tex.md) | 自分の `resume.tex` をその場で調整（オプトイン。既定は引き続き `cv.md`） |
+| [`cover`](modes/cover.md) | 貼り付けた求人票または評価済みレポートからカバーレターを作成（`cover {slug}`） |
+| [`email`](modes/email.md) | 正式な応募メールの下書き。下書きのみ：送信・提出・クリックは一切しない |
+| [`contacto`](modes/contacto.md) | 採用担当者、リクルーター、同僚を探して、LinkedIn メッセージを下書き |
+| [`apply`](modes/apply.md) | ライブ応募アシスタント（このチェックアウトから Playwright を使用）。送信はしない |
 
-### 対話型 Codex
+**面接**
 
-```bash
-cd career-ops
-codex
-```
+| コマンド | できること |
+| --- | --- |
+| [`interview-prep`](modes/interview-prep.md) | 企業ごとの面接準備ドキュメント |
+| [`interview/plan`](modes/interview/plan.md) | 近く予定されている面接のための、時間を区切った準備プラン |
+| [`interview/practice`](modes/interview/practice.md) | 1 問ずつフィードバック付きで行う模擬面接 |
+| [`interview/debrief`](modes/interview/debrief.md) | 面接後の振り返り：不足を埋め、次の選考を予測 |
+| [`interview-redflag`](modes/interview-redflag.md) | 入社前に、雇用主の警戒すべきサインを分析 |
 
-Codex ではスラッシュコマンドは保証されません。`/career-ops` が使えない場合は、Codex に自然言語でモードを直接実行するよう頼んでください：
+**応募したあと**
 
-```text
-Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
-Run the career-ops scan mode and summarize new matches.
-Run the career-ops pipeline mode for data/pipeline.md.
-Run the career-ops pdf mode for the latest evaluated role.
-Run the career-ops tracker mode and summarize the current statuses.
-```
+| コマンド | できること |
+| --- | --- |
+| [`tracker`](modes/tracker.md) | 応募状況の概要 |
+| [`followup`](modes/followup.md) | フォローアップ間隔：期限超過の応募を表示し、下書きを生成 |
+| [`reply-watch`](modes/reply-watch.md) | 雇用主からの返信を分類し、トラッカーの更新を提案 |
+| [`outcome`](modes/outcome.md) | 応募の結果を記録し、成果物をアーカイブ |
+| [`offer-prep`](modes/offer-prep.md) | 受け取ったオファーや契約書をあなたと一緒に読む：条項の確認と弁護士への質問（法的助言ではありません） |
 
-### ワンショット Codex（`codex exec`）
+**プロフィールと CV**
 
-```bash
-codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-codex exec "Run career-ops scan mode in this repo and summarize new matches."
-codex exec "Run career-ops pipeline mode for data/pipeline.md."
-codex exec "Run career-ops pdf mode for the latest evaluated role."
-codex exec "Run career-ops tracker mode and summarize the current statuses."
-```
+| コマンド | できること |
+| --- | --- |
+| [`interview`](modes/interview.md) | プロフィール設定：あなたの経験についての対話形式のインタビューで、CV とプロフィールを作成（面接の練習ではありません） |
+| [`intake`](modes/intake.md) | `documents/` 内のファイル（マスター CV、LinkedIn エクスポート）からプロフィールを作成・充実させる。確認なしには何も書き込まない |
+| [`master-profile`](modes/master-profile.md) | Master Career Profile をインポート・レビュー・検証し、選んだ事実を CV の箇条書きとして準備 |
+| [`add`](modes/add.md) | プロジェクト、論文、職務を CV に追加（取得、プレビュー、確認） |
+| [`expand`](modes/expand.md) | プロフィールのリンクから、CV に足りないコンピテンシーを発見 |
+| [`retro`](modes/retro.md) | このセッションを振り返り、教えた内容をルールとして残す（承認したものだけを書き込む） |
 
-## Grok Build CLI 連携
+**ターゲティングを改善する**
 
-career-ops は Claude Code や OpenCode と同じように、Grok Build CLI をネイティブにサポートしています。`AGENTS.md` がプロジェクトルールとして自動読み込みされ、すべてのスラッシュコマンドは共有スキルのエントリポイント経由で使えます。
+| コマンド | できること |
+| --- | --- |
+| [`patterns`](modes/patterns.md) | 不採用のパターンを分析してターゲティングを改善 |
+| [`calibrate`](modes/calibrate.md) | 評価スコアが実際の結果を予測できているかを確認。参考情報のみ：スコアリングは変更しない |
+| [`upskill`](modes/upskill.md) | 評価済みレポート全体のスキルギャップ分析 |
+| [`training`](modes/training.md) | コースや資格をノーススターに照らして評価 |
+| [`project`](modes/project.md) | ポートフォリオ用プロジェクトのアイデアを評価 |
 
-### ネイティブ Grok Build CLI
+**システム**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-grok
+| コマンド | できること |
+| --- | --- |
+| [`agent-inbox`](modes/agent-inbox.md) | 次のセッションへの依頼をキューに入れ、そのときに処理する（`data/agent-inbox.md`）。`inbox` でも動作 |
+| [`update`](modes/update.md) | career-ops のシステムファイルを更新（差分プレビューと互換性チェック付き） |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
-
-ヘッドレスのバッチワーカーには `grok -p "prompt"` を使います（ツール実行を自動承認するには `--yolo` を追加）。
-
-## Pi 連携
-
-career-ops は [Pi](https://github.com/earendil-works/pi) をネイティブにサポートしており、メンテナンスの必要なラッパーファイルはありません：Pi はリポジトリのルートにある `AGENTS.md` をプロジェクトのコンテキストとして読み込み、`.agents/skills/career-ops/SKILL.md` の共有スキルを自分で見つけます。ルーターは `/skill:career-ops` として使えます。
-
-### ネイティブ Pi
-
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-pi
-
-# 2. Use the shared skill with subcommands:
-/skill:career-ops "Senior AI Engineer at Anthropic..."
-/skill:career-ops pipeline
-/skill:career-ops scan
-/skill:career-ops pdf
-/skill:career-ops tracker
-```
-
-### ワンショット Pi（`pi -p`）
-
-```bash
-pi -p "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-pi -p "Run career-ops scan mode and summarize new matches."
-pi -p "Run career-ops tracker mode and summarize the current statuses."
-```
-
-Pi のビルドがプロジェクトのリソースを使う前に信頼の確認を求める場合は、リポジトリ内で一度 `/trust` を実行してから `pi` を再起動し、プロジェクトのスキルを読み込ませてください（`/trust` は以降の Pi プロセスに適用されます）。あるいは `-a` を付けて起動すれば、その 1 回の実行だけを信頼するので再起動は不要です。
-
-### スタンドアロン Gemini API スクリプト（CLI のインストール不要）
-
-```bash
-# 1. Get a free API key at https://aistudio.google.com/apikey
-cp .env.example .env
-# Edit .env, set GEMINI_API_KEY=your_key_here
-
-# 2. Install dependencies
-npm install
-
-# 3. Evaluate a job description
-node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-node gemini-eval.mjs --file ./jds/my-job.txt
-node agent-inbox.mjs add "..."   # queue a request for the next session
-npm run gemini:eval -- "JD text here"
-```
-
-> **無料枠：** どちらの方法も課金なしで動きます。ネイティブ CLI は Google OAuth を使い、API スクリプトは `gemini-3.6-flash` を使います（レート制限はモデルと階層によって異なります。現在の割り当ては Google AI のドキュメントを参照してください）。
+</details>
 
 ## 事前設定済みポータル
 
-スキャナーには、すぐにスキャンできる **100 社以上**と、主要な求人サイトを横断する **35 件以上の検索クエリ**が付属しています。`templates/portals.example.yml` を `portals.yml` にコピーして、自分の分を追加してください：
+career-ops には **50,000 社以上**のレジストリが付属しています。career-ops Map（オプトイン）がそれらの企業の求人をあなたの代わりに検索します。`employers-pick` を使えば、そのどれでも自分のリストに追加できます。あなたのリストは、主要な求人サイトを横断する **180 社以上**と **40 件以上の検索クエリ**から始まります。`templates/portals.example.yml` を `portals.yml` にコピーして、自分の分を追加してください：
 
 **AI ラボ：** Anthropic、OpenAI、Mistral、Cohere、LangChain、Pinecone
 **音声 AI：** ElevenLabs、PolyAI、Parloa、Hume AI、Deepgram、Vapi、Bland AI
@@ -580,7 +546,7 @@ Go のダッシュボード TUI、Node.js スクリプト、AI エージェン�
 - **データ**：Markdown テーブル + YAML 設定 + TSV バッチファイル
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -651,7 +617,7 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 
 **career-ops はローカルで動くオープンソースのツールであり、ホスティングサービスではありません。** このソフトウェアを使用することで、次の点に同意したものとみなされます：
 
-1. **データはあなたが管理します。** CV、連絡先、個人データはあなたのマシンに留まり、あなたが選んだ AI プロバイダー（Anthropic、OpenAI など）に直接送られます。私たちはあなたのデータを収集・保存・閲覧しません。
+1. **データはあなたが管理します。** CV、連絡先、個人データはあなたのマシンに留まり、あなたが選んだ AI プロバイダー（Anthropic、OpenAI など）と、あなたが応募する企業に直接送られます。私たちはそれらを収集・保存しません。career-ops Map で検索することを選んだ場合、そのサーバーが受け取るのは検索フィルターで、CV は決して受け取りません：[あなたのコンピューターから出ていくもの](#あなたのコンピューターから出ていくもの) を参照。
 2. **AI はあなたが管理します。** デフォルトのプロンプトは AI に応募を自動送信しないよう指示していますが、AI モデルは予測不能な振る舞いをすることがあります。プロンプトを変更したり別のモデルを使ったりする場合は自己責任です。**送信前に、AI が生成した内容の正確さを必ず確認してください。**
 3. **第三者の利用規約はあなたが遵守します。** 利用する求人ポータル（Greenhouse、Lever、Workday、LinkedIn など）の利用規約に従ってこのツールを使う必要があります。雇用主にスパムを送ったり、ATS に過剰な負荷をかけたりする目的で使わないでください。
 4. **保証はありません。** 評価は推奨であって真実ではありません。AI モデルはスキルや経験を捏造することがあります。作者は、採用結果、不採用、アカウント制限、その他いかなる結果についても責任を負いません。
@@ -661,7 +627,7 @@ Wikidata：[Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org
 ## コントリビューター
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 コード、ドキュメント、翻訳、テストを提供したすべての人は
@@ -675,6 +641,8 @@ career-ops で採用された？ [あなたのストーリーを共有してく�
 コードは [MIT](LICENSE) ライセンスです。「career-ops」の名称と
 ブランドは[商標ポリシー](TRADEMARK.md)に従います。コミュニティでの利用には
 寛容で、商用製品の命名と推奨には制限があります。
+
+コードは MIT ライセンス、[`employers/`](employers/) のデータは [CC BY 4.0](employers/LICENSE) です。
 
 ## スター履歴
 

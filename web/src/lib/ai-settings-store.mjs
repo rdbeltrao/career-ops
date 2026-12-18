@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { normalizeAiSettings } from "./ai-settings.mjs";
 import { resolveCodeRoot } from "./core/code-root.mjs";
@@ -47,6 +48,7 @@ export function readWorkerAiSettings({ cwd = process.cwd(), env = process.env } 
     }
   };
   // EVIDENCE: reuse the existing parity-tested resolver rather than resolving paths from worker cwd.
-  const root = resolveDataRoot(codeRoot, readMarker, env, path.resolve, path.join);
+  const root = resolveDataRoot(codeRoot, readMarker, env, path.resolve, path.join,
+    { homedir: os.homedir, realpath: fs.realpathSync, platform: process.platform });
   return readAiSettings(root);
 }

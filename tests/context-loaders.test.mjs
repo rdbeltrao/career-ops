@@ -95,6 +95,7 @@ import { tmpdir } from 'node:os';
 import { delimiter } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { getBash, toBashPath, linkNodeModules } from './helpers.mjs';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const or = await import(pathToFileURL(join(ROOT, 'openrouter-runner.mjs')).href);
 // The updater never ships web/; a CLI-only checkout has no machine-summary.mjs (#3269).
@@ -131,13 +132,13 @@ test('buildSystemPrompt appends the context after the CV and is byte-identical w
   assert.ok(withContext.includes('every fact and figure in it is evidence, cite it as _context.md:; cv.md is a tailored rendering of it):'), 'the context label drops the evidence note');
   assert.ok(!withContext.includes('masked as [n]'), 'the context label still claims the numbers are masked');
   assert.ok(withContext.indexOf('CV TEXT') < withContext.indexOf('CTX_SENTINEL_TARGETING'), 'the context must follow the CV');
-  assert.ok(withContext.indexOf('CTX_SENTINEL_TARGETING') < withContext.indexOf('OUTPUT LANGUAGE'), 'the context must precede the language instruction');
+  assert.ok(withContext.indexOf('CTX_SENTINEL_TARGETING') < withContext.indexOf('Write all human-facing output in'), 'the context must precede the language instruction');
 });
 
-test('resolveModelTimeoutMs: 15000 for unset or invalid, the integer otherwise', () => {
-  assert.equal(or.resolveModelTimeoutMs({}), 15000);
+test('resolveModelTimeoutMs: 120000 for unset or invalid, the integer otherwise', () => {
+  assert.equal(or.resolveModelTimeoutMs({}), 120000);
   for (const bad of ['', ' ', 'abc', '0', '-5', '1.5', '15000ms', '99999999999999999999']) {
-    assert.equal(or.resolveModelTimeoutMs({ CAREER_OPS_MODEL_TIMEOUT_MS: bad }), 15000, `"${bad}" should fall back`);
+    assert.equal(or.resolveModelTimeoutMs({ CAREER_OPS_MODEL_TIMEOUT_MS: bad }), 120000, `"${bad}" should fall back`);
   }
   assert.equal(or.resolveModelTimeoutMs({ CAREER_OPS_MODEL_TIMEOUT_MS: '45000' }), 45000);
   assert.equal(or.resolveModelTimeoutMs({ CAREER_OPS_MODEL_TIMEOUT_MS: ' 120000 ' }), 120000);
@@ -281,7 +282,10 @@ function batchFixture(t, { jevStub = true, context = false, workerReport = null 
   mkdirSync(join(dir, 'lib'), { recursive: true });
   for (const rel of ['lib/is-main-module.mjs', 'lib/context-evidence.mjs', 'lib/context-library.mjs']) writeFileSync(join(dir, rel), read(rel));
   writeFileSync(join(dir, 'context-evidence.mjs'), read('context-evidence.mjs'));
-  for (const rel of ['finalize-report-jev.mjs', 'url-key.mjs', 'lib/report-jev-write.mjs', 'lib/evaluation-report.mjs', 'lib/yaml-document.mjs', 'lib/linkedin-url.mjs']) writeFileSync(join(dir, rel), read(rel));
+  for (const rel of ['finalize-report-jev.mjs', 'url-key.mjs', 'lib/report-jev-write.mjs', 'lib/evaluation-report.mjs', 'lib/yaml-document.mjs', 'lib/linkedin-url.mjs', 'lib/himalayas-url.mjs', 'lib/rename-retry.mjs', 'posting-guard.mjs', 'lib/jd-archive-section.mjs']) writeFileSync(join(dir, rel), read(rel));
+  // The prefetch's SSRF guard resolves names; the fixture answers with a fixed public address.
+  writeFileSync(join(dir, 'lib', 'egress-pin.mjs'), "const u = new URL(process.argv[2]); console.log(`${u.hostname}:${u.port || (u.protocol === 'https:' ? 443 : 80)}:93.184.215.14`);\n");
+  writeFileSync(join(dir, 'lib', 'site-cookies.mjs'), '');
   assert.equal(linkNodeModules(dir), null);
   writeFileSync(join(dir, 'reserve-report-num.mjs'), "if (!process.argv.includes('--release')) console.log('001');\n");
   for (const name of ['merge-tracker.mjs', 'reconcile-pipeline.mjs', 'verify-pipeline.mjs']) writeFileSync(join(dir, name), '// Not under test here.\n');
@@ -421,7 +425,7 @@ test('batch-runner.sh: --skip-jev-verdict skip and --min-jev N skip the worker a
 test('batch-runner.sh rejects a bad --min-jev or --skip-jev-verdict before doing anything', { skip: !bash && 'no bash' }, () => {
   for (const args of [['--min-jev', 'high'], ['--skip-jev-verdict', 'apply'], ['--skip-jev-verdict', 'skip,nope']]) {
     const r = spawnSync(bash, [RUNNER, ...args, '--dry-run'], { cwd: ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, CAREER_OPS_ROOT: '', CAREER_OPS_DATA_DIR: '' } });
-    assert.notEqual(r.status, 0, `${args.join(' ')} was accepted`);
+    assert.ok(exitedNonZero(r), describeSpawn(r, `${args.join(' ')} was accepted`));
     assert.match(`${r.stdout}${r.stderr}`, /ERROR: --(min-jev|skip-jev-verdict)/);
   }
 });

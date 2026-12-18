@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 /** Give scanners time to save a partial receipt, then bound even a stuck shutdown. */
 export function runScheduledScanner(command, args, { timeout, maxBuffer, graceMs = 15_000, ...options }) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, options);
+    const child = spawn(command, args, { ...options, windowsHide: true });
     const chunks = { stdout: [], stderr: [] };
     let bytes = 0;
     let error;

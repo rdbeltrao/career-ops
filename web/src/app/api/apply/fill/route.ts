@@ -2,11 +2,16 @@ import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fillSession, handoffSession, getSession } from "@/lib/apply/session";
+import { fillSession, handoffSession, getSession, refusedDestination } from "@/lib/apply/session";
 import { applyGateStatus } from "@/lib/apply/gate";
 import { attachDecision, cvProvenanceNote, verdictGate } from "@/lib/apply/apply-gates.mjs";
 import { appendTrackerNote } from "@/lib/apply/tracker-note";
 import { persistFormAnswers } from "@/lib/apply/answers-persist";
+import { unsupportedSessionJson } from "@/lib/apply/unsupported-ats.mjs";
+import { uploadNameForCv } from "@/lib/apply/cv";
+import { handoffDecision } from "@/lib/apply/handoff-gate.mjs";
+import { prepareFillAnswers, readApplyProfile } from "@/lib/apply/blank-unknown.mjs";
+import { careerOpsRoot } from "@/lib/career-ops";
 import type { ApplyField } from "@/lib/apply/extract";
 import type { ApplyIssue } from "@/lib/apply/issue";
 import { rootScript } from "@/lib/career-ops";
@@ -21,6 +26,7 @@ type FillBody = {
   sessionId?: string;
   answers?: Record<string, string>;
   fields?: ApplyField[];
+  edited?: string[];
   handoff?: boolean;
   company?: string;
   /** Tracker row number this session was opened for. */
@@ -48,10 +54,16 @@ type FillBody = {
 // After the fill, two records are written through the canonical writers: the
 // `cv:` provenance note (which file, which hash, which report) plus the PDF
 // column via mark-pdf-ready.mjs, and every typed answer into the answer bank.
+
+// Up to MAX_QUESTIONS answers of MAX_ANSWER_CHARS each, plus the form's
+// fields: more than the 1 MiB default.
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
+
 export async function POST(req: Request) {
-  const body = await readJsonObject<FillBody>(req);
+  const body = await readJsonObject<FillBody>(req, { maxBytes: MAX_BODY_BYTES });
   if (!body) return Response.json({ error: "bad json" }, { status: 400 });
   const { sessionId, answers = {}, fields = [], handoff, company, application, overrideReason, confirmReport, skipCv } = body;
+  const edited = Array.isArray(body.edited) ? body.edited.filter((id): id is string => typeof id === "string") : [];
   if (!sessionId) return Response.json({ error: "sessionId required" }, { status: 400 });
   for (const [key, value] of Object.entries({ company, application, overrideReason, confirmReport })) {
     if (value !== undefined && typeof value !== "string") return Response.json({ error: `${key} must be a string` }, { status: 400 });
@@ -101,8 +113,37 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await fillSession(sessionId, answers, fields, cvPath);
-    if (handoff) await handoffSession(sessionId).catch(() => {});
+    const cvUploadName = cvPath ? uploadNameForCv({ application, title: session?.title }) : undefined;
+    const safeAnswers = prepareFillAnswers({
+      fields,
+      answers,
+      profile: readApplyProfile(careerOpsRoot()),
+      edited,
+    });
+    // A page that moved onto a refused host (Workday, iCIMS, UKG or
+    // apply.handoff_hosts) since the session opened is not filled: its window is
+    // closed and the answer is the same refusal the session open and the drive
+    // give. Checked here, after the CV lookup and right before the first write,
+    // so nothing awaited in between can move the page past it.
+    const refused = await refusedDestination(sessionId);
+    if (refused) return Response.json(unsupportedSessionJson(refused, application, true));
+    const result = await fillSession(sessionId, safeAnswers, fields, cvPath, cvUploadName);
+    const unmetLabels = (result.issues ?? []).flatMap((issue) =>
+      issue.code === "required-empty" && Array.isArray(issue.labels) ? issue.labels : [],
+    );
+    const decision = handoffDecision({
+      fields,
+      answers: safeAnswers,
+      cvAttached: !!cvPath,
+      steps: result.steps,
+      unmetLabels,
+    });
+    const resultIssues = [...(result.issues ?? [])];
+    for (const gap of decision.gaps) {
+      if (!resultIssues.some((issue) => issue.message === gap.message)) resultIssues.push(gap as ApplyIssue);
+    }
+    const handedOff = !!handoff && decision.handoff;
+    if (handedOff) await handoffSession(sessionId).catch(() => {});
 
     // Provenance: which file was uploaded, for which requisition, through the
     // canonical writers (set-status.mjs for the note, mark-pdf-ready.mjs for the
@@ -140,7 +181,7 @@ export async function POST(req: Request) {
         title: session.title,
         url: session.url,
         fields,
-        answers,
+        answers: safeAnswers,
         cvPath: attached ? cvPath : null,
       });
       answersSaved = saved.saved;
@@ -155,8 +196,8 @@ export async function POST(req: Request) {
 
     return Response.json({
       ...result,
-      issues: [...result.issues, ...issues],
-      handedOff: !!handoff,
+      issues: [...resultIssues, ...issues],
+      handedOff,
       cvAttached: attached,
       cv: skipCv === true ? "skipped" : gate.cv.status,
       verdict: gate.verdict?.decision ?? null,

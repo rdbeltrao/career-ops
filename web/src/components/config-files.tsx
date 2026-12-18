@@ -131,7 +131,7 @@ export function ConfigFiles() {
 
   return (
     <section id="yaml-files" aria-labelledby="yaml-files-heading" className="mt-10 min-w-0 scroll-mt-24 border-t border-border pt-8 lg:scroll-mt-6">
-      <h2 id="yaml-files-heading" className="flex items-center gap-2 text-lg font-semibold text-foreground"><FileCode2 className="size-5 text-brand" /> YAML configuration files</h2>
+      <h2 id="yaml-files-heading" className="flex items-center gap-2 text-lg font-semibold text-foreground"><FileCode2 className="size-5 text-brand-text" /> YAML configuration files</h2>
       <p className="mt-1 text-sm text-muted">View and edit the files used by career-ops. Changes apply when a workflow next reads the file.</p>
       <label htmlFor="yaml-file-select" className="mt-5 mb-2 block text-sm font-medium">Configuration file</label>
       <select id="yaml-file-select" value={selected} disabled={loading || saving || !files.length} onChange={(event) => select(event.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground">
@@ -142,7 +142,7 @@ export function ConfigFiles() {
         <>
           <p className="mt-3 break-all font-mono text-[11px] text-faint">{current.path}</p>
           {!current.exists && <p className="mt-3 text-sm text-muted">This file does not exist yet. Saving will create it.</p>}
-          {current.warning && <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">{current.warning} You can repair it below.</p>}
+          {current.warning && <p className="mt-3 text-sm text-amber-800 dark:text-amber-400">{current.warning} You can repair it below.</p>}
           {recovered && <div className="mt-4 rounded-lg border border-border p-3 text-sm">
             <p role="status">An unsaved YAML draft from your last visit is available.{recovered.revision !== current.revision && " The saved file has changed since that draft began."}</p>
             <div className="mt-2 flex flex-wrap gap-3">

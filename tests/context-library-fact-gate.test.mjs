@@ -82,7 +82,7 @@ test('stored allowlists cannot override current Context facts, while wording pol
       assert.doesNotMatch(error.message, /allow_facts|config\/cv-facts/);
       return true;
     });
-    const coverage = verifyFacts('Dirigé 45 techniciens sur 3 chantiers.', f.options).coverage;
+    const coverage = verifyFacts('Steered 45 zorblats over 3 quibbles.', f.options).coverage;
     assert.match(coverage.message, /Context/);
     assert.doesNotMatch(coverage.message, /allow_metrics|config\/cv-facts/);
     writeFileSync(factsPath, 'Led a team of 50 engineers.\n');

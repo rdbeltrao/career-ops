@@ -1,9 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { careerOpsRoot, findApplication, pdfPathStatusForReport } from "@/lib/career-ops";
+import { loadYaml } from "@/lib/core/yaml-document.mjs";
+import { careerOpsRoot, findApplication, isRegularContainedFile, pdfPathStatusForReport, readApplications, readReport } from "@/lib/career-ops";
+import { getProfilePath } from "@/lib/core/profile-path.mjs";
 import { companySlug } from "@/lib/company-slug.mjs";
-import { matchesTailoredCv, sortNewestFirst } from "./cv-match.mjs";
+import { reportNumberFor } from "@/lib/apply-checklist.mjs";
 import { reportNumberFromCell } from "./cv-selection.mjs";
+import { keysHeldByOtherCompanies, matchesCompanyKeys, matchesTailoredCv, preferFoldedSlug, sortNewestFirst } from "./cv-match.mjs";
+import { styledCvNames } from "./ats-pdf.mjs";
+import { cvUploadName } from "./upload-name.mjs";
 
 /**
  * What the apply flow knows about the tailored CV for one application.
@@ -35,19 +40,21 @@ export function resolvedCvPath(cv: TailoredCvResolution | null | undefined): str
 
 /**
  * Locate the tailored CV PDF for an application. When the tracker application
- * number is known, the report -> PDF manifest (via pdfPathStatusForReport, the
- * same resolver /api/cv-pdf uses for its own "n" lookups) is authoritative, so
- * an older role cannot accidentally receive the company's newest CV. Company
+ * number is known, the report number is reportNumberFor, the same helper the
+ * report page uses, and the report -> PDF manifest (via pdfPathStatusForReport,
+ * the same resolver /api/cv-pdf uses for its own "n" lookups) is authoritative,
+ * so an older role cannot accidentally receive the company's newest CV. Company
  * matching remains as a fallback for manually pasted URLs, and what it finds is
  * returned as `unverified-role`: a filename names a company, not a requisition.
  */
 export async function resolveTailoredCv(company?: string, applicationNumber?: string): Promise<TailoredCvResolution> {
   const root = careerOpsRoot();
   if (applicationNumber?.trim()) {
-    const app = findApplication(applicationNumber.trim());
-    if (!app) return { status: "none", reason: `tracker row ${applicationNumber.trim()} not found` };
-    const reportNumber = reportNumberFromCell(app.report);
-    if (!reportNumber) return { status: "none", reason: `tracker row ${app.n} links no report` };
+    const id = applicationNumber.trim();
+    const app = findApplication(id);
+    const report = readReport(id);
+    const reportNumber = reportNumberFor(id, app, report?.file ?? null);
+    if (!reportNumber) return { status: "none", reason: `tracker row ${id} links no report` };
     return resolveConfirmedCv(String(reportNumber));
   }
 
@@ -65,11 +72,31 @@ export async function resolveTailoredCv(company?: string, applicationNumber?: st
   // output/, which resolved the newest unrelated CV instead (#2352).
   const key = companySlug(c);
   if (!key) return NO_CV;
-  const { slug } = key;
+  const { keys } = key;
   // `key.first` is deliberately NOT used as a fallback: matching a company by
   // its first token alone made "Acme" resolve an unrelated "Acme Bank" file,
   // and matchesTailoredCv already requires the cv- prefix AND a token boundary.
-  const matches = files.filter((f) => matchesTailoredCv(f.toLowerCase(), slug));
+  // Company eligibility first (folded slug or a legacy fallback; a legacy slug
+  // that another tracker company answers to now is that company's, so it is not
+  // tried), then the styled-file filter, and only then the folded-slug
+  // preference: preferring first can keep only a file styledCvNames drops and
+  // resolve nothing while a usable legacy-named CV is right there. Original
+  // names are kept, so case-distinct files both reach the newest-first pick.
+  const apps = trackerApplications();
+  const otherKeys = keysHeldByOtherCompanies((apps ?? []).map((a) => a.company ?? ""), keys[0]);
+  // Computed once, not per file: the helper scans every tracker row and folds
+  // each company name.
+  const reportNumbers = apps ? reportNumbersForCompany(c, apps) : null;
+  const companyEligible = files
+    .filter((f) => matchesCompanyKeys(matchesTailoredCv, f.toLowerCase(), keys, {
+      otherKeys,
+      reportNumbers,
+      trackerKnown: apps !== null,
+    }))
+    // A directory or a symlink placed in output/ is not a CV. Dropped before the
+    // preference, so it cannot hide the usable file beside it.
+    .filter((f) => isRegularContainedFile(path.join(dir, f), dir));
+  const matches = preferFoldedSlug(matchesTailoredCv, styledCvNames(companyEligible), keys[0]);
   if (!matches.length) return NO_CV;
   const sorted = sortNewestFirst(dir, matches);
   if (!sorted.length) return NO_CV;
@@ -90,6 +117,55 @@ export async function resolveConfirmedCv(reportNumber: string): Promise<Tailored
   if (result.status === "found") return { status: "ready", path: result.path, report };
   if (result.status === "stale") return { status: "stale", path: result.path, report, reason: result.reason };
   return { status: "none", reason: `no indexed tailored CV for report ${report} (${result.status})` };
+}
+
+/**
+ * The tracker's applications, or null when the tracker cannot be read.
+ *
+ * The company-only CV lookup never read the tracker before the reservation rule
+ * needed it, so an unreadable tracker (a directory at data/applications.md, a
+ * permission error) must not turn a CV that IS on disk into "no CV". ENOENT is
+ * already an empty list inside readApplications. Every other failure comes back
+ * as null — distinct from "no applications" — so callers can keep serving the
+ * CV while refusing the ambiguous legacy fallback they can no longer check.
+ *
+ * @returns {ReturnType<typeof readApplications> | null}
+ */
+export function trackerApplications(): ReturnType<typeof readApplications> | null {
+  try {
+    return readApplications();
+  } catch (err) {
+    // Surface it: the pre-fold fallback is off for this lookup, and a silent
+    // skip is how the cross-company reservation quietly stops working.
+    console.warn(`career-ops web: tracker could not be read (${err instanceof Error ? err.message : String(err)}); pre-fold CV names will not be matched`);
+    return null;
+  }
+}
+
+/**
+ * The report numbers the tracker links to this company's rows, or null when it
+ * links none.
+ *
+ * A legacy slug is ambiguous by construction: "zo" is both Zoë's pre-fold slug
+ * and Zo's own name. The report number in a standard filename is the tie-break,
+ * so a legacy slug may only claim a report this company actually has. Null
+ * (nothing linked) leaves the slug test alone rather than refusing everything.
+ *
+ * @param {string} companyName
+ * @param {{ company?: string, report?: string }[]} [apps]
+ * @returns {Set<number> | null}
+ */
+export function reportNumbersForCompany(companyName: string, apps: { company?: string; report?: string }[] | null = trackerApplications()): Set<number> | null {
+  if (!apps) return null;
+  const want = companySlug(companyName)?.slug;
+  if (!want) return null;
+  const numbers = new Set<number>();
+  for (const app of apps) {
+    if (companySlug(app.company ?? "")?.slug !== want) continue;
+    const n = reportNumberFromCell(app.report);
+    if (n != null) numbers.add(n);
+  }
+  return numbers.size ? numbers : null;
 }
 
 /**
@@ -133,4 +209,20 @@ export function companyFromTitle(title?: string): string {
   const atWord = t.match(/\bat\s+([A-Z][\w&.\- ]+?)\s*$/);
   if (atWord) return atWord[1].trim();
   return "";
+}
+
+/**
+ * The name the uploaded CV carries (#6399), from the profile's full name and
+ * the tracker row's role, else the form title. See upload-name.mjs.
+ */
+export function uploadNameForCv(opts: { application?: string; title?: string }): string {
+  let fullName = "";
+  try {
+    const profile = loadYaml(fs.readFileSync(getProfilePath(careerOpsRoot()), "utf8")) as { candidate?: { full_name?: string } } | null;
+    fullName = profile?.candidate?.full_name ?? "";
+  } catch {
+    // No or unreadable profile: upload without a name rather than fail the fill.
+  }
+  const role = (opts.application ? findApplication(opts.application)?.role : undefined) || opts.title || "";
+  return cvUploadName({ fullName, role });
 }

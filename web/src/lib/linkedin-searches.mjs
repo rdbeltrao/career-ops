@@ -11,7 +11,7 @@
  * Plain .mjs (js-yaml and node:util only) so `node --test` can load it.
  */
 import { isDeepStrictEqual } from "node:util";
-import * as yaml from "js-yaml";
+import { loadYaml } from "./core/yaml-document.mjs";
 
 export const LINKEDIN_PROVIDER = "linkedin-browser";
 export const DEFAULT_MAX_PAGES = 3;
@@ -179,7 +179,7 @@ function verified(source, lines, expected) {
   const eol = source.includes("\r\n") ? "\r\n" : "\n";
   const text = lines.join(eol);
   try {
-    return isDeepStrictEqual(yaml.load(text), expected) ? text : null;
+    return isDeepStrictEqual(loadYaml(text), expected) ? text : null;
   } catch {
     return null;
   }
@@ -194,7 +194,7 @@ function verified(source, lines, expected) {
 export function addSearchText(source, search) {
   let doc;
   try {
-    doc = yaml.load(source) ?? {};
+    doc = loadYaml(source) ?? {};
   } catch {
     return null;
   }
@@ -234,7 +234,7 @@ export function addSearchText(source, search) {
 export function updateSearchText(source, name, patch) {
   let doc;
   try {
-    doc = yaml.load(source);
+    doc = loadYaml(source);
   } catch {
     return null;
   }
@@ -307,7 +307,7 @@ const SHAPE_ERROR = "portals.yml has a layout this page cannot edit safely. Edit
 export function applySearchOp(source, body) {
   let doc;
   try {
-    doc = yaml.load(source) ?? {};
+    doc = loadYaml(source) ?? {};
   } catch (err) {
     return { ok: false, status: 409, error: `portals.yml does not parse: ${err.message}` };
   }

@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Check,
-  KeyRound,
-  TerminalSquare,
   Terminal,
   Loader2,
   CircleDashed,
@@ -12,11 +10,16 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CadenceSettings } from "@/components/followups/cadence-settings";
+import { PageFormatSettings } from "@/components/page-format-settings";
+import { TemplatesSection } from "@/components/templates/templates-section";
 import { persistCliId, readSavedCliId } from "@/lib/saved-cli";
 import { keepIfInstalled, pickDefaultInstalled } from "@/lib/cli-pick.mjs";
 import { ConfigFiles } from "@/components/config-files";
 import { AiModelFields, type AiModelSelection } from "@/components/ai-model-fields";
 import { normalizeAiSettings } from "@/lib/ai-settings.mjs";
+import { CONFIG_KEY as STORAGE_KEY, writeConfig } from "@/lib/config-events.mjs";
+import { useT } from "@/components/i18n-provider";
+import { rich } from "@/lib/i18n/rich";
 
 type Cli = {
   id: string;
@@ -29,9 +32,9 @@ type Cli = {
 
 type Mode = "cli" | "key" | "manual";
 
-const STORAGE_KEY = "career-ops:config";
 
 export function ConfigForm() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("cli");
   const [clis, setClis] = useState<Cli[] | null>(null);
   const [cliId, setCliId] = useState<string>("");
@@ -80,22 +83,13 @@ export function ConfigForm() {
         const list: Cli[] = d.clis ?? [];
         setClis(list);
         setModels(settings.models);
-        // Highlight + persist the default installed CLI when Config was never
-        // saved. Highlight-only looks configured while jobs still read empty
-        // localStorage -- so whatever is rendered as selected must be written.
-        // This applies at ANY installed count: restricting it to a SOLE install
-        // left every multi-CLI machine (claude + codex, say) in exactly the
-        // broken state the highlight was meant to avoid.
         setCliId((prev) => {
           if (keepIfInstalled(settings.cliId, list)) return settings.cliId;
           // A restored id whose CLI is no longer installed must not stick: it
           // would stay selected and save() would write it straight back, so
           // "open Config and click Save config" could never clear it (#4012).
           if (keepIfInstalled(prev, list)) return prev;
-          const auto = pickDefaultInstalled(list, typeof d.remembered === "string" ? d.remembered : null);
-          if (!auto) return "";
-          if (!readSavedCliId()) persistCliId(auto);
-          return auto;
+          return pickDefaultInstalled(list, typeof d.remembered === "string" ? d.remembered : null) ?? "";
         });
         setSettingsReady(true);
       })
@@ -107,6 +101,16 @@ export function ConfigForm() {
       });
     return () => { active = false; };
   }, []);
+
+  // Persist the highlighted CLI when Config was never saved. Highlight-only
+  // looks configured while jobs still read empty localStorage, so whatever is
+  // rendered as selected must be written, at ANY installed count. The write
+  // lives here and not in the setCliId updater: React runs updaters during
+  // render, and the config-changed event it fires makes AssistantConsole set
+  // state mid-render.
+  useEffect(() => {
+    if (clis && cliId && !readSavedCliId()) persistCliId(cliId);
+  }, [clis, cliId]);
 
   function changed() {
     setSaved(false);
@@ -130,7 +134,7 @@ export function ConfigForm() {
       if (!data.settings || typeof data.settings !== "object") throw new Error("The saved AI settings response was invalid. Reload Config to check the saved values.");
       setModels(normalizeAiSettings(data.settings).models);
       if (cliId) persistCliId(cliId);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, cliId, logos }));
+      writeConfig(localStorage, window, { mode, cliId, logos });
       setSaved(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "AI settings could not be saved. Try again.");
@@ -143,39 +147,23 @@ export function ConfigForm() {
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="font-display text-2xl tracking-tight text-landing">Config</h1>
+      <h1 className="font-display text-2xl tracking-tight text-landing">{t("Config")}</h1>
       <p className="mt-1 text-sm text-muted">
         Your files stay on your computer. AI prompts are sent through your chosen tool to its selected provider.
       </p>
-      <a href="#yaml-files" className="mt-3 inline-block text-sm text-brand hover:underline">View and edit YAML configuration files</a>
+      <a href="#yaml-files" className="mt-3 inline-block text-sm text-brand-text hover:underline">View and edit YAML configuration files</a>
 
       {/* Engine mode */}
       <label className="mt-8 mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-        AI Engine
+        {t("AI Engine")}
       </label>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div>
         <ModeCard
           active={mode === "cli"}
           onClick={() => setMode("cli")}
           icon={Terminal}
-          title="Use an AI tool you have"
-          hint="Recommended"
-        />
-        <ModeCard
-          active={mode === "key"}
-          onClick={() => setMode("key")}
-          icon={KeyRound}
-          title="Paste an AI key"
-          hint="Coming soon"
-          disabled
-        />
-        <ModeCard
-          active={mode === "manual"}
-          onClick={() => setMode("manual")}
-          icon={TerminalSquare}
-          title="No setup needed"
-          hint="Coming soon"
-          disabled
+          title={t("Use an AI tool you have")}
+          hint={t("Recommended")}
         />
       </div>
 
@@ -183,18 +171,20 @@ export function ConfigForm() {
         {mode === "cli" && (
           <div>
             <p className="mb-1 text-sm text-muted">
-              career-ops uses an AI tool you already have — signed in, your own usage, nothing to paste.
+              {t("career-ops uses an AI tool you already have — signed in, your own usage, nothing to paste.")}
             </p>
-            <p className="mb-3 text-xs text-faint">Works with Claude Code, Codex, OpenCode and more — free ones work great.</p>
+            <p className="mb-3 text-xs text-faint">{t("Works with Claude Code, Codex, OpenCode and more — free ones work great.")}</p>
             {clis === null ? (
               <div className="flex items-center gap-2 text-sm text-muted">
-                <Loader2 className="size-4 animate-spin" /> Checking what&apos;s on your computer…
+                <Loader2 className="size-4 animate-spin" /> {t("Checking what's on your computer…")}
               </div>
             ) : !settingsReady && error ? null : installed.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border bg-surface/30 p-4 text-sm text-muted">
-                No AI tool yet? Free options like <span className="text-foreground">OpenCode</span> with Qwen or GLM work great.{" "}
-                <a href="https://career-ops.org/docs/free-ai-engine" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-brand hover:underline">
-                  Get one free <ExternalLink className="size-3" />
+                {rich(t("No AI tool yet? Free options like <b>OpenCode</b> with Qwen or GLM work great."), {
+                  b: (c) => <span className="text-foreground">{c}</span>,
+                })}{" "}
+                <a href="https://career-ops.org/docs/free-ai-engine" target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-brand-text hover:underline">
+                  {t("Get one free")} <ExternalLink className="size-3" />
                 </a>
               </div>
             ) : (
@@ -254,21 +244,22 @@ export function ConfigForm() {
                         href={c.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex shrink-0 items-center justify-center gap-1 text-xs text-brand hover:underline max-sm:min-h-[44px]"
+                        className="inline-flex shrink-0 items-center justify-center gap-1 text-xs text-brand-text hover:underline max-sm:min-h-[44px]"
                       >
-                        Install <ExternalLink className="size-3" />
+                        {t("Install")} <ExternalLink className="size-3" />
                       </a>
                     </div>
                   );
                 })}
                 {installed.length === 0 && (
                   <p className="rounded-xl border border-dashed border-border bg-surface/30 p-4 text-xs text-muted">
-                    No supported CLI found on your PATH. Install one (e.g. Claude Code, Gemini CLI, OpenCode) to get started.
+                    {t("No supported CLI found on your PATH. Install one (e.g. Claude Code, Gemini CLI, OpenCode) to get started.")}
                   </p>
                 )}
                 <p className="mt-2 text-[11px] leading-relaxed text-faint">
-                  Best on <span className="text-muted">Claude Code</span> (live progress, the agentic apply + AI search,
-                  reliable evaluation persistence). Other CLIs work for the core flows with reduced features.
+                  {rich(t("Best on <b>Claude Code</b> (live progress, the agentic apply + AI search, reliable evaluation persistence). Other CLIs work for the core flows with reduced features."), {
+                    b: (c) => <span className="text-muted">{c}</span>,
+                  })}
                 </p>
               </div>
             )}
@@ -298,7 +289,7 @@ export function ConfigForm() {
 
       {/* Appearance / privacy */}
       <label className="mt-8 mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-        Appearance
+        {t("Appearance")}
       </label>
       <button
         type="button"
@@ -307,10 +298,9 @@ export function ConfigForm() {
         className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-surface/50 px-4 py-3 text-left transition-colors hover:bg-surface-hover"
       >
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-foreground">Company logos</span>
+          <span className="block text-sm font-medium text-foreground">{t("Company logos")}</span>
           <span className="mt-0.5 block text-xs text-faint">
-            Show each company&apos;s real logo. Fetched once through your local server and cached on
-            disk — only the employer domain is sent to a third party. Off = colored monograms only.
+            {t("Show each company's real logo. Fetched once through your local server and cached on disk — only the employer domain is sent to a third party. Off = colored monograms only.")}
           </span>
         </span>
         <span
@@ -329,6 +319,12 @@ export function ConfigForm() {
       </button>
 
       <CadenceSettings />
+
+      <PageFormatSettings />
+
+      <TemplatesSection kind="cv" />
+
+      <TemplatesSection kind="cover" />
 
       <div className="mt-8 flex items-center gap-3">
         <button
@@ -377,7 +373,7 @@ function ModeCard({
             : "border-border bg-surface/50 hover:bg-surface-hover",
       )}
     >
-      <Icon className={cn("size-4", active && !disabled ? "text-brand" : "text-muted")} />
+      <Icon className={cn("size-4", active && !disabled ? "text-brand-text" : "text-muted")} />
       <span className="text-sm font-medium text-foreground">{title}</span>
       <span className="text-xs text-faint">{hint}</span>
     </button>

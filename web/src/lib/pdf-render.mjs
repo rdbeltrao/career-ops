@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveCodeRoot } from "./core/code-root.mjs";
+import { dataFolderMissingMessage } from "./core/data-root.mjs";
 import { getProfilePath } from "./core/profile-path.mjs";
 
 function pdfWorkspaceEnv(root) {
@@ -110,7 +111,7 @@ export async function buildCvPayload({ spawnFn, execPath, root, codeRoot, pdfPat
     fs.writeFileSync(payloadFile, JSON.stringify(ats.payloadForTemplate(payload, template)), "utf8");
     return await new Promise((resolve) => {
       const child = spawnFn(execPath, [path.join(codeRoot, "build-cv-html.mjs"), payloadFile, pdfPaths.html, path.join(codeRoot, template)], {
-        cwd: codeRoot, env: pdfWorkspaceEnv(root),
+        cwd: codeRoot, env: pdfWorkspaceEnv(root), windowsHide: true,
       });
       let stderr = "";
       child.stdout?.resume?.();
@@ -127,14 +128,26 @@ export async function buildCvPayload({ spawnFn, execPath, root, codeRoot, pdfPat
 
 /**
  * Spawn generate-pdf.mjs as a plain child process and resolve once it exits.
- * @param {{spawnFn: Function, execPath: string, root: string, html: string, finalPdf: string, format: "letter"|"a4", reportNum: string}} args
- * @returns {Promise<{ok: boolean, stderr: string}>}
+ * @param {{spawnFn: Function, execPath: string, root?: string, dataRoot?: string, codeRoot?: string, coreRoot?: string, html: string, finalPdf: string, format: "letter"|"a4", reportNum: string}} args
+ * @returns {Promise<{ok: boolean, delivered: boolean, stderr: string}>}
  */
-export function spawnGeneratePdf({ spawnFn, execPath, root, html, finalPdf, format, reportNum, codeRoot = resolveCodeRoot(process.cwd()) }) {
-  return spawnPdfScript({ spawnFn, execPath, root, codeRoot, args: [path.join(codeRoot, "generate-pdf.mjs"), html, finalPdf, `--format=${format}`, `--report=${reportNum}`, "--allow-reorder"] });
+export function spawnGeneratePdf({ spawnFn, execPath, root: rootArg, dataRoot, html, finalPdf, format, reportNum, codeRoot: codeRootArg, coreRoot }) {
+  const root = rootArg ?? dataRoot;
+  const codeRoot = codeRootArg ?? coreRoot ?? resolveCodeRoot(process.cwd());
+  // Delivery is the file landing: a render over a warn-only page budget exits 0
+  // but writes a sibling .overflow.pdf draft instead of finalPdf.
+  const stamp = () => { try { const st = fs.statSync(finalPdf); return `${st.size}:${st.mtimeMs}`; } catch { return null; } };
+  const before = stamp();
+  return spawnPdfScript({ spawnFn, execPath, root, codeRoot, args: [path.join(codeRoot, "generate-pdf.mjs"), html, finalPdf, `--format=${format}`, `--report=${reportNum}`, "--allow-reorder"] })
+    .then((result) => {
+      const after = stamp();
+      return { ...result, delivered: result.ok && after !== null && after !== before };
+    });
 }
 
-export function spawnPublishCv({ spawnFn, execPath, root, html, finalPdf, format, reportNum, codeRoot = resolveCodeRoot(process.cwd()) }) {
+export function spawnPublishCv({ spawnFn, execPath, root: rootArg, dataRoot, html, finalPdf, format, reportNum, codeRoot: codeRootArg, coreRoot }) {
+  const root = rootArg ?? dataRoot;
+  const codeRoot = codeRootArg ?? coreRoot ?? resolveCodeRoot(process.cwd());
   return spawnPdfScript({ spawnFn, execPath, root, codeRoot, args: [path.join(codeRoot, "publish-cv.mjs"), `--html=${html}`, `--payload=${html}.payload.json`, `--pdf=${finalPdf}`, `--format=${format}`, `--report=${reportNum}`] });
 }
 
@@ -147,7 +160,7 @@ function spawnPdfScript({ spawnFn, execPath, root, codeRoot, args }) {
       // hard-fail every web-triggered render — same bypass a human already
       // applies manually via the CLI when this diverges.
       args,
-      { cwd: codeRoot, env: pdfWorkspaceEnv(root) },
+      { cwd: codeRoot, env: pdfWorkspaceEnv(root), windowsHide: true },
     );
     let stderr = "";
     child.stderr.on("data", (d) => { stderr += d.toString(); });
@@ -162,12 +175,14 @@ function spawnPdfScript({ spawnFn, execPath, root, codeRoot, args }) {
  * a failure exit when --json is passed) so a caller can surface the specific
  * reason (not-found / ambiguous / lock-timeout / ...) rather than raw stderr.
  * `code` is the exit code, or null when the child never started.
- * @param {{spawnFn: Function, execPath: string, root: string, reportNum: string}} args
+ * @param {{spawnFn: Function, execPath: string, root?: string, dataRoot?: string, codeRoot?: string, coreRoot?: string, reportNum: string}} args
  * @returns {Promise<{ok: boolean, code: number | null, data: {error?: string} | null, stderr: string}>}
  */
-export function markTrackerReady({ spawnFn, execPath, root, reportNum, codeRoot = resolveCodeRoot(process.cwd()) }) {
+export function markTrackerReady({ spawnFn, execPath, root: rootArg, dataRoot, reportNum, codeRoot: codeRootArg, coreRoot }) {
+  const root = rootArg ?? dataRoot;
+  const codeRoot = codeRootArg ?? coreRoot ?? resolveCodeRoot(process.cwd());
   return new Promise((resolve) => {
-    const child = spawnFn(execPath, [path.join(codeRoot, "mark-pdf-ready.mjs"), reportNum, "--json"], { cwd: codeRoot, env: pdfWorkspaceEnv(root) });
+    const child = spawnFn(execPath, [path.join(codeRoot, "mark-pdf-ready.mjs"), reportNum, "--json"], { cwd: codeRoot, env: pdfWorkspaceEnv(root), windowsHide: true });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => { stdout += d.toString(); });
@@ -245,11 +260,15 @@ export function keepTailoredHtml(pdfPaths, warnings) {
  * Call after writeCvHtml for the same pdfPaths — this reads the HTML that
  * function wrote. `format` is passed in rather than read back off disk, so the two
  * no longer share a file and the only coupling left is the HTML itself.
- * @param {{spawnFn: Function, execPath: string, root: string, codeRoot?: string, pdfPaths: {html: string, finalPdf: string}, format: "letter"|"a4", reportNum: string}} args
+ * @param {{spawnFn: Function, execPath: string, root?: string, dataRoot?: string, codeRoot?: string, coreRoot?: string, pdfPaths: {html: string, finalPdf: string}, format: "letter"|"a4", reportNum: string}} args
  * @returns {Promise<RenderResult>}
  */
-export async function renderAndMarkPdf({ spawnFn, execPath, root, pdfPaths, format, reportNum, codeRoot = resolveCodeRoot(process.cwd()) }) {
+export async function renderAndMarkPdf({ spawnFn, execPath, root: rootArg, dataRoot, pdfPaths, format, reportNum, codeRoot: codeRootArg, coreRoot }) {
+  const root = rootArg ?? dataRoot;
+  const codeRoot = codeRootArg ?? coreRoot ?? resolveCodeRoot(process.cwd());
   const warnings = [];
+  // A data folder that is gone (moved, unmounted) is said so before any renderer starts.
+  if (root && !fs.existsSync(root)) return { kind: "render-failed", error: dataFolderMissingMessage(root) };
 
   const render = await spawnPublishCv({ spawnFn, execPath, root, codeRoot, html: pdfPaths.html, finalPdf: pdfPaths.finalPdf, format, reportNum });
   // publish-cv keeps the normalized HTML and hash-bound review receipt.
@@ -287,4 +306,66 @@ export async function renderAndMarkPdf({ spawnFn, execPath, root, pdfPaths, form
   }
 
   return { kind: "rendered", warnings };
+}
+
+/**
+ * The stderr line generate-pdf.mjs prints when a render ran over a warn-only
+ * page budget and went to a sibling draft instead of the output path (#6377).
+ * Used only to NAME the draft in the error shown to the user; whether a PDF was
+ * delivered is decided from the file itself (see spawnGeneratePdf), never from
+ * this text, so a wording change or a decoding hiccup cannot mark a rejected
+ * render as ready. The capture ends at the draft's own suffix, not at the
+ * first " (", which a directory on the way can contain.
+ */
+export const OVERFLOW_DRAFT_RE = /Overflow draft: (.*?\.overflow(?:-\d+)?\.pdf) \(/m;
+
+/**
+ * The reason a failed render died, without the advisories printed before it.
+ * Keeps every line from the first `❌` on, since some failures put their detail
+ * (e.g. the locked-section Expected/Found values) on the lines after it.
+ * generate-pdf.mjs writes `⚠️` warnings (voice check, page budget) ahead of the
+ * `❌` line that names the actual failure, and the caller caps the message
+ * length, so passing raw stderr hid the cause behind a harmless warning. Every
+ * line from the first `❌` onward is kept: a locked-section mismatch prints its
+ * Expected/Found values on the lines after the header.
+ * @param {string} stderr
+ * @returns {string}
+ */
+export function failureReason(stderr) {
+  const lines = (stderr || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const start = lines.findIndex((l) => l.startsWith("❌"));
+  const picked = start >= 0 ? lines.slice(start) : lines;
+  return picked.length > 0 ? picked.join("\n") : "PDF rendering failed.";
+}
+
+/**
+ * The error to show for a render that delivered no PDF at `finalPdf`, kept
+ * short enough to survive the run route's 200-character cut.
+ *
+ * For a failed exit that is the renderer's own stderr. For a clean exit that
+ * wrote nothing, the full stderr opens with the page-budget warning, which
+ * alone runs past 200 characters and reads as advice to keep going; the line
+ * saying no PDF was written would never reach the user. So this leads with the
+ * page counts and the outcome, and names the draft this render wrote (the
+ * first free name: .overflow.pdf, then .overflow-2.pdf, ...), not the pattern,
+ * so the user does not open an older draft.
+ * @param {{ok: boolean, stderr: string}} render
+ * @param {string} finalPdf
+ * @returns {string}
+ */
+export function undeliveredRenderError(render, finalPdf) {
+  if (!render.ok) return failureReason(render.stderr);
+  const budgetLine = /CV is \d+ pages?; the allowed maximum is \d+ pages?\./.exec(render.stderr)?.[0] ?? null;
+  const draftPath = OVERFLOW_DRAFT_RE.exec(render.stderr)?.[1];
+  const draftName = draftPath ? path.basename(draftPath) : null;
+  if (!budgetLine && !draftName) {
+    // Exit 0, no PDF, and nothing on stderr to explain it: say exactly that
+    // rather than guess at a page budget.
+    return `PDF rendering reported success but wrote nothing to ${path.basename(finalPdf)}.`;
+  }
+  const budget = budgetLine ?? "The CV is over its page budget.";
+  const named = draftName ? `${budget} No PDF was written; the over-budget draft is ${draftName}. Trim the CV and render again.` : null;
+  return named && named.length <= 200
+    ? named
+    : `${budget} No PDF was written: the over-budget render was kept as an .overflow.pdf draft beside it. Trim the CV and render again.`;
 }

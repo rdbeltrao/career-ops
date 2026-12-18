@@ -47,7 +47,14 @@ Use current recorded preferences and interests only for framing. If
 `interests.confirmed_on` is older than 90 days, omit that interest from the
 motivation angle unless the candidate reconfirms it; continue drafting.
 
+Read `ai_disclosure` from `config/profile.yml` for the optional closing note (see `_writing.md` → **AI-use disclosure**).
+
+If `modes/_profile.md` has no `## Writing Style` section and `writing-samples/` holds a file other than `README.md`, run the Writing Style calibration in `modes/_writing.md` now and write the result to `modes/_profile.md` before drafting. Skip this when the section already exists.
+
 ## Step 2 — Parse the JD
+
+Apply the employer-policy check in `modes/_writing.md` → **AI-use disclosure**
+before continuing with an opted-in letter.
 
 Identify the exact role and company, top two or three employer needs, relevant
 product/domain details, and professional register. Compare those needs with
@@ -127,6 +134,9 @@ bullet list in the default body. Separate paragraphs with blank lines.
 In an interactive run, end with: "How does this read? Once you approve I'll
 generate the PDF." In an unattended draft run, omit that question.
 
+[AI-use disclosure — if enabled and applicable]
+Use the closing note from `modes/_writing.md` → **AI-use disclosure**.
+
 **Do NOT generate any PDF until the user explicitly approves.** Approval means
 "looks good", "generate it", "yes", specific edits to apply, or equivalent. A
 question or silence is not approval. Never submit, send, or attach the letter
@@ -205,13 +215,12 @@ Assemble the JSON payload:
     "profile_intro": "{approved evidence paragraph}",
     "achievements": [],
     "problems_section": "",
-    "closing": "{approved closing}",
+    "closing": "{approved closing, including the AI-use note if approved}",
     "language_closing": "{approved language sentence or null}"
   },
   "user_inputs": [
     "{optional candidate direction, verbatim; omit this entry when absent}"
-  ],
-  "output_path": "output/{company-slug}-{role-slug}-cover.pdf"
+  ]
 }
 ```
 
@@ -222,12 +231,18 @@ adding duplicate sections. If the candidate explicitly requests bullets, each
 
 Write payload to `/tmp/cover-payload-{company-slug}.json`.
 
-Run:
+Leave `output_path` out of the payload. The script names the file itself: with a report it is `output/{NNN}-{company-slug}-cover-{candidate-slug}-{YYYY-MM-DD}.pdf` (the one standard in `lib/output-names.mjs`), so the cover letter sorts next to the CV for the same application.
+
+Cover drafts, coverage reports and other agent working files are not deliverables: write them to `output/diagnostics/{NNN}-{company-slug}-{kind}.{ext}` (the rule in `DATA_CONTRACT.md`), never loose in `output/`. Delete the payload JSON after a successful render.
+
+Run, passing the report number when an evaluation report exists for this role (slug mode, or any role already in the tracker):
 ```bash
-node generate-cover-letter.mjs --payload /tmp/cover-payload-{company-slug}.json
+node generate-cover-letter.mjs --payload /tmp/cover-payload-{company-slug}.json --report {NNN}
 ```
 
-Report the output path and file size.
+With no report, omit `--report`; the file falls back to `output/{company}-{role}-cover.pdf`.
+
+Report the output path and file size. If the script reports the cover letter over its page budget, nothing was written: there is no path to report and no `PDF generated` note to add; trim and rerun first.
 
 ---
 

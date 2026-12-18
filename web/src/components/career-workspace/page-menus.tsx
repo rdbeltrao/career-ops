@@ -70,11 +70,11 @@ export function PagePurpose({ usage, inheritedFrom, inheritingCount, disabled, o
 
   return <div ref={container} className="relative mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
     <p id={statusId} className="text-muted"><span aria-hidden="true" className={cn("mr-2 inline-block size-2 rounded-full align-middle", usage === "facts" ? "bg-brand" : "border border-faint")} /><span className="font-medium text-foreground">{purpose.label}</span> · {purpose.effect}{inheritedFrom && <> Set on {inheritedFrom}.</>}</p>
-    <button {...triggerProps} aria-label="Change page purpose" aria-describedby={statusId} disabled={disabled} className="rounded px-1 text-sm text-brand underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-40">Change</button>
+    <button {...triggerProps} aria-label="Change page purpose" aria-describedby={statusId} disabled={disabled} className="rounded px-1 text-sm text-brand-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-40">Change</button>
     {open && <div {...menuProps} aria-label="How evaluations use this page" className={cn(panel, "left-0 w-[min(26rem,calc(100vw-2rem))]")}>
       {inheritingCount > 0 && <p className="px-3 pb-1 pt-2 text-xs text-muted">Also applies to {inheritingCount} {inheritingCount === 1 ? "page inside this one that has" : "pages inside this one that have"} no purpose of {inheritingCount === 1 ? "its" : "their"} own.</p>}
       {(Object.keys(PAGE_PURPOSE) as PageUsage[]).map((value) => <button key={value} type="button" role="menuitemradio" aria-checked={value === usage} onClick={() => { close(true); if (value !== usage) onChange(value); }} className="flex w-full gap-3 px-3 py-2 text-left hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none">
-        <Check aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0 text-brand", value !== usage && "invisible")} />
+        <Check aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0 text-brand-text", value !== usage && "invisible")} />
         <span><span className="block text-sm text-foreground">{PAGE_PURPOSE[value].label}</span><span className="block text-xs text-muted">{PAGE_PURPOSE[value].effect}</span></span>
       </button>)}
     </div>}

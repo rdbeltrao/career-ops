@@ -1,62 +1,97 @@
-// Tests for the login-wall decision the Apply proxy makes before it claims a
-// page as an application form.
+// A sign-in page with an email box used to count as the application, and the
+// password input was stored as text. A later fill would type into it.
 //
-// The bug this pins: a LinkedIn posting opened in a fresh browser lands on the
-// LinkedIn sign-in form. That form has an email field, which is enough for the
-// application-form heuristic, so the proxy re-rendered a login form and asked
-// the planner to pre-fill it. The login check has to win over the form check.
-//
-// Run:  node --test tests/lib/apply-login-wall.test.mjs
+// Run from web/: node --test tests/lib/apply-login-wall.test.mjs
 
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLoginWall, isLoginUrl, LOGIN_WALL_MESSAGE } from "../../src/lib/apply/login-wall.mjs";
+import { test } from "node:test";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import "../helpers/web-ts-alias-loader.mjs";
 
-const email = { id: "co0", type: "email", label: "Email or phone", required: true };
-const passwordAsText = { id: "co1", type: "text", label: "Password", required: true };
+const here = dirname(fileURLToPath(import.meta.url));
 
-test("isLoginWall: a page with a password input is a login wall, even with an email field", () => {
-  assert.equal(isLoginWall({ url: "https://www.linkedin.com/jobs/view/123", hasPassword: true, fields: [email] }), true);
-});
+const loginHtml = readFileSync(join(here, "../fixtures/apply-login-wall.html"), "utf8");
+const applicationHtml = readFileSync(join(here, "../fixtures/apply-login-wall-application.html"), "utf8");
 
-test("isLoginWall: a password-labelled field counts when the DOM flag was not read", () => {
-  // extract.ts maps <input type=password> to type "text", so the label is the signal
-  assert.equal(isLoginWall({ url: "https://example.com/apply", hasPassword: false, fields: [email, passwordAsText] }), true);
-  assert.equal(isLoginWall({ url: "https://example.com/apply", fields: [{ id: "x", type: "text", label: "Passwort", required: true }] }), true);
-});
+test("a password box is a login wall and stays blank", async (t) => {
+  const server = createServer((req, res) => {
+    const body = (req.url || "").includes("application") ? applicationHtml : loginHtml;
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(body);
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const port = server.address().port;
+  t.after(() => new Promise((resolve) => server.close(resolve)));
 
-test("isLoginWall: login and auth-wall URLs are walls without any field", () => {
-  for (const url of [
-    "https://www.linkedin.com/login?session_redirect=x",
-    "https://www.linkedin.com/authwall?trk=x",
-    "https://www.linkedin.com/uas/login",
-    "https://www.linkedin.com/checkpoint/lg/sign-in-another-account",
-    "https://acme.icims.com/jobs/1/login",
-    "https://accounts.example.com/signin",
-    "https://example.com/auth/realms/x",
-  ]) {
-    assert.equal(isLoginWall({ url, hasPassword: false, fields: [] }), true, url);
+  const { chromium } = await import("playwright-core");
+  const { extractForm } = await import("../../src/lib/apply/extract.ts");
+  const { fillSession, isApplicationFormFn } = await import("../../src/lib/apply/session.ts");
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: "chrome", headless: true });
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    t.skip(`system Chrome did not launch (${reason})`);
+    return;
   }
-});
+  t.after(() => browser.close());
+  const page = await browser.newPage();
 
-test("isLoginWall: an ordinary application form is not a wall", () => {
-  const fields = [
-    email,
-    { id: "co2", type: "text", label: "First name", required: true },
-    { id: "co3", type: "file", label: "Resume/CV", required: true },
-  ];
-  assert.equal(isLoginWall({ url: "https://job-boards.greenhouse.io/acme/jobs/123", hasPassword: false, fields }), false);
-  assert.equal(isLoginWall({ url: "https://jobs.ashbyhq.com/acme/abc/application", hasPassword: false, fields }), false);
-});
+  await page.goto(`http://127.0.0.1:${port}/apply-login-wall.html`);
+  const login = await extractForm(page.mainFrame());
+  const password = login.fields.find((field) => field.label === "Password");
+  assert.equal(password?.type, "password");
+  assert.equal(isApplicationFormFn(login), false);
 
-test("isLoginUrl: path words inside a slug do not count", () => {
-  // "authentication-engineer" names the role, it is not an /auth/ route
-  assert.equal(isLoginUrl("https://jobs.lever.co/acme/authentication-engineer"), false);
-  assert.equal(isLoginUrl("https://acme.com/careers/accountant"), false);
-  assert.equal(isLoginUrl("not a url"), false);
-});
+  const answers = Object.fromEntries(login.fields.map((field) => [field.id, "not-a-secret"]));
+  const id = `fixture-${crypto.randomUUID()}`;
+  globalThis.__coApplySessions.set(id, { id, frame: page.mainFrame(), page, title: login.title, url: page.url() });
+  try {
+    const filled = await fillSession(id, answers, login.fields);
+    assert.equal(filled.issues.some((issue) => issue.code === "login-wall"), true);
+    assert.equal(filled.steps.length, 0);
+  } finally {
+    globalThis.__coApplySessions.delete(id);
+  }
+  const values = await page.locator("input").evaluateAll((els) => els.map((el) => el.value));
+  assert.deepEqual(values, ["", "", ""]);
 
-test("LOGIN_WALL_MESSAGE tells the user what to do next", () => {
-  assert.match(LOGIN_WALL_MESSAGE, /sign in/i);
-  assert.match(LOGIN_WALL_MESSAGE, /application-form URL/);
+  const secret = login.fields.find((field) => field.label === "Secret");
+  const secretId = `fixture-${crypto.randomUUID()}`;
+  globalThis.__coApplySessions.set(secretId, { id: secretId, frame: page.mainFrame(), page, title: login.title, url: page.url() });
+  try {
+    await fillSession(secretId, { [secret.id]: "not-a-secret" }, [{ ...secret, type: "text", label: "Secret" }]);
+  } finally {
+    globalThis.__coApplySessions.delete(secretId);
+  }
+  assert.equal(await page.locator("input[name=secret]").inputValue(), "");
+
+  await page.goto(`http://127.0.0.1:${port}/application.html`);
+  const application = await extractForm(page.mainFrame());
+  assert.equal(isApplicationFormFn(application), true);
+  assert.equal(application.fields.some((field) => field.type === "password"), false);
+
+  await page.evaluate(() => {
+    const input = document.createElement("input");
+    input.type = "password";
+    input.name = "late-password";
+    document.body.appendChild(input);
+  });
+  const lateId = `fixture-${crypto.randomUUID()}`;
+  globalThis.__coApplySessions.set(lateId, { id: lateId, frame: page.mainFrame(), page, title: application.title, url: page.url() });
+  try {
+    const email = application.fields.find((field) => field.type === "email");
+    const filled = await fillSession(lateId, { [email.id]: "not-a-secret" }, application.fields);
+    assert.equal(filled.issues.some((issue) => issue.code === "login-wall"), true);
+    assert.equal(filled.steps.length, 0);
+  } finally {
+    globalThis.__coApplySessions.delete(lateId);
+  }
+  assert.equal(await page.locator("input[name=email]").inputValue(), "");
 });

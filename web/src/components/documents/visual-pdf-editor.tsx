@@ -250,9 +250,9 @@ export function VisualPdfEditor({ id }: { id: string }) {
 
   return <div className="mx-auto flex max-w-[1800px] flex-col gap-3 p-3 sm:p-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0"><Link href="/documents" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-brand"><ArrowLeft className="size-3.5" />Documents</Link><h1 className="mt-1 text-xl font-semibold">Visual PDF editor</h1><p className="mt-1 break-all text-xs text-muted">{metadata?.filename ?? "Opening document…"}{(dirty || draftDirty) && <span className="ml-2 text-brand">Unsaved changes</span>}</p></div>
+      <div className="min-w-0"><Link href="/documents" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-brand-text"><ArrowLeft className="size-3.5" />Documents</Link><h1 className="mt-1 text-xl font-semibold">Visual PDF editor</h1><p className="mt-1 break-all text-xs text-muted">{metadata?.filename ?? "Opening document…"}{(dirty || draftDirty) && <span className="ml-2 text-brand-text">Unsaved changes</span>}</p></div>
       <div className="flex flex-wrap gap-2">
-        {classic && <Link href={classic} className="rounded-lg border border-border px-3 py-2 text-sm hover:text-brand">Classic editor</Link>}
+        {classic && <Link href={classic} className="rounded-lg border border-border px-3 py-2 text-sm hover:text-brand-text">Classic editor</Link>}
         <Button variant="outline" disabled={!loaded || !!busy || !!proposal || (!history.canUndo && !draftDirty)} onClick={() => run("Undoing", async () => { await command("undo"); })}><Undo2 className="size-4" />Undo</Button>
         <Button variant="outline" disabled={!loaded || !!busy || !!proposal || !history.canRedo || draftDirty} onClick={() => run("Redoing", async () => { await command("redo"); })}><Redo2 className="size-4" />Redo</Button>
         <Button disabled={!loaded || !!busy || !!proposal || !!recoveryConflict || (!dirty && !draftDirty)} onClick={save}><Save className="size-4" />Save PDF</Button>
@@ -260,19 +260,19 @@ export function VisualPdfEditor({ id }: { id: string }) {
     </header>
     <p className="text-xs text-muted">Click text and type on the page. Drag a section handle to change its order. Pages adjust automatically as your CV grows. Visual edits update this PDF; Classic edits the CV source.</p>
     {error && <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/5 p-3 text-sm text-red-700 dark:text-red-400">{error}<button className="ml-3 underline" onClick={() => { if ((!dirty && !draftDirty) || window.confirm("Discard unsaved changes and reload?")) void clearPdfDraft(id).then(load).catch((e: Error) => setError(e.message)); }}>Reload document</button></div>}
-    {recoveryWarning && <p role="status" className="text-xs text-amber-700 dark:text-amber-400">{recoveryWarning}</p>}
+    {recoveryWarning && <p role="status" className="text-xs text-amber-800 dark:text-amber-400">{recoveryWarning}</p>}
     {recoveryConflict && <div role="alert" className="space-y-3 rounded-lg border border-amber-500/40 p-4 text-sm"><p>A recovered draft could not be applied to this version. Download it or copy its text before discarding it.</p>{recoveryConflict.draft && <pre className="whitespace-pre-wrap rounded bg-background p-3 font-sans" aria-label="Recovered paragraph text">{recoveryConflict.draft}</pre>}<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryConflict.bytes], { type: "application/pdf" })); const link = document.createElement("a"); link.href = url; link.download = `recovered-${metadata?.filename ?? "document.pdf"}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>Download recovered PDF</Button><Button variant="ghost" onClick={() => { void clearPdfDraft(id).then(load).catch((e: Error) => setError(e.message)); }}>Discard recovered draft</Button></div></div>}
-    {notice && <p role="status" className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400"><Check className="size-4" />{notice}</p>}
+    {notice && <p role="status" className="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-400"><Check className="size-4" />{notice}</p>}
     {warnings.map(warning => <p key={warning} className="rounded-lg bg-amber-500/10 p-3 text-xs">{warning}</p>)}
     <section aria-label="Rewrite selection with AI" className="rounded-xl border border-border bg-surface p-3" inert={!!recoveryConflict}>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex shrink-0 items-center gap-2 text-xs"><Sparkles className="size-4 text-brand" /><span>{scope?.title ?? "Select text or a section"}</span></div>
+        <div className="flex shrink-0 items-center gap-2 text-xs"><Sparkles className="size-4 text-brand-text" /><span>{scope?.title ?? "Select text or a section"}</span></div>
         <label className="sr-only" htmlFor="rewrite-instruction">What should change?</label>
         <input id="rewrite-instruction" className={`${fieldClass} min-w-[160px] flex-1`} maxLength={1000} placeholder="Tell AI what to change in this selection…" value={instruction} disabled={!scope || !!busy || !!proposal} onChange={e => setInstruction(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && instruction.trim() && scope && !busy && !proposal) void rewrite(); }} />
         {proposal ? <><Button disabled={!!busy} onClick={accept}>Accept changes</Button><Button variant="outline" disabled={!!busy} onClick={reject}>Reject</Button></> : <Button variant="outline" disabled={!loaded || !scope || !instruction.trim() || !!busy} onClick={rewrite}><Sparkles className="size-4" />Preview with AI</Button>}
       </div>
-      {proposal && <p role="status" className="mt-2 text-xs text-brand">AI changes are previewed on the page. Accept or reject before saving.</p>}
-      {proposal?.warning && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{proposal.warning}</p>}
+      {proposal && <p role="status" className="mt-2 text-xs text-brand-text">AI changes are previewed on the page. Accept or reject before saving.</p>}
+      {proposal?.warning && <p className="mt-2 text-xs text-amber-800 dark:text-amber-400">{proposal.warning}</p>}
       {!!busy && <p role="status" className="mt-2 flex items-center gap-2 text-xs text-muted"><Loader2 className="size-3 animate-spin" />{busy}…</p>}
     </section>
     <section className="relative min-w-0 overflow-hidden rounded-xl border border-border bg-surface" aria-label="PDF pages">

@@ -177,7 +177,7 @@ test("real web publication checks the rendered PDF before readiness and refuses 
   fs.writeFileSync(path.join(root, 'modes/_context.md'), `# Career facts\n\nExample: Engineer. ${text}`);
   const requirements = ['Lead engineering delivery', 'Coach engineers with clear expectations', 'Improve production reliability'];
   const { chromium } = await import('playwright');
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
   fs.mkdirSync(path.join(root, 'jds'));
   const archive = path.join(root, 'jds/example.pdf');
   try {

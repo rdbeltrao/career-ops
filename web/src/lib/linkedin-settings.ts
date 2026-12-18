@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import * as yaml from "js-yaml";
+import { loadYaml } from "./core/yaml-document.mjs";
 import { careerOpsRoot, portalsConfigPath, rootScript } from "@/lib/career-ops";
 import { atomicWriteWithBackup } from "@/lib/core/safe-write";
+import { resolveCodeRoot } from "@/lib/core/code-root.mjs";
 import { listScheduledJobs, type ScanEngine } from "@/lib/scheduled-jobs";
 import { applySearchOp, describeSearchUrl, listLinkedInSearches, type LinkedInSearch } from "@/lib/linkedin-searches.mjs";
 
@@ -55,7 +56,7 @@ export async function loadLinkedInState(): Promise<LinkedInState> {
   let portalsFilters: PortalsFilters = { positive: [], negative: [], allow: [] };
   let error: string | undefined;
   try {
-    const doc = yaml.load(fs.readFileSync(/* turbopackIgnore: true */ file, "utf8")) as Record<string, Record<string, unknown>> | null;
+    const doc = loadYaml(fs.readFileSync(/* turbopackIgnore: true */ file, "utf8")) as Record<string, Record<string, unknown>> | null;
     portalsFound = true;
     searches = listLinkedInSearches(doc).map((s) => ({ ...s, description: describeSearchUrl(s.searchUrl) }));
     const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
@@ -125,7 +126,8 @@ export async function startSignIn(): Promise<{ ok: true; done?: boolean } | { ok
   delete env.NODE_OPTIONS;
   let child: ChildProcess;
   try {
-    child = spawn(process.execPath, [script], { cwd: root, detached: true, stdio: ["ignore", fd, fd], env });
+    // Scripts run from the code checkout and find the data root themselves.
+    child = spawn(process.execPath, [script], { cwd: resolveCodeRoot(process.cwd(), process.env), detached: true, stdio: ["ignore", fd, fd], env, windowsHide: true });
   } finally {
     fs.closeSync(fd);
   }

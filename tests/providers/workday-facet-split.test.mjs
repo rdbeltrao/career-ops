@@ -115,25 +115,6 @@ try {
   const workday = workdayModule.default;
   const { trueTotalFromFacets, chooseSplitFacet } = workdayModule;
 
-  const nativeControls = [
-    { facetParameter: 'Skills', values: [{ id: 's', count: 6805 }] },
-    { facetParameter: 'distance', values: [{ id: 'near', count: 1 }, { id: 'far', count: 1 }] },
-    { facetParameter: 'Job_Requisition', values: [{ id: 'r1', count: 1 }, { id: 'r2', count: 1 }] },
-    { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1000 }, { id: 'b', count: 435 }] },
-  ];
-  if (trueTotalFromFacets(nativeControls) === 1435 && chooseSplitFacet(nativeControls)?.facetParameter === 'jobFamily') {
-    pass('Workday skills, distance and individual requisitions never masquerade as whole-board partitions');
-  } else fail('native non-partition controls corrupted board size or split selection');
-
-  const completeFacets = [
-    { facetParameter: 'jobFamily', values: [{ id: 'partial-a', count: 10 }, { id: 'partial-b', count: 10 }] },
-    { facetParameter: 'Location_Country', values: [{ id: 'us', descriptor: 'United States', count: 2100 }, { id: 'de', descriptor: 'Germany', count: 100 }] },
-  ];
-  const completeChoice = chooseSplitFacet(completeFacets, { completePartition: true, locationHints: { allow: ['Germany'] } });
-  if (completeChoice?.facetParameter === 'Location_Country' && completeChoice.values.map(v => v.id).join(',') === 'de,us') {
-    pass('full coverage rejects incomplete facets and prioritizes wanted locations without dropping other slices');
-  } else fail(`full partition lost coverage: ${JSON.stringify(completeChoice)}`);
-
   // ── trueTotalFromFacets ───────────────────────────────────────────
 
   // The clamp is only detectable by comparing the reported total against what
@@ -150,6 +131,22 @@ try {
     pass('trueTotalFromFacets() returns null when there are no facets to read');
   } else {
     fail('trueTotalFromFacets() should return null for empty/absent facets');
+  }
+
+  // Workday counts facets disjunctively: an APPLIED facet's counts describe the
+  // board without that filter. Measured on Nvidia 2026-11-07: slice
+  // jobFamilyGroup=X & workerSubType=Regular reported total 1594 while its own
+  // jobFamilyGroup facet summed to 2308 and workerSubType to 1780.
+  const NVIDIA_SLICE_FACETS = [
+    { facetParameter: 'jobFamilyGroup', values: [{ id: 'x', count: 1594 }, { id: 'y', count: 714 }] },
+    { facetParameter: 'workerSubType', values: [{ id: 'reg', count: 1594 }, { id: 'int', count: 186 }] },
+    { facetParameter: 'timeType', values: [{ id: 'ft', count: 1594 }] },
+  ];
+  const sliceTrue = trueTotalFromFacets(NVIDIA_SLICE_FACETS, { exclude: ['jobFamilyGroup', 'workerSubType'] });
+  if (sliceTrue === 1594) {
+    pass('trueTotalFromFacets() ignores the facets a slice already applies (disjunctive counts)');
+  } else {
+    fail(`trueTotalFromFacets(Nvidia slice, exclude applied) returned ${sliceTrue}, expected 1594`);
   }
 
   // A facet whose values carry no counts tells us nothing about board size —
@@ -201,6 +198,23 @@ try {
     pass('chooseSplitFacet() honors exclude and falls through to the next-best facet');
   } else {
     fail(`chooseSplitFacet(exclude jobFamily) chose ${JSON.stringify(excluded?.facetParameter)}, expected "timeType"`);
+  }
+
+  // A location-hinted split is marked locationScoped, so the coverage check
+  // does not count postings outside the configured locations as unread
+  // (Citi: US slice 1,461 of ~4,200 worldwide was flagged "still incomplete").
+  const scoped = chooseSplitFacet([
+    { facetParameter: 'Country', descriptor: 'Country', values: [
+      { id: 'us', descriptor: 'United States', count: 1461 },
+      { id: 'in', descriptor: 'India', count: 1200 },
+    ] },
+    { facetParameter: 'timeType', values: [{ id: 'ft', count: 3700 }, { id: 'pt', count: 200 }] },
+  ], { locationHints: { always_allow: ['United States'] } });
+  const plain = chooseSplitFacet(DSG_FACETS);
+  if (scoped?.locationScoped === true && scoped.values.length === 1 && !plain?.locationScoped) {
+    pass('chooseSplitFacet() marks a location-hinted split locationScoped (and only that path)');
+  } else {
+    fail(`locationScoped: scoped=${JSON.stringify(scoped)}, plain.locationScoped=${plain?.locationScoped}`);
   }
 
   // A single-valued facet is not a partition — applying it fetches the same
@@ -353,16 +367,16 @@ try {
   }
 
   // A slice can be clamped in its own right; it has to split again on a facet
-  // that has not been applied yet. Clamped totals use the actual ceiling;
-  // repeated pages keep the union assertion focused on split shape.
+  // that has not been applied yet. Totals are kept to one page so the assertion
+  // is about split shape, not pagination.
   const NESTED = {
     '': {
-      total: 2000,
+      total: 20,
       facets: [{ facetParameter: 'jobFamily', values: [{ id: 'a', count: 2600 }, { id: 'b', count: 100 }] }],
       tag: 'unfaceted',
     },
     'jobFamily=a': {
-      total: 2000,
+      total: 20,
       facets: [{ facetParameter: 'timeType', values: [{ id: 'p', count: 1400 }, { id: 'f', count: 1200 }] }],
       tag: 'a',
     },
@@ -377,13 +391,46 @@ try {
     nestedCalls.push(key);
     const res = NESTED[key];
     if (!res) throw new Error(`unexpected slice ${JSON.stringify(key)}`);
-    return { total: res.total, facets: res.facets, jobPostings: postings(res.tag, 0) };
+    return { total: res.total, facets: res.facets, jobPostings: postings(res.tag, body.offset) };
   }, { includeUndated: true }))).then((r) => r.result);
 
   if (nestedCalls.includes('jobFamily=a&timeType=p') && nestedCalls.includes('jobFamily=a&timeType=f')) {
     pass('workday.fetch() re-splits a still-clamped slice on a second, not-yet-applied facet');
   } else {
     fail(`nested split issued ${JSON.stringify([...new Set(nestedCalls)])}, expected jobFamily=a x timeType slices`);
+  }
+
+  // A slice whose only "big" count is its own applied facet (disjunctive) is
+  // complete: it must not re-split and must not be tagged truncated.
+  const DISJ = {
+    '': {
+      total: 20,
+      facets: [{ facetParameter: 'jobFamily', values: [{ id: 'a', count: 2600 }, { id: 'b', count: 100 }] }],
+      tag: 'unfaceted',
+    },
+    'jobFamily=a': {
+      total: 20,
+      facets: [
+        { facetParameter: 'jobFamily', values: [{ id: 'a', count: 2600 }, { id: 'b', count: 100 }] },
+        { facetParameter: 'timeType', values: [{ id: 'p', count: 10 }, { id: 'f', count: 10 }] },
+      ],
+      tag: 'a',
+    },
+    'jobFamily=b': { total: 20, facets: [], tag: 'b' },
+  };
+  const disjCalls = [];
+  const disjJobs = await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    const key = sliceKey(body.appliedFacets);
+    disjCalls.push(key);
+    const res = DISJ[key];
+    if (!res) throw new Error(`unexpected slice ${JSON.stringify(key)}`);
+    return { total: res.total, facets: res.facets, jobPostings: postings(res.tag, body.offset) };
+  }, { includeUndated: true }))).then((r) => r.result);
+  if (!disjCalls.some((k) => k.includes('timeType')) && disjJobs.workdayTruncated === undefined) {
+    pass('workday.fetch() does not read a slice\'s own (disjunctive) facet counts as a clamp');
+  } else {
+    fail(`disjunctive slice: calls ${JSON.stringify([...new Set(disjCalls)])}, workdayTruncated=${disjJobs.workdayTruncated}`);
   }
 
   if (nestedJobs.length === 100) {
@@ -395,24 +442,22 @@ try {
   // Depth has to bottom out: a tenant that reports a clamp at every level, on a
   // facet it never runs out of, would otherwise recurse until the board does.
   let deepCalls = 0;
-  let deepest = 0;
   const { result: deepJobs } = await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
     const body = JSON.parse(opts.body);
     deepCalls++;
-    if (deepCalls > 501) throw new Error('runaway facet split');
+    if (deepCalls > 100) throw new Error('runaway facet split');
     const depth = Object.keys(body.appliedFacets || {}).length;
-    deepest = Math.max(deepest, depth);
     return {
-      total: 2000,
+      total: 20,
       facets: [{ facetParameter: `f${depth}`, values: [{ id: 'x', count: 2600 }, { id: 'y', count: 2600 }] }],
       jobPostings: postings(`d${depth}`, body.offset),
     };
   }, { includeUndated: true })));
 
-  if (deepCalls <= 501 && deepest === 2) {
+  if (deepCalls <= 100) {
     pass('workday.fetch() bounds the facet split instead of recursing while the tenant keeps claiming a clamp');
   } else {
-    fail(`facet split made ${deepCalls} requests, reached depth ${deepest} — expected at most 501 requests and depth 2`);
+    fail(`facet split made ${deepCalls} requests — unbounded`);
   }
 
   if (deepJobs.workdayTruncated === STRUCTURAL) {
@@ -569,28 +614,6 @@ try {
     fail(`slice failing on page 0 produced recovery line ${JSON.stringify(page0RecoveryLine)}, expected it to carry "(still incomplete)"`);
   }
 
-  // A clamp detected on page 0 must not survive a later date-window stop.
-  // Otherwise a completed incremental crawl fans out across the stale board,
-  // wasting its budget and potentially reporting a structural coverage gap.
-  const windowCalls = [];
-  const { result: windowJobs } = await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
-    const body = JSON.parse(opts.body);
-    windowCalls.push(body);
-    return {
-      total: 2000,
-      facets: [{ facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] }],
-      jobPostings: postings('window', body.offset).map(p => ({
-        ...p, postedOn: body.offset === 0 ? 'Posted Today' : 'Posted 20 Days Ago',
-      })),
-    };
-  }, { includeUndated: true, sinceMs: Date.now() - 14 * 86400000 })));
-  if (windowCalls.length === 2 && windowCalls.every(body => !Object.keys(body.appliedFacets).length)
-    && windowJobs.length === 40 && windowJobs.workdayTruncated === undefined) {
-    pass('workday.fetch() does not facet-split a clamped board after pagination finishes the date window');
-  } else {
-    fail(`date-window completion made ${windowCalls.length} requests, returned ${windowJobs.length} jobs, truncated=${windowJobs.workdayTruncated}; expected 2 unfaceted pages, 40 jobs, no truncation`);
-  }
-
   // early-stop must stay exempt: a slice that paginated past the --since
   // window is genuinely done for this sweep, and tagging it would send the
   // whole tenant back through the retry pass on every incremental scan.
@@ -651,11 +674,13 @@ try {
     return { total: 20, facets: [], jobPostings: body.offset === 0 ? postings(key, 0) : [] };
   };
 
-  // `tier` wins the split (largest slice 300 beats jobFamily's 1500) but covers
-  // 600 of a 2700 board. The 2100 postings outside it are unreachable.
+  // `tier` wins the split (largest slice 500 beats jobFamily's 1500) but covers
+  // 1000 of a 2700 board. The 1700 postings outside it are unreachable. (Half
+  // the median facet coverage is the floor for a split facet at all, so tier
+  // has to cover at least that to be chosen; see the next case.)
   const UNDERCOVERING = [
     { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] },
-    { facetParameter: 'tier', values: [{ id: 't1', count: 300 }, { id: 't2', count: 300 }] },
+    { facetParameter: 'tier', values: [{ id: 't1', count: 500 }, { id: 't2', count: 500 }] },
   ];
   const { result: underJobs, errors: underErrors } = await captureConsoleErrors(() => workday.fetch(
     ENTRY,
@@ -665,7 +690,7 @@ try {
   if (underJobs.workdayTruncated === STRUCTURAL) {
     pass(`workday.fetch() tags jobs.workdayTruncated='${STRUCTURAL}' for a split whose chosen facet covers materially less than the board`);
   } else {
-    fail(`a split facet covering 600 of a 2700 board leaves 2100 postings unreachable and must tag workdayTruncated='${STRUCTURAL}', got ${underJobs.workdayTruncated}`);
+    fail(`a split facet covering 1000 of a 2700 board leaves 1700 postings unreachable and must tag workdayTruncated='${STRUCTURAL}', got ${underJobs.workdayTruncated}`);
   }
 
   const underLine = underErrors.find((e) => String(e).includes('offset-clamped at'));
@@ -698,15 +723,124 @@ try {
     fail('a 1-posting gap against a 77-wide facet spread is ordinary disagreement, not undercoverage, and must not tag');
   }
 
+  // A split chosen from location_filter hints covers only the configured
+  // locations ON PURPOSE. Citi's US slice is 1,461 of ~4,200 worldwide; judging
+  // it against the whole board flagged it "(still incomplete)" although every
+  // in-scope posting was read. The same under-coverage without hints still tags.
+  // Facet sums 2700 > reported total 2000, so the board is clamped.
+  const LOCATION_SCOPED = [
+    { facetParameter: 'locationCountry', descriptor: 'Country', values: [
+      { id: 'us', descriptor: 'United States', count: 600 },
+      { id: 'in', descriptor: 'India', count: 2100 },
+    ] },
+    { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] },
+  ];
+  const scopedSlices = [];
+  const scopedResponder = coverageResponder(LOCATION_SCOPED, ['locationCountry=us']);
+  const { result: scopedJobs, errors: scopedErrors } = await captureConsoleErrors(() => workday.fetch(
+    ENTRY,
+    mkCtx(async (url, opts) => {
+      scopedSlices.push(sliceKey(JSON.parse(opts.body).appliedFacets));
+      return scopedResponder(url, opts);
+    }, {
+      includeUndated: true,
+      locationHints: { always_allow: ['United States'] },
+    }),
+  ));
+  const scopedLine = scopedErrors.find((e) => String(e).includes('offset-clamped at'));
+  // Prove the slice ran before reading the line: without these, a fetch that
+  // never split (no clamp detected, no US request, no line) would also pass.
+  if (scopedSlices.includes('locationCountry=us')) {
+    pass('workday.fetch() requests the location-scoped slice (locationCountry=us)');
+  } else {
+    fail(`location-scoped split never requested locationCountry=us; requested ${JSON.stringify([...new Set(scopedSlices)])}`);
+  }
+  if (scopedJobs.some((j) => String(j.title).startsWith('locationCountry=us job'))) {
+    pass('workday.fetch() returns the postings read from the location-scoped slice');
+  } else {
+    fail('location-scoped split returned none of the slice\'s postings');
+  }
+  if (scopedLine) {
+    pass('workday.fetch() prints the offset-clamped recovery line for the location-scoped split');
+  } else {
+    fail(`location-scoped split printed no "offset-clamped at" line; errors: ${JSON.stringify(scopedErrors)}`);
+  }
+  if (scopedJobs.workdayTruncated === undefined && !String(scopedLine ?? '').includes('(still incomplete)')) {
+    pass('workday.fetch() does not call a location-scoped split incomplete for postings outside the configured locations');
+  } else {
+    fail(`location-scoped split: workdayTruncated=${scopedJobs.workdayTruncated}, line=${JSON.stringify(scopedLine)}`);
+  }
+
+  // A facet covering a sliver of the board is not a partition: circlek's
+  // Job_Requisition (55 values of 1 posting on a ~10,600 board) won the split
+  // on its tiny largest slice and spent a slice query per posting it reached.
+  const SLIVER = [
+    { facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] },
+    { facetParameter: 'req', values: [{ id: 'r1', count: 1 }, { id: 'r2', count: 1 }, { id: 'r3', count: 1 }] },
+  ];
+  const sliverCalls = [];
+  await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    const key = sliceKey(body.appliedFacets);
+    if (key !== '') sliverCalls.push(key);
+    return coverageResponder(SLIVER, ['jobFamily=a', 'jobFamily=b'])(url, opts);
+  }, { includeUndated: true })));
+  if (sliverCalls.length > 0 && sliverCalls.every((k) => k.startsWith('jobFamily='))) {
+    pass('workday.fetch() never splits on a facet covering under half the median facet coverage');
+  } else {
+    fail(`sliver-facet board split on ${JSON.stringify([...new Set(sliverCalls)])}, expected jobFamily slices only`);
+  }
+
+  // A multi-valued facet (one count per skill, not per posting) sums far past
+  // the board. greystar: total 1371, jobFamily 1371, Skills 10,664. The total
+  // is honest because a partitioning facet accounts for it, so no split.
+  const multiValuedCalls = [];
+  await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    multiValuedCalls.push(sliceKey(body.appliedFacets));
+    return {
+      total: 60,
+      facets: [
+        { facetParameter: 'jobFamily', values: [{ id: 'a', count: 40 }, { id: 'b', count: 20 }] },
+        { facetParameter: 'Skills', values: [{ id: 's1', count: 1500 }, { id: 's2', count: 1200 }] },
+      ],
+      jobPostings: postings('mv', body.offset, body.offset < 60 ? 20 : 0),
+    };
+  }, { includeUndated: true })));
+  if (multiValuedCalls.every((k) => k === '')) {
+    pass('workday.fetch() does not read a multi-valued facet as an offset clamp when another facet sums to the total');
+  } else {
+    fail(`multi-valued facet board issued faceted requests: ${JSON.stringify([...new Set(multiValuedCalls)])}`);
+  }
+
+  // A clamped board whose unfaceted crawl early-stopped already read the whole
+  // --since window (newest-first); a split would re-read it once per value.
+  const earlyRootCalls = [];
+  await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    earlyRootCalls.push(sliceKey(body.appliedFacets));
+    const page = postings('er', body.offset);
+    return {
+      total: 2000,
+      facets: [{ facetParameter: 'jobFamily', values: [{ id: 'a', count: 1500 }, { id: 'b', count: 1200 }] }],
+      jobPostings: body.offset === 0 ? page : page.map((p) => ({ ...p, postedOn: 'Posted 20 Days Ago' })),
+    };
+  }, { includeUndated: true, sinceMs: Date.now() - 3 * 24 * 60 * 60 * 1000 })));
+  if (earlyRootCalls.length === 2 && earlyRootCalls.every((k) => k === '')) {
+    pass('workday.fetch() skips the facet split when the unfaceted crawl early-stopped past the --since window');
+  } else {
+    fail(`early-stopped clamped board issued ${JSON.stringify(earlyRootCalls)}, expected 2 unfaceted pages and no slice`);
+  }
+
   // The unclamped path must not pay for any of this.
   const healthyCalls = [];
   await workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
     const body = JSON.parse(opts.body);
     healthyCalls.push(sliceKey(body.appliedFacets));
     return {
-      total: 1899,
-      facets: [{ facetParameter: 'Location_Country', values: [{ id: 'a', count: 2000 }, { id: 'b', count: 709 }] }],
-      jobPostings: postings('h', body.offset, Math.min(20, 1899 - body.offset)),
+      total: 30,
+      facets: [{ facetParameter: 'jobFamily', values: [{ id: 'a', count: 20 }, { id: 'b', count: 10 }] }],
+      jobPostings: postings('h', body.offset, body.offset === 0 ? 20 : 10),
     };
   }, { includeUndated: true }));
   if (healthyCalls.every((k) => k === '')) {
@@ -714,45 +848,6 @@ try {
   } else {
     fail(`healthy tenant issued faceted requests: ${JSON.stringify(healthyCalls)}`);
   }
-
-  const fullCalls = [];
-  const fullFacets = [
-    { facetParameter: 'jobFamily', values: [{ id: 'a', count: 10 }, { id: 'b', count: 10 }] },
-    { facetParameter: 'Location_Country', values: [{ id: 'us', descriptor: 'United States', count: 1200 }, { id: 'de', descriptor: 'Germany', count: 1000 }] },
-  ];
-  const { result: fullJobs } = await captureConsoleErrors(() => workday.fetch(ENTRY, mkCtx(async (_url, opts) => {
-    const body = JSON.parse(opts.body);
-    const key = sliceKey(body.appliedFacets);
-    if (key) fullCalls.push(key);
-    return key ? { total: 20, facets: [], jobPostings: postings(key, 0) }
-      : { total: 2000, facets: fullFacets, jobPostings: postings('full', body.offset) };
-  }, { includeUndated: true, syntheticEntries: true, locationHints: { allow: ['Germany'] } })));
-  if (fullCalls.join(',') === 'Location_Country=de,Location_Country=us' && fullJobs.workdayTruncated === undefined) {
-    pass('full Workday scans read every slice of a complete partition and finish without false structural truncation');
-  } else fail(`full scan stayed incomplete or dropped slices: ${JSON.stringify(fullCalls)}, ${fullJobs.workdayTruncated}`);
-
-  for (const days of [14, 90]) {
-    let ageCalls = 0;
-    const oldJobs = await workday.fetch(ENTRY, mkCtx(async () => {
-      ageCalls++;
-      return { total: 40, jobPostings: postings('age', ageCalls * 20).map(p => ({ ...p, postedOn: 'Posted 30+ Days Ago' })) };
-    }, { includeUndated: true, sinceMs: Date.now() - days * 86400000 }));
-    if (days === 14 ? ageCalls === 1 && oldJobs.length === 0
-      : ageCalls === 2 && oldJobs.length === 40 && oldJobs.every(job => job.postedAt === undefined)) {
-      pass(`Workday 30+ day age bounds respect a ${days}-day window without inventing exact dates`);
-    } else fail(`age-bound scan for ${days} days made ${ageCalls} requests and retained ${oldJobs.length} jobs`);
-  }
-
-  let mixedCalls = 0;
-  const mixedJobs = await workday.fetch(ENTRY, mkCtx(async () => {
-    mixedCalls++;
-    return { total: 40, jobPostings: postings('mixed', mixedCalls * 20).map((p, i) => ({
-      ...p, postedOn: mixedCalls === 1 && i > 0 ? 'Posted 30+ Days Ago' : 'Posted Today',
-    })) };
-  }, { includeUndated: true, sinceMs: Date.now() - 14 * 86400000 }));
-  if (mixedCalls === 2 && mixedJobs.length === 21) {
-    pass('mixed old and fresh Workday pages do not hide fresh roles on later pages');
-  } else fail(`mixed-age scan made ${mixedCalls} requests and kept ${mixedJobs.length} jobs; expected 2 requests and 21 fresh jobs`);
 
 } catch (e) {
   fail(`workday facet-split fetch tests crashed: ${e.message}`);

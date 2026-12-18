@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { load } from "js-yaml";
+import { loadYaml } from "./core/yaml-document.mjs";
 import { getProfilePath } from "./core/profile-path.mjs";
 import { pathToFileURL } from "node:url";
 
@@ -47,7 +47,7 @@ export function pdfReportContext(report) {
 
 /** Preload inputs once; the content worker never needs file or search tools. */
 export async function readPdfWorkerInputs({ codeRoot, dataRoot, reportFile, hasContext }) {
-  const profile = load(optionalText(getProfilePath(dataRoot))) ?? {};
+  const profile = loadYaml(optionalText(getProfilePath(dataRoot))) ?? {};
   if (typeof profile !== "object" || Array.isArray(profile)) throw new Error("The profile must be a YAML mapping.");
   // Only contact details and output settings belong in this prompt. In
   // particular, authentication settings in a profile must never reach a model.

@@ -39,7 +39,7 @@
  *   1  usage error, unreadable proposal, or an invalid career profile
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as yaml from 'js-yaml';
 import { flagValue, hasFlag, validateFlags } from './lib/cli-flags.mjs';
@@ -47,6 +47,7 @@ import { isMainModule } from './lib/is-main-module.mjs';
 import { loadYaml } from './lib/yaml-document.mjs';
 import { validateProfile as validateCareerProfile } from './lib/career-profile.mjs';
 import { getCareerOpsRoot, getProfilePath } from './path-resolver.mjs';
+import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 
 const PROFILE_BLOCKS = ['preferences', 'interests'];
 const CV_FACT_LISTS = ['allow_metrics', 'allow_facts', 'forbidden_phrases'];
@@ -349,7 +350,7 @@ export function applyWrites(plan) {
     mkdirSync(dirname(target), { recursive: true });
     const tmp = `${target}.${process.pid}.tmp`;
     writeFileSync(tmp, entry.after, 'utf-8');
-    renameSync(tmp, target);
+    renameSyncWithRetry(tmp, target);
     written.push(entry.path);
   }
   return { written, unchanged };

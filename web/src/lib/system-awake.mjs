@@ -39,7 +39,7 @@ export function parsePowerState(text) {
 }
 
 function readIoreg() {
-  return execFileSync("/usr/sbin/ioreg", ["-r", "-c", "IOPMrootDomain", "-d", "1"], { encoding: "utf8", timeout: 5_000 });
+  return execFileSync("/usr/sbin/ioreg", ["-r", "-c", "IOPMrootDomain", "-d", "1"], { encoding: "utf8", timeout: 5_000, windowsHide: true });
 }
 
 /**

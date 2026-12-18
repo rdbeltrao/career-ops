@@ -1,6 +1,6 @@
 # Batch Processing
 
-Process multiple job offers via headless workers. Each worker runs the full evaluation pipeline (A-F report + PDF + tracker line) autonomously. Workers are `claude -p` by default; `--cli NAME` selects `opencode`, `gemini`, `qwen` or `grok` instead (`--model NAME` picks that CLI's model). Only `claude` workers run in parallel; the other CLIs run one offer at a time. The **Headless / Batch Mode** table in `AGENTS.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch, and it has no Gemini row because Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`).
+Process multiple job offers via headless workers. By default (`--mode full`) each worker runs the full evaluation pipeline (A-G report + PDF + tracker line) autonomously. With `--mode match` it runs a single-pass CV match instead: a condensed report and a tracker line, no PDF (the tracker PDF column gets ❌). Workers are `claude -p` by default; `--cli NAME` selects `opencode`, `gemini`, `qwen` or `grok` instead (`--model NAME` picks that CLI's model). Only `claude` workers run in parallel; the other CLIs run one offer at a time. The headless command table in `modes/_headless.md` is not the runner's `--cli` list: it includes CLIs the runner does not launch. Gemini CLI is now a legacy wrapper (see `docs/SUPPORTED_CLIS.md`).
 
 ## Quick Start
 
@@ -11,6 +11,8 @@ Process multiple job offers via headless workers. Each worker runs the full eval
    1	https://jobs.example.com/role-a	LinkedIn	
    2	https://greenhouse.io/company/role-b	Greenhouse	priority
    ```
+
+   Or fill it from the Pending section of `data/pipeline.md`: `node sync-batch-input.mjs` adds every Pending row, and `node sync-batch-input.mjs --url <url>` adds only that one (the dashboard's Inbox `e` key runs this). Both skip URLs already in `batch-input.tsv` or `batch-state.tsv`. With `--url`, exit status 3 means there was nothing to queue and 4 means the URL is not an unchecked Pending row the script can read (the URL must be the first cell after `- [ ] `). A row's compensation cell (the 5th, from a provider's structured salary) rides in the notes as `ats_comp=<cell>`, and `batch-runner.sh` writes it into the report's `comp_*` fields when the posting text states no pay.
 
 2. **Dry run** to preview what will be processed:
 
@@ -30,12 +32,12 @@ Process multiple job offers via headless workers. Each worker runs the full eval
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--cli NAME` | `claude` | Worker CLI: `claude`, `opencode`, `gemini`, `qwen` or `grok`. Only `claude` runs in parallel and retries; the others run one offer at a time, one attempt each |
+| `--cli NAME` | `claude` | Worker CLI: `claude`, `opencode`, `gemini`, `qwen` or `grok`. Only `claude` runs in parallel. Claude and `grok` retry a rate limit. The others run one offer at a time, one attempt each |
 | `--model NAME` | per CLI | Model for the worker CLI. For `claude`, overrides the model resolved from `spend_tier` in `config/profile.yml` |
 | `--parallel N` | `3` for `claude`, `1` otherwise | Number of concurrent headless workers; after a rate limit the rest of the batch runs on 1 |
 | `--dry-run` | off | Preview pending offers without processing |
 | `--retry-failed` | off | Only retry offers marked as `failed` in state |
-| `--resume-paused` | off | Resume offers paused after a Claude session/rate limit |
+| `--resume-paused` | off | Resume offers paused after a session or rate limit |
 | `--start-from N` | `0` | Skip offers with ID below N |
 | `--company A,B` | off | Only process offers whose company matches one of the comma-separated names (case- and punctuation-insensitive substring of the URL or of the company in `notes`, i.e. the part before ` - ` in `Company - Role`); applied before `--limit` |
 | `--limit N` | no limit | Max number of offers to process in this run; must be a positive integer (`0` is rejected), so omit the flag for no limit |
@@ -43,10 +45,13 @@ Process multiple job offers via headless workers. Each worker runs the full eval
 | `--skip-pdf` | off | Skip PDF generation; the tracker PDF column gets ❌ |
 | `--max-retries N` | `2` | Max retry attempts per offer before giving up |
 | `--worker-timeout N` | `1800` | Stop a worker that runs longer than N seconds and mark the offer failed (0 = no limit) |
-| `--thin-action MODE` | `webfetch` | What to do when no usable JD text could be fetched (JS-rendered page, empty shell). `webfetch`: the worker tries WebFetch. `skip`: record the offer as skipped (`needs-playwright`), spawn no worker. `browser-extract`: render the page with `browser-extract.mjs` (headless Chromium, no model tokens) and give the text to the worker. Retryable outcomes are recorded as `failed` and picked up again by `--retry-failed` (each spends one of `--max-retries`): no HTTP response from the fetch (DNS, refused, timeout, TLS), and for `browser-extract` a missing Playwright, `empty_text` or `navigation_error`. Anything else is terminal `skipped` |
+| `--mode NAME` | `full` | Evaluation mode: `full` (A-G report + PDF + tracker line) or `match` (condensed single-pass CV match: report + tracker line, no PDF; implies `--skip-pdf`) |
+| `--single-pass` | off | Alias for `--mode match` |
+| `--thin-action MODE` | `webfetch` | What to do when no usable JD text could be fetched (JS-rendered page, empty shell). `webfetch`: the worker tries WebFetch. `skip`: record the offer as skipped (`needs-playwright`), spawn no worker. `browser-extract`: render the page with `browser-extract.mjs` (headless Chromium, no model tokens) and give the text to the worker. Retryable outcomes are recorded as `failed` and picked up again by `--retry-failed` (each spends one of `--max-retries`): no HTTP response from the fetch (DNS, refused, timeout, TLS), and for `browser-extract` a missing Playwright, `empty_text` or `navigation_error`. Anything else is terminal `skipped`; for a sign-in wall served in place of the posting (`sign_in_required`, LinkedIn's when logged out) the note asks for the JD text or the employer's posting URL |
+| `--liveness-gate` | off | Before each worker, run `check-liveness.mjs` (no model tokens, `--no-record`, no headed fallback). A posting it reports expired is recorded as `skipped` (`posting closed (liveness): ...`), spawns no worker, and is listed under "Dead postings" in the run summary. Any other outcome (active, uncertain, network error, timeout, no browser) lets the worker run |
 | `--rate-limit-sleep N` | `300` | Maximum adaptive retry delay in seconds (0–2147483647); use `0` to pause the batch immediately |
 
-### Adaptive rate-limit retries (Claude only)
+### Adaptive rate-limit retries (Claude and Grok)
 
 Transient rate limits start at `min(30, N)` seconds, double for each retry
 already consumed by the offer (including persisted retries on resume), and
@@ -86,7 +91,8 @@ the `rate_limited` state note; the TSV schema is unchanged.
 ```
 batch/
   batch-runner.sh          # Orchestrator script
-  batch-prompt.md          # Prompt template sent to each worker
+  batch-prompt.md          # Full multi-step prompt template for workers
+  batch-prompt-match.md    # Condensed single-pass match prompt template
   batch-input.tsv          # Input offers (you create this)
   batch-state.tsv          # Processing state (auto-managed, resumable)
   logs/                    # Per-offer worker logs ({report_num}-{id}.log)
@@ -98,7 +104,7 @@ batch/
 
 1. **batch-runner.sh** reads `batch-input.tsv` and `batch-state.tsv` to determine which offers need processing.
 2. For each pending offer, it assigns a report number and launches a headless worker with `batch-prompt.md` as the system prompt. Placeholders like `{{URL}}`, `{{REPORT_NUM}}` resolve to stable labels (e.g. `<URL from the job message>`), not the concrete value, so the resolved system prompt is byte-identical across offers and prompt caching can reuse it. The actual URL, JD file, report number, date and batch ID are passed separately in the per-job message the worker also receives.
-3. Each worker evaluates the offer, writes a report to `reports/`, generates a PDF to `output/`, and writes a tracker TSV to `tracker-additions/`.
+3. Each worker evaluates the offer, writes a report to `reports/`, generates a PDF to `output/` (full mode only; `--mode match` writes no PDF), and writes a tracker TSV to `tracker-additions/`. The run shares one Chromium, started on the first PDF and stopped when the run ends.
    A worker whose posting breaks one of your hard rules (a dealbreaker or `compensation.minimum`, stated in the JD) stops before evaluating. It writes only a SKIP tracker row that quotes the rule and the JD line. The runner records it as `skipped`, merges the row, moves the posting out of the pipeline inbox, and lists it under "Dealbreaker skips" in the batch summary. To evaluate one anyway, run it in a session and say "evaluate anyway".
 4. After all workers finish, batch-runner calls `merge-tracker.mjs` to merge TSVs into `data/applications.md`, `reconcile-pipeline.mjs` to move processed offers out of the `data/pipeline.md` inbox, and `verify-pipeline.mjs` to check integrity.
 
@@ -133,6 +139,6 @@ A PID-based lock file (`batch-runner.pid`) prevents concurrent batch runs. If a 
 
 ## Prerequisites
 
-- Your CLI in PATH (see **Headless / Batch Mode** table in `AGENTS.md`)
-- Node.js >= 22.13, Playwright chromium installed (`npm run doctor` to verify)
+- Your CLI in PATH (see the headless command table in `modes/_headless.md`)
+- Node.js >= 22.19, Playwright chromium installed (`npm run doctor` to verify)
 - `batch-input.tsv` with at least one offer

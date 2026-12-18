@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 async function core() {
   const codeRoot = resolveCodeRoot(process.cwd(), process.env);
   const preferences = await import(/* webpackIgnore: true */ pathToFileURL(path.join(codeRoot, "lib/cv-template-preferences.mjs")).href);
-  return { preferences, codeRoot, profilePath: getProfilePath(careerOpsRoot()), dir: path.join(codeRoot, "templates") };
+  // The user's own templates live under the data root's data/templates/.
+  return { preferences, codeRoot, profilePath: getProfilePath(careerOpsRoot()), dir: path.join(codeRoot, "templates"), userDir: path.join(careerOpsRoot(), "data", "templates") };
 }
 
 function failure(error: unknown) {
@@ -23,8 +24,8 @@ function failure(error: unknown) {
 
 export async function GET() {
   try {
-    const { preferences, profilePath, dir } = await core();
-    return Response.json(preferences.getCvTemplateState({ profilePath, dir }));
+    const { preferences, profilePath, dir, userDir } = await core();
+    return Response.json(preferences.getCvTemplateState({ profilePath, dir, userDir }));
   } catch (error) { return failure(error); }
 }
 
@@ -32,8 +33,8 @@ export async function PUT(req: Request) {
   const body = await readJsonObject<{ preferences?: unknown; revision?: unknown }>(req);
   if (!body) return Response.json({ error: "bad json" }, { status: 400 });
   try {
-    const { preferences, profilePath, dir } = await core();
-    return Response.json(preferences.saveCvTemplatePreferences({ profilePath, dir, preferences: body.preferences, revision: body.revision, write: atomicWriteWithBackup }));
+    const { preferences, profilePath, dir, userDir } = await core();
+    return Response.json(preferences.saveCvTemplatePreferences({ profilePath, dir, userDir, preferences: body.preferences, revision: body.revision, write: atomicWriteWithBackup }));
   } catch (error) { return failure(error); }
 }
 

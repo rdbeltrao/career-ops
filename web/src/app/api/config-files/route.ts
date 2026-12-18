@@ -3,7 +3,7 @@ import { getProfilePath } from '@/lib/core/profile-path.mjs';
 import { atomicWriteWithBackup } from '@/lib/core/safe-write';
 import { readJsonObject } from '@/lib/json-body';
 import { WorkspaceError } from '@/lib/career-workspace.mjs';
-import { CONFIG_FILES, readConfigFile, saveConfigFile } from '@/lib/config-files.mjs';
+import { CONFIG_FILES, readConfigFile, saveConfigFile } from '@/lib/config-file-editor.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

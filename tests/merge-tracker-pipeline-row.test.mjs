@@ -28,11 +28,11 @@ function fixture(t) {
   writeFileSync(join(base, 'reports', '078-beta-2026-10-02.md'), '# Evaluation: Beta — Manager\n\n**Score:** 3.1/5\n**URL:** https://jobs.example.test/78\n');
   const pipeline = join(base, 'data', 'pipeline.md');
   writeFileSync(pipeline, '# Pipeline\n\n## Pending\n\n- [ ] http://jobs.example.test/77/ | Acme | Engineer\n- [ ] https://jobs.example.test/78?utm_medium=x | Beta | Manager\n- [ ] https://jobs.example.test/79 | Gamma | Lead\n\n## Processed\n\n');
-  // One headed addition with a URL, one nine-column addition whose URL comes from its report.
+  // Two headed additions: one with a URL, one whose URL comes from its report.
   writeFileSync(join(base, 'batch', 'tracker-additions', '077-acme.tsv'),
     'num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\turl\n077\t2026-10-02\tAcme\tEngineer\tEvaluated\t4.2/5\t❌\t[077](reports/077-acme-2026-10-02.md)\t\thttps://jobs.example.test/77\n');
   writeFileSync(join(base, 'batch', 'tracker-additions', '078-beta.tsv'),
-    '078\t2026-10-02\tBeta\tManager\tEvaluated\t3.1/5\t❌\t[078](reports/078-beta-2026-10-02.md)\t\n');
+    'num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes\n078\t2026-10-02\tBeta\tManager\tEvaluated\t3.1/5\t❌\t[078](reports/078-beta-2026-10-02.md)\t\n');
   const env = { ...process.env, CAREER_OPS_ROOT: base, CAREER_OPS_TRACKER: tracker, CAREER_OPS_ADDITIONS: join(base, 'batch', 'tracker-additions') };
   delete env.CAREER_OPS_DATA_DIR;
   delete env.CAREER_OPS_BATCH_STATE;

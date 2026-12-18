@@ -1,6 +1,6 @@
 /** Report evidence shared with the web mirror (guarded by a parity test). */
 import * as yaml from 'js-yaml';
-import { load as loadYaml } from 'js-yaml';
+import { loadYaml } from './yaml-document.mjs';
 
 const VERDICTS = new Set(['apply', 'maybe', 'skip']);
 const SUMMARY = /^##[ \t]+Machine Summary[ \t]*\r?\n+```(?:yaml|yml)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/gim;

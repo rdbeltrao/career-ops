@@ -14,6 +14,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   return handlePdfRewrite(req, id, {
     readDocument: (documentId: string) => readDocument(root, documentId),
     runRewrite,
-    unsupportedClaims: unsupportedRewriteClaims,
+    unsupportedClaims: async (text: string, bullet: string) => (await unsupportedRewriteClaims(text, bullet)).claims,
   });
 }

@@ -42,7 +42,7 @@ export async function renderCvTemplatePreview({ codeRoot, template, style = {} }
     await fs.writeFile(profile, "{}\n", "utf8");
     await fs.writeFile(input, JSON.stringify(ats.payloadForTemplate(SAMPLE, selected)), "utf8");
     await execFileAsync(process.execPath, [path.join(codeRoot, "build-cv-html.mjs"), input, output, selected], {
-      cwd: codeRoot, env: {
+      cwd: codeRoot, windowsHide: true, env: {
         ...process.env, CAREER_OPS_ROOT: scratch, CAREER_OPS_DATA_DIR: scratch,
         CAREER_OPS_PROFILE: profile, CAREER_OPS_TRACKER: path.join(scratch, "data/applications.md"),
       },

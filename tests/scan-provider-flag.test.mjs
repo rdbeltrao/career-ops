@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describeSpawn, exitedNonZero } from './helpers/describe-spawn.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -60,7 +61,7 @@ test('--provider drops every other target', () => {
 
 test('--provider with an id no provider has stops with the known ids', () => {
   const r = scan(['--provider', 'no-such-provider']);
-  assert.notEqual(r.status, 0);
+  assert.ok(exitedNonZero(r), describeSpawn(r, 'r exits non-zero'));
   assert.match(r.stderr, /no-such-provider/);
   assert.match(r.stderr, /greenhouse/);
   assert.equal(r.entries.length, 0);
